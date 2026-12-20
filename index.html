@@ -594,6 +594,7 @@ async function showMap(idx, focus) {
   try { await loadLeaflet(); } catch (e) { $('mapBox').innerHTML = '<div class="adm-msg">' + e.message + '</div>'; return; }
   if (!mapObj) { mapObj = L.map('mapBox', { zoomControl: true }); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapObj); }
   if (mapLayer) mapLayer.remove();
+  mapObj.invalidateSize(); mapObj.setView(pts[0].ll, 15);
   mapLayer = L.featureGroup().addTo(mapObj);
   let focusM = null;
   if (!all && pts.length > 1) L.polyline(pts.map(p => p.ll), { color: '#1e3a8a', weight: 2, dashArray: '6 6', opacity: .6 }).addTo(mapLayer);
