@@ -407,6 +407,8 @@ async function register() {
     $('regBtn').textContent = 'جاري الحفظ...';
     const r = await postJSON({ action: 'register', credId: b64u(c.rawId), clientDataJSON: b64u(c.response.clientDataJSON), ua: navigator.userAgent });
     if (!r.ok) throw new Error(r.error);
+    // تسجيل جديد = نمسح أي حساب قديم كان على الجهاز ده (مدير/موظف تاني)
+    Object.keys(localStorage).filter(k => k.indexOf('st_') == 0).forEach(k => localStorage.removeItem(k));
     localStorage.setItem('st_cred', b64u(c.rawId)); localStorage.setItem('st_name', r.name);
     if (r.admin) localStorage.setItem('st_admin', '1');
     if (r.viewer) {
