@@ -129,6 +129,8 @@ body.viewer .main{max-width:980px!important;display:block!important}
 .map-leg{display:flex;flex-wrap:wrap;gap:12px;padding:10px 16px;font-size:13px;color:#334155}
 .map-leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:5px;vertical-align:middle;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1}
 .map-leg .mute{color:#94a3b8}
+.inst-fab{position:fixed;left:14px;bottom:14px;z-index:900;border:0;border-radius:999px;padding:11px 18px;font:800 14px 'Tajawal',sans-serif;background:#1e3a8a;color:#fff;box-shadow:0 8px 22px rgba(30,58,138,.35);cursor:pointer}
+.inst-list{margin:0;padding:14px 34px 6px 16px;line-height:2;font-size:15px;color:#0f172a}
 .maplink{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:#1e3a8a;text-decoration:none}
 .adm-msg{text-align:center;color:var(--mute);padding:24px 8px;line-height:1.9}
 @media (min-width:1000px){
@@ -142,6 +144,14 @@ body.viewer .main{max-width:980px!important;display:block!important}
 </style>
 </head>
 <body>
+<button class="inst-fab hide" id="instFab" onclick="installApp()">📲 ثبّت التطبيق</button>
+<div class="map-modal hide" id="instModal" onclick="if(event.target===this)this.classList.add('hide')">
+  <div class="map-card" style="max-width:440px">
+    <div class="map-head"><b>📲 ثبّت التطبيق على جهازك</b><button onclick="$('instModal').classList.add('hide')" aria-label="إغلاق">✕</button></div>
+    <ol id="instList" class="inst-list"></ol>
+    <div class="map-leg" style="color:#64748b">بعد التثبيت افتح التطبيق دايماً من الأيقونة، مش من اللينك.</div>
+  </div>
+</div>
 <div class="top">
   <div class="brand">
     <div class="logo">STATIC<small>نظام الحضور والانصراف</small></div>
@@ -435,7 +445,7 @@ async function register() {
 // ===== التثبيت والتنبيهات (إثبات التواجد) =====
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installEvt = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshNotif(); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshInstall(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 async function pushReady() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return false;
@@ -456,10 +466,26 @@ async function refreshNotif() {
     h += 'هيجيلك تنبيه بصوت في أوقات عشوائية أثناء الشغل، تفتحه وتبصم خلال 10 دقايق.';
     h += '<button class="btn pri" onclick="enablePush()">🔔 فعّل التنبيهات</button>';
   }
-  if (installEvt && !isStandalone()) h += '<button class="btn sec" onclick="installApp()">📲 ثبّت التطبيق على الموبايل</button>';
   box.innerHTML = h; box.classList.remove('hide');
 }
-async function installApp() { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { } installEvt = null; refreshNotif(); }
+// زرار "ثبّت التطبيق" ثابت لكل الناس طول ما التطبيق مش متثبت
+function refreshInstall() { const f = $('instFab'); if (f) f.classList.toggle('hide', isStandalone()); }
+function installSteps() {
+  const ua = navigator.userAgent, isAndroid = /Android/i.test(ua), isEdge = /Edg\//.test(ua), isSamsung = /SamsungBrowser/i.test(ua), inApp = /FBAN|FBAV|Instagram|Line\/|Snapchat|; wv\)/i.test(ua);
+  if (inApp) return ['اللينك مفتوح جوه تطبيق تاني (واتساب/إنستجرام...).', 'دوس على <b>⋮</b> أو <b>⋯</b> فوق واختار <b>"فتح في المتصفح"</b> (Chrome أو Safari).', 'وبعدين دوس زرار <b>"📲 ثبّت التطبيق"</b> تاني.'];
+  if (isIOS) return ['افتح اللينك من <b>Safari</b>.', 'دوس زرار المشاركة <b>⬆️</b> (تحت في نص الشاشة).', 'انزل واختار <b>"إضافة إلى الشاشة الرئيسية"</b> ← <b>"إضافة"</b>.', 'افتح التطبيق بعد كده من الأيقونة اللي على الشاشة.'];
+  if (isSamsung) return ['دوس القائمة <b>☰</b> تحت.', 'اختار <b>"إضافة صفحة إلى"</b> ← <b>"الشاشة الرئيسية"</b>.'];
+  if (isAndroid) return ['في Chrome دوس <b>⋮</b> فوق على الشمال.', 'اختار <b>"تثبيت التطبيق"</b> أو <b>"إضافة إلى الشاشة الرئيسية"</b> ← <b>"تثبيت"</b>.', 'هتلاقي أيقونة <b>حضور ستاتيك</b> على الشاشة.'];
+  if (isEdge) return ['في Edge دوس <b>⋯</b> فوق على الشمال.', 'اختار <b>"التطبيقات"</b> ← <b>"تثبيت هذا الموقع كتطبيق"</b> ← <b>"تثبيت"</b>.', 'أو دوس أيقونة التثبيت <b>⊕</b> في آخر شريط العنوان.'];
+  return ['في Chrome دوس أيقونة التثبيت <b>⊕</b> في آخر شريط العنوان.', 'أو من القائمة <b>⋮</b> ← <b>"حفظ ومشاركة"</b> / <b>"إرسال ومشاركة"</b> ← <b>"تثبيت الصفحة كتطبيق"</b>.'];
+}
+async function installApp() {
+  if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { } installEvt = null; refreshInstall(); return; }
+  $('instList').innerHTML = installSteps().map(s => '<li>' + s + '</li>').join('');
+  $('instModal').classList.remove('hide');
+}
+window.addEventListener('appinstalled', () => { installEvt = null; $('instModal') && $('instModal').classList.add('hide'); refreshInstall(); });
+document.addEventListener('DOMContentLoaded', refreshInstall); setTimeout(refreshInstall, 300);
 async function enablePush() {
   try {
     const perm = await Notification.requestPermission();
