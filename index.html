@@ -10,7 +10,7 @@
 <title>حضور ستاتيك</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +34,15 @@ body{font-family:'Tajawal',system-ui,sans-serif;background:#eef2f9;color:var(--i
 .seg button{flex:1;border:0;background:transparent;font:700 16px 'Tajawal';padding:12px;border-radius:12px;color:var(--mute);cursor:pointer;transition:.2s}
 .seg button.on.in{background:var(--in);color:#fff;box-shadow:0 6px 14px rgba(22,163,74,.3)}
 .seg button.on.out{background:var(--out);color:#fff;box-shadow:0 6px 14px rgba(225,29,72,.3)}
+.seg button.check{font-size:14px;padding:12px 6px}
+.seg button.on.check{background:#d97706;color:#fff;box-shadow:0 6px 14px rgba(217,119,6,.35)}
+.fp.check{background:radial-gradient(circle at 50% 35%,#fbbf24,#92400e);box-shadow:0 14px 34px rgba(217,119,6,.4)}
+.fp.check:before,.fp.check:after{color:#f59e0b}
+.tag.check{background:#fef3c7;color:#92400e}
+.notif{margin-top:14px;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:14px;padding:12px;font-size:14px;line-height:1.7;text-align:right}
+.notif b{color:#9a3412}.notif .btn{margin-top:8px}
+.bd.chk{background:#fef3c7;color:#92400e}.bd.miss{background:#fee2e2;color:#b91c1c}
+.chks{margin-top:8px;font-size:13px;color:#475569}.chks a{margin-inline-start:6px}
 .fpwrap{display:flex;justify-content:center;margin:28px 0 14px}
 .fp{width:170px;height:170px;border-radius:50%;border:0;cursor:pointer;position:relative;background:radial-gradient(circle at 50% 35%,#1e4fb8,#0b1f4d);box-shadow:0 14px 34px rgba(11,31,77,.35);display:flex;align-items:center;justify-content:center;transition:transform .15s}
 .fp:active{transform:scale(.96)}
@@ -142,6 +151,7 @@ body.viewer .main{max-width:980px!important;display:block!important}
   <div class="card" id="punchView">
     <div class="seg">
       <button id="bIn" class="in on" onclick="setType('in')">حضور</button>
+      <button id="bChk" class="check" onclick="setType('check')">📍 اثبت حضورك</button>
       <button id="bOut" class="out" onclick="setType('out')">انصراف</button>
     </div>
     <div class="fpwrap">
@@ -158,6 +168,7 @@ body.viewer .main{max-width:980px!important;display:block!important}
       <div id="logList"><div class="empty">لسه ما سجلتش النهارده</div></div>
     </div>
     <button class="btn pri hide" id="pendRep" onclick="openRep()">📝 كمّل تقرير اليوم (مطلوب)</button>
+    <div class="notif hide" id="notifBox"></div>
   </div>
 
   <!-- تقرير المهام بعد بصمة الانصراف -->
@@ -287,16 +298,17 @@ function logKey() { return 'st_log_' + today(); }
 function getLog() { try { return JSON.parse(localStorage.getItem(logKey()) || '[]'); } catch (e) { return []; } }
 function renderLog() {
   const l = getLog();
-  $('logList').innerHTML = l.length ? l.map(x => '<div class="row"><span class="tag ' + x.type + '">' + (x.type == 'in' ? 'حضور' : 'انصراف') + '</span><span>' + x.time + (x.late > 0 ? ' <small style="color:#dc2626">(متأخر ' + x.late + ' د)</small>' : '') + (x.hours ? ' <small style="color:#64748b">(' + x.hours + ' ساعة)</small>' : '') + '</span></div>').join('') : '<div class="empty">لسه ما سجلتش النهارده</div>';
-  const last = l[l.length - 1];
-  setType(last && last.type == 'in' ? 'out' : 'in');
+  $('logList').innerHTML = l.length ? l.map(x => '<div class="row"><span class="tag ' + x.type + '">' + (x.type == 'in' ? 'حضور' : x.type == 'check' ? 'إثبات تواجد' : 'انصراف') + '</span><span>' + x.time + (x.late > 0 ? ' <small style="color:#dc2626">(متأخر ' + x.late + ' د)</small>' : '') + (x.hours ? ' <small style="color:#64748b">(' + x.hours + ' ساعة)</small>' : '') + '</span></div>').join('') : '<div class="empty">لسه ما سجلتش النهارده</div>';
+  const last = l.filter(x => x.type != 'check').pop();
+  setType(checkMode ? 'check' : last && last.type == 'in' ? 'out' : 'in');
 }
 
+let checkMode = new URLSearchParams(location.search).get('check') === '1';
 function setType(t) {
   type = t;
-  $('bIn').classList.toggle('on', t == 'in'); $('bOut').classList.toggle('on', t == 'out');
+  $('bIn').classList.toggle('on', t == 'in'); $('bOut').classList.toggle('on', t == 'out'); $('bChk').classList.toggle('on', t == 'check');
   $('fp').className = 'fp idle ' + t + (pos ? '' : ' nogeo');
-  $('hint').textContent = t == 'in' ? 'اضغط وحط صباعك لتسجيل الحضور' : 'اضغط وحط صباعك لتسجيل الانصراف';
+  $('hint').textContent = t == 'in' ? 'اضغط وحط صباعك لتسجيل الحضور' : t == 'check' ? '📍 اضغط وحط صباعك لإثبات إنك في الشغل' : 'اضغط وحط صباعك لتسجيل الانصراف';
 }
 
 function showRes(ok, title, sub) {
@@ -331,6 +343,7 @@ async function punch() {
     if (r.admin) { localStorage.setItem('st_admin', '1'); enableAdmin(); if (localStorage.getItem('st_adm')) loadReport(curDate); }
     if (!r.dup) { const l = getLog(); l.push({ type: r.type, time: r.time, late: r.late, hours: r.hours }); localStorage.setItem(logKey(), JSON.stringify(l)); }
     const sub = r.dup ? 'إنت مسجل بالفعل من دقايق' : (r.type == 'in' ? (r.late > 0 ? 'متأخر ' + r.late + ' دقيقة' : 'في ميعادك 👏') : (r.hours ? 'ساعات العمل: ' + r.hours : '')) + (p ? '' : ' — ⚠️ اتسجل بدون موقع');
+    if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + r.time + ' 📍', r.resp != null ? 'شكراً، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'اتسجل موقعك'); renderLog(); return; }
     showRes(true, (r.type == 'in' ? 'تم تسجيل حضورك ' : 'تم تسجيل انصرافك ') + r.time, sub);
     renderLog();
     if (r.type == 'out' && r.reportToken) { localStorage.setItem('st_rep', JSON.stringify({ tok: r.reportToken, exp: Date.now() + 5.8 * 3600 * 1000, time: r.time })); setTimeout(openRep, 900); }
@@ -391,6 +404,52 @@ async function register() {
     alert(e && e.name === 'NotAllowedError' ? 'البصمة اتلغت. جرّب تاني.' : 'ما اتسجلش: ' + (e && e.message || e));
     try { const j = await getJSON('?action=reginfo&token=' + encodeURIComponent(regInfo.token)); if (j.ok) regInfo.challenge = j.challenge; } catch (x) { }
   } finally { busy = false; }
+}
+
+// ===== التثبيت والتنبيهات (إثبات التواجد) =====
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; refreshNotif(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+async function pushReady() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return false;
+  if (Notification.permission != 'granted') return false;
+  try { const reg = await navigator.serviceWorker.ready; return !!(await reg.pushManager.getSubscription()); } catch (e) { return false; }
+}
+async function refreshNotif() {
+  const box = $('notifBox'); if (!box || !store.cred || document.body.classList.contains('viewer')) return;
+  if (await pushReady()) { box.classList.add('hide'); syncSub(); return; }
+  let h = '<b>🔔 فعّل تنبيهات "اثبت حضورك"</b><br>';
+  if (isIOS && !isStandalone()) {
+    h += 'على الآيفون التنبيهات بتشتغل بس لما التطبيق يبقى على الشاشة الرئيسية:<br>1️⃣ دوس زرار المشاركة <b>⬆️</b> تحت في Safari<br>2️⃣ اختار <b>"إضافة إلى الشاشة الرئيسية"</b><br>3️⃣ افتح التطبيق من الأيقونة الجديدة ودوس "فعّل التنبيهات"';
+  } else if (!('PushManager' in window) || !('Notification' in window)) {
+    h += 'المتصفح ده مش بيدعم التنبيهات. افتح التطبيق من <b>Chrome</b>' + (isIOS ? ' أو من أيقونة الشاشة الرئيسية' : '') + '.';
+  } else if (Notification.permission == 'denied') {
+    h += 'التنبيهات مقفولة للتطبيق ده. افتحها من إعدادات الموبايل ← التطبيقات ← ' + (isStandalone() ? 'حضور ستاتيك' : 'Chrome') + ' ← الإشعارات ← سماح، وخلي الصوت شغّال.';
+  } else {
+    h += 'هيجيلك تنبيه بصوت في أوقات عشوائية أثناء الشغل، تفتحه وتبصم خلال 10 دقايق.';
+    h += '<button class="btn pri" onclick="enablePush()">🔔 فعّل التنبيهات</button>';
+  }
+  if (installEvt && !isStandalone()) h += '<button class="btn sec" onclick="installApp()">📲 ثبّت التطبيق على الموبايل</button>';
+  box.innerHTML = h; box.classList.remove('hide');
+}
+async function installApp() { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { } installEvt = null; refreshNotif(); }
+async function enablePush() {
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm != 'granted') { refreshNotif(); return; }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) { const k = await getJSON('?action=vapid'); sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64u(k.key) }); }
+    const r = await postJSON({ action: 'subscribe', credId: store.cred, sub: sub.toJSON(), ua: navigator.userAgent });
+    if (!r.ok) throw new Error(r.error);
+    localStorage.setItem('st_push', sub.endpoint);
+    showRes(true, 'التنبيهات اتفعّلت 🔔', 'خلي صوت الموبايل شغّال عشان تسمع التنبيه');
+    refreshNotif();
+  } catch (e) { showRes(false, 'ما اتفعلتش التنبيهات', String(e && e.message || e)); }
+}
+async function syncSub() {
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub && localStorage.getItem('st_push') != sub.endpoint) { const r = await postJSON({ action: 'subscribe', credId: store.cred, sub: sub.toJSON(), ua: navigator.userAgent }); if (r.ok) localStorage.setItem('st_push', sub.endpoint); } } catch (e) { }
 }
 
 // ===== تقرير اليوم بعد الانصراف =====
@@ -511,6 +570,8 @@ function renderReport(j) {
     else if (e.inT) b += '<span class="bd ok">في الميعاد</span>';
     if (!abs) b += e.report ? '<span class="bd ok">📝 تقرير ' + pctTxt(e.pct) + '</span>' : '<span class="bd no">بدون تقرير</span>';
     if (e.status) b += '<span class="bd">' + esc(e.status) + '</span>';
+    if (e.chkPlan > 0) b += '<span class="bd ' + (e.chkMiss ? 'miss' : 'chk') + '">📍 إثبات ' + e.chkDone + '/' + e.chkPlan + (e.chkMiss ? ' — ما ردش ' + e.chkMiss : '') + '</span>';
+    const chks = (e.checks || []).length ? '<div class="chks">📍 إثبات تواجد: ' + e.checks.map(c => '<b>' + c.time + '</b>' + (c.gps ? '<a href="' + esc(c.gps) + '" target="_blank" rel="noopener">الموقع' + (c.acc ? ' (' + c.acc + 'م)' : '') + '</a>' : '')).join(' — ') + '</div>' : '';
     let det = '';
     if (e.report) {
       const row = (k, v) => v ? '<p><small>' + k + '</small>' + esc(v).replace(/\n/g, '<br>') + '</p>' : '';
@@ -520,7 +581,7 @@ function renderReport(j) {
         (e.photo && /^https?:/.test(e.photo) ? '<p><a href="' + esc(e.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان الشغل</a></p>' : '') + '</details>';
     }
     return '<div class="emp' + (abs ? ' abs' : '') + '"><div class="emp-top"><b>' + esc(e.name) + '</b><div class="badges">' + b + '</div></div>' +
-      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT) + cell('انصراف', e.outT) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + det + '</div>';
+      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT) + cell('انصراف', e.outT) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + chks + det + '</div>';
   }).join('') + '</div>';
   h += '<a class="btn sec" href="' + esc(j.sheet) + '" target="_blank" rel="noopener">📄 فتح الشيت الكامل</a>';
   $('admBody').innerHTML = h;
@@ -536,7 +597,7 @@ function showViewer() {
 function showPunch(force) {
   if (localStorage.getItem('st_viewer') === '1' || store.name === 'المدير العام') { showViewer(); return; }
   $('noView').classList.add('hide'); $('regView').classList.add('hide'); $('punchView').classList.remove('hide');
-  startGeo(); prefetch().then(() => { if (localStorage.getItem('st_admin') === '1' || store.name === 'ابراهيم') enableAdmin(); }); renderLog(); refreshPend();
+  startGeo(); prefetch().then(() => { if (localStorage.getItem('st_admin') === '1' || store.name === 'ابراهيم') enableAdmin(); }); renderLog(); refreshPend(); refreshNotif();
 }
 
 // البداية
