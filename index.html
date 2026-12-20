@@ -119,6 +119,15 @@ body.viewer .main{max-width:980px!important;display:block!important}
 .cell{background:#f8fafc;border-radius:12px;padding:8px;text-align:center}
 .cell small{display:block;color:var(--mute);font-size:11px}
 .cell a{color:#1d4ed8;text-decoration:none;font-size:12px;font-weight:700}
+.map-modal{position:fixed;inset:0;background:rgba(11,31,77,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:12px}
+.map-card{background:#fff;border-radius:20px;width:100%;max-width:900px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;max-height:94vh}
+.map-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e2e8f0;font-size:16px}
+.map-head button{border:0;background:#f1f5f9;border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer}
+#mapBox{height:70vh;min-height:320px;direction:ltr}
+.map-leg{display:flex;flex-wrap:wrap;gap:12px;padding:10px 16px;font-size:13px;color:#334155}
+.map-leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:5px;vertical-align:middle;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1}
+.map-leg .mute{color:#94a3b8}
+.maplink{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:#1e3a8a;text-decoration:none}
 .adm-msg{text-align:center;color:var(--mute);padding:24px 8px;line-height:1.9}
 @media (min-width:1000px){
   body.admin .main{max-width:1260px;display:grid;grid-template-columns:440px 1fr;gap:22px;align-items:start}
@@ -208,6 +217,15 @@ body.viewer .main{max-width:980px!important;display:block!important}
       3️⃣ خلاص! من بكرة تبصم من التطبيق ده
     </div>
     <button class="btn pri" id="regBtn" onclick="register()" disabled>👆 سجّل بصمتي</button>
+  </div>
+
+  <!-- الخريطة -->
+  <div class="map-modal hide" id="mapModal" onclick="if(event.target===this)closeMap()">
+    <div class="map-card">
+      <div class="map-head"><b id="mapTitle">الخريطة</b><button onclick="closeMap()" aria-label="إغلاق">✕</button></div>
+      <div id="mapBox"></div>
+      <div class="map-leg"><span><i style="background:#16a34a"></i>حضور</span><span><i style="background:#d97706"></i>إثبات تواجد</span><span><i style="background:#e11d48"></i>انصراف</span><span class="mute">الدايرة الفاتحة = دقة الموقع</span></div>
+    </div>
   </div>
 
   <!-- لو الموبايل مش متفعل -->
@@ -543,10 +561,57 @@ async function loadReport(d) {
   finally { admLoading = false; }
 }
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function cell(label, p, extra) {
+function cell(label, p, idx) {
   if (!p) return '<div class="cell"><small>' + label + '</small>—</div>';
-  return '<div class="cell"><small>' + label + (p.method == 'بصمة' ? ' 👆' : ' 📝') + '</small><b>' + p.time + '</b>' + (p.gps ? '<br><a href="' + esc(p.gps) + '" target="_blank" rel="noopener">📍 الموقع' + (p.acc ? ' (' + p.acc + 'م)' : '') + '</a>' : '') + (extra || '') + '</div>';
+  return '<div class="cell"><small>' + label + (p.method == 'بصمة' ? ' 👆' : ' 📝') + '</small><b>' + p.time + '</b>' + (parseGps(p.gps) ? '<br><a href="#" onclick="showMap(' + idx + ',\'' + label + '\');return false">📍 الموقع' + (p.acc ? ' (' + p.acc + 'م)' : '') + '</a>' : '') + '</div>';
 }
+
+// ===== الخريطة جوه التطبيق =====
+let curList = [], mapObj = null, mapLayer = null;
+const parseGps = u => { const m = String(u || '').match(/q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/); return m ? [Number(m[1]), Number(m[2])] : null; };
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  return new Promise((ok, bad) => {
+    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
+    const s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = ok; s.onerror = () => bad(new Error('مش قادر أحمّل الخريطة، اتأكد من النت')); document.head.appendChild(s);
+  });
+}
+function empPoints(e) {
+  const pts = [], add = (p, label, color) => { const g = p && parseGps(p.gps); if (g) pts.push({ ll: g, acc: Number(p.acc) || 0, label, color, gps: p.gps, name: e.name }); };
+  add(e.inT, 'حضور', '#16a34a');
+  (e.checks || []).forEach(c => add(c, 'إثبات تواجد ' + c.time, '#d97706'));
+  add(e.outT, 'انصراف', '#e11d48');
+  pts.forEach(p => { if (p.label == 'حضور') p.time = e.inT.time; else if (p.label == 'انصراف') p.time = e.outT.time; });
+  return pts;
+}
+async function showMap(idx, focus) {
+  const all = idx < 0, emps = all ? curList : [curList[idx]];
+  const pts = [];
+  emps.forEach(e => empPoints(e).forEach(p => pts.push(p)));
+  if (!pts.length) { alert('مفيش مواقع مسجلة'); return; }
+  $('mapTitle').textContent = all ? '🗺️ مواقع الموظفين — ' + curDate : '📍 ' + emps[0].name + ' — ' + curDate;
+  $('mapModal').classList.remove('hide'); document.body.style.overflow = 'hidden';
+  try { await loadLeaflet(); } catch (e) { $('mapBox').innerHTML = '<div class="adm-msg">' + e.message + '</div>'; return; }
+  if (!mapObj) { mapObj = L.map('mapBox', { zoomControl: true }); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapObj); }
+  if (mapLayer) mapLayer.remove();
+  mapLayer = L.featureGroup().addTo(mapObj);
+  let focusM = null;
+  if (!all && pts.length > 1) L.polyline(pts.map(p => p.ll), { color: '#1e3a8a', weight: 2, dashArray: '6 6', opacity: .6 }).addTo(mapLayer);
+  pts.forEach(p => {
+    if (p.acc) L.circle(p.ll, { radius: p.acc, color: p.color, weight: 1, fillOpacity: .08 }).addTo(mapLayer);
+    const lbl = p.label.indexOf('إثبات') == 0 ? p.label : p.label + ' ' + (p.time || '');
+    const mk = L.circleMarker(p.ll, { radius: 9, color: '#fff', weight: 2.5, fillColor: p.color, fillOpacity: 1 }).addTo(mapLayer)
+      .bindPopup('<div dir="rtl" style="font-family:Tajawal,sans-serif;text-align:right"><b>' + (all ? esc(p.name) + '<br>' : '') + esc(lbl) + '</b>' + (p.acc ? '<br>دقة الموقع: ' + p.acc + ' م' : '') + '<br><a href="' + esc(p.gps) + '" target="_blank" rel="noopener">فتح في خرائط جوجل ↗</a></div>');
+    if (all) mk.bindTooltip(esc(p.name), { direction: 'top', offset: [0, -8] });
+    if (focus && (p.label == focus || lbl.indexOf(focus) == 0)) focusM = mk;
+  });
+  setTimeout(() => {
+    mapObj.invalidateSize();
+    if (focusM) { mapObj.setView(focusM.getLatLng(), 17); focusM.openPopup(); }
+    else mapObj.fitBounds(mapLayer.getBounds(), { padding: [40, 40], maxZoom: 17 });
+  }, 80);
+}
+function closeMap() { $('mapModal').classList.add('hide'); document.body.style.overflow = ''; }
 function renderReport(j) {
   const s = j.summary;
   const pctTxt = v => v === '' || v == null ? '' : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + '%';
@@ -561,7 +626,9 @@ function renderReport(j) {
     '<div class="kpi r"><b>' + s.absent + '</b><span>غايبين</span></div>' +
     '<div class="kpi b"><b>' + s.hours + '</b><span>ساعات العمل</span></div></div>';
   h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + ' — ما سجلوش انصراف: ' + s.noOut + '</div>';
-  h += '<div class="emps">' + list.map(e => {
+  curList = list;
+  if (list.some(e => empPoints(e).length)) h += '<button class="btn sec" style="margin:0 0 12px" onclick="showMap(-1)">🗺️ خريطة مواقع كل الموظفين النهارده</button>';
+  h += '<div class="emps">' + list.map((e, i) => {
     const abs = !e.inT && !e.outT;
     let b = '';
     if (abs) b += '<span class="bd abs">' + (e.off ? 'إجازة' : 'غايب') + '</span>';
@@ -571,7 +638,9 @@ function renderReport(j) {
     if (!abs) b += e.report ? '<span class="bd ok">📝 تقرير ' + pctTxt(e.pct) + '</span>' : '<span class="bd no">بدون تقرير</span>';
     if (e.status) b += '<span class="bd">' + esc(e.status) + '</span>';
     if (e.chkPlan > 0) b += '<span class="bd ' + (e.chkMiss ? 'miss' : 'chk') + '">📍 إثبات ' + e.chkDone + '/' + e.chkPlan + (e.chkMiss ? ' — ما ردش ' + e.chkMiss : '') + '</span>';
-    const chks = (e.checks || []).length ? '<div class="chks">📍 إثبات تواجد: ' + e.checks.map(c => '<b>' + c.time + '</b>' + (c.gps ? '<a href="' + esc(c.gps) + '" target="_blank" rel="noopener">الموقع' + (c.acc ? ' (' + c.acc + 'م)' : '') + '</a>' : '')).join(' — ') + '</div>' : '';
+    const chks = (e.checks || []).length ? '<div class="chks">📍 إثبات تواجد: ' + e.checks.map(c => '<b>' + c.time + '</b>' + (parseGps(c.gps) ? '<a href="#" onclick="showMap(' + i + ',\'إثبات تواجد ' + c.time + '\');return false">الموقع' + (c.acc ? ' (' + c.acc + 'م)' : '') + '</a>' : '')).join(' — ') + '</div>' : '';
+    const nPts = empPoints(e).length;
+    const mapBtn = nPts > 1 ? '<a href="#" class="maplink" onclick="showMap(' + i + ');return false">🗺️ كل مواقعه النهارده (' + nPts + ')</a>' : '';
     let det = '';
     if (e.report) {
       const row = (k, v) => v ? '<p><small>' + k + '</small>' + esc(v).replace(/\n/g, '<br>') + '</p>' : '';
@@ -581,7 +650,7 @@ function renderReport(j) {
         (e.photo && /^https?:/.test(e.photo) ? '<p><a href="' + esc(e.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان الشغل</a></p>' : '') + '</details>';
     }
     return '<div class="emp' + (abs ? ' abs' : '') + '"><div class="emp-top"><b>' + esc(e.name) + '</b><div class="badges">' + b + '</div></div>' +
-      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT) + cell('انصراف', e.outT) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + chks + det + '</div>';
+      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT, i) + cell('انصراف', e.outT, i) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + chks + mapBtn + det + '</div>';
   }).join('') + '</div>';
   h += '<a class="btn sec" href="' + esc(j.sheet) + '" target="_blank" rel="noopener">📄 فتح الشيت الكامل</a>';
   $('admBody').innerHTML = h;
