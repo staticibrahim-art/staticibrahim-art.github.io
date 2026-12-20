@@ -392,12 +392,16 @@ async function register() {
   if (!window.PublicKeyCredential) { alert('المتصفح ده مش بيدعم البصمة. افتح الرابط من Chrome أو Safari.'); return; }
   busy = true; $('regBtn').textContent = 'حط صباعك...';
   try {
-    const c = await navigator.credentials.create({ publicKey: {
+    // البصمة بتتحفظ على الجهاز نفسه (من غير مدير كلمات مرور جوجل)، ولو الجهاز رفض نجرب الطريقة التانية
+    const mk = rk => navigator.credentials.create({ publicKey: {
       challenge: enc(regInfo.challenge), rp: { name: 'Static', id: location.hostname },
       user: { id: enc(regInfo.token), name: regInfo.name, displayName: regInfo.name },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: rk, requireResidentKey: false },
       timeout: 60000, attestation: 'none' } });
+    let c;
+    try { c = await mk('discouraged'); }
+    catch (e1) { if (e1 && e1.name == 'NotAllowedError' && !/credential manager/i.test(e1.message || '')) throw e1; c = await mk('preferred'); }
     $('regBtn').textContent = 'جاري الحفظ...';
     const r = await postJSON({ action: 'register', credId: b64u(c.rawId), clientDataJSON: b64u(c.response.clientDataJSON), ua: navigator.userAgent });
     if (!r.ok) throw new Error(r.error);
