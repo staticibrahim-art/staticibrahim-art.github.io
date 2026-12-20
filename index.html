@@ -129,6 +129,8 @@ body.viewer .main{max-width:980px!important;display:block!important}
 .map-leg{display:flex;flex-wrap:wrap;gap:12px;padding:10px 16px;font-size:13px;color:#334155}
 .map-leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:5px;vertical-align:middle;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1}
 .map-leg .mute{color:#94a3b8}
+body.rep-office .of-hide{display:none!important}
+body:not(.rep-office) .of-only{display:none!important}
 .inst-fab{position:fixed;left:14px;bottom:14px;z-index:900;border:0;border-radius:999px;padding:11px 18px;font:800 14px 'Tajawal',sans-serif;background:#1e3a8a;color:#fff;box-shadow:0 8px 22px rgba(30,58,138,.35);cursor:pointer}
 .inst-list{margin:0;padding:14px 34px 6px 16px;line-height:2;font-size:15px;color:#0f172a}
 .maplink{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:#1e3a8a;text-decoration:none}
@@ -197,12 +199,12 @@ body.viewer .main{max-width:980px!important;display:block!important}
     <h2 class="rep-h">📝 تقرير اليوم</h2>
     <p class="rep-sub" id="repWho">اكتب اللي عملته النهارده قبل ما تمشي</p>
     <div class="rf">
-      <label>الحالة اليوم *</label>
-      <select id="rStatus"><option>حاضر</option><option>متأخر</option><option>عمل ميداني</option></select>
-      <label>مكان العمل اليوم *</label>
-      <select id="rPlace"><option>المكتب</option><option>موقع مشروع</option><option>زيارة عملاء</option><option>المكتب + ميداني</option><option>عن بُعد</option></select>
-      <label>اسم الموقع أو العميل</label>
-      <input id="rSite" placeholder="مثلاً: فيلا النرجس / شركة ...">
+      <label class="of-hide">الحالة اليوم *</label>
+      <select class="of-hide" id="rStatus"><option>حاضر</option><option>متأخر</option><option>عمل ميداني</option></select>
+      <label class="of-hide">مكان العمل اليوم *</label>
+      <select class="of-hide" id="rPlace"><option>المكتب</option><option>موقع مشروع</option><option>زيارة عملاء</option><option>المكتب + ميداني</option><option>عن بُعد</option></select>
+      <label class="of-hide">اسم الموقع أو العميل</label>
+      <input class="of-hide" id="rSite" placeholder="مثلاً: فيلا النرجس / شركة ...">
       <label>المهام اللي عملتها النهارده *</label>
       <textarea id="rTasks" rows="5" placeholder="اكتب كل مهمة في سطر"></textarea>
       <label>نسبة الإنجاز من خطة اليوم *</label>
@@ -211,10 +213,11 @@ body.viewer .main{max-width:980px!important;display:block!important}
       <textarea id="rObs" rows="2" placeholder="لو مفيش سيبها فاضية"></textarea>
       <label>خطة بكرة</label>
       <textarea id="rPlan" rows="2"></textarea>
-      <label>صورة من مكان الشغل (اختياري)</label>
-      <input type="file" id="rPhoto" accept="image/*">
+      <label class="of-hide">صورة من مكان الشغل (اختياري)</label>
+      <input class="of-hide" type="file" id="rPhoto" accept="image/*">
       <div class="rep-err" id="repErr"></div>
       <button class="btn pri" id="repBtn" onclick="sendRep()">إرسال التقرير ✅</button>
+      <button class="btn sec of-only" onclick="skipRep()">تخطّي — مش هكتب تقرير النهارده</button>
       <button class="btn sec" onclick="closeRep()">بعدين</button>
     </div>
   </div>
@@ -376,7 +379,7 @@ async function punch() {
     if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + r.time + ' 📍', r.resp != null ? 'شكراً، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'اتسجل موقعك'); renderLog(); return; }
     showRes(true, (r.type == 'in' ? 'تم تسجيل حضورك ' : 'تم تسجيل انصرافك ') + r.time, sub);
     renderLog();
-    if (r.type == 'out' && r.reportToken) { localStorage.setItem('st_rep', JSON.stringify({ tok: r.reportToken, exp: Date.now() + 5.8 * 3600 * 1000, time: r.time })); setTimeout(openRep, 900); }
+    if (r.type == 'out' && r.reportToken) { localStorage.setItem('st_rep', JSON.stringify({ tok: r.reportToken, exp: Date.now() + 5.8 * 3600 * 1000, time: r.time, office: !!r.office })); setTimeout(openRep, 900); }
   } catch (e) {
     const m = String(e && e.message || e);
     if (e && e.name === 'NotAllowedError') showRes(false, 'البصمة اتلغت أو ما اتعرفتش', 'جرّب تاني وحط صباعك كويس');
@@ -506,11 +509,15 @@ async function syncSub() {
 
 // ===== تقرير اليوم بعد الانصراف =====
 function pendingRep() { try { const p = JSON.parse(localStorage.getItem('st_rep') || 'null'); return p && Date.now() < p.exp ? p : null; } catch (e) { return null; } }
-function refreshPend() { $('pendRep').classList.toggle('hide', !pendingRep()); }
+function refreshPend() { const p = pendingRep(); $('pendRep').classList.toggle('hide', !p); if (p) $('pendRep').textContent = p.office ? '📝 تقرير اليوم (اختياري)' : '📝 كمّل تقرير اليوم (مطلوب)'; }
+// موظف المكتب: من غير أسئلة المكان/الموقع/الصورة، والتقرير اختياري
+function skipRep() { localStorage.removeItem('st_rep'); closeRep(); showRes(true, 'تمام ✅', 'سجّلت انصرافك. في أمان الله 👋'); }
 function openRep() {
   const p = pendingRep(); if (!p) { refreshPend(); return; }
   if (!$('rPct').options.length) for (let i = 100; i >= 0; i -= 10) $('rPct').add(new Option(i + '%', i + '%'));
-  $('repWho').textContent = 'سجّلت انصراف ' + p.time + ' — اكتب اللي عملته النهارده';
+  document.body.classList.toggle('rep-office', !!p.office);
+  if (p.office) { $('rStatus').value = 'حاضر'; $('rPlace').value = 'المكتب'; $('rSite').value = ''; }
+  $('repWho').textContent = 'سجّلت انصراف ' + p.time + (p.office ? ' — لو حابب اكتب اللي عملته النهارده (اختياري)' : ' — اكتب اللي عملته النهارده');
   $('repErr').textContent = '';
   document.body.classList.add('reping'); $('punchView').classList.add('hide'); $('repView').classList.remove('hide');
   if (!document.body.classList.contains('admin') || !isWide()) window.scrollTo(0, 0);
