@@ -95,6 +95,12 @@ body.admin .tabs{display:flex}
 .badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .bd{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#f1f5f9;color:#475569}
 .bd.bfp{background:#e0e7ff;color:#3730a3}.bd.late{background:#fee2e2;color:#b91c1c}.bd.ok{background:#dcfce7;color:#166534}.bd.no{background:#fef3c7;color:#92400e}.bd.abs{background:#e5e7eb;color:#374151}
+.det{margin-top:10px;background:#f8fafc;border-radius:12px;padding:8px 12px;font-size:14px}
+.det summary{cursor:pointer;font-weight:700;color:#1e3a8a}
+.det p{margin:8px 0 0;line-height:1.7}.det small{display:block;color:#64748b;font-size:12px}
+body.viewer .tabs{display:none!important}
+body.viewer #punchView{display:none!important}
+body.viewer .main{max-width:980px!important;display:block!important}
 .emp-row{display:grid;grid-template-columns:1fr 1fr 70px;gap:8px;margin-top:10px;font-size:14px}
 .cell{background:#f8fafc;border-radius:12px;padding:8px;text-align:center}
 .cell small{display:block;color:var(--mute);font-size:11px}
@@ -332,6 +338,15 @@ async function register() {
     const r = await postJSON({ action: 'register', credId: b64u(c.rawId), clientDataJSON: b64u(c.response.clientDataJSON), ua: navigator.userAgent });
     if (!r.ok) throw new Error(r.error);
     localStorage.setItem('st_cred', b64u(c.rawId)); localStorage.setItem('st_name', r.name);
+    if (r.admin) localStorage.setItem('st_admin', '1');
+    if (r.viewer) {
+      localStorage.setItem('st_viewer', '1');
+      $('regTitle').textContent = 'تم التفعيل ✅';
+      $('regMsg').innerHTML = 'الجهاز ده بقى جاهز لمتابعة تقارير الحضور والانصراف.<br>كل مرة تفتح التطبيق هيطلب بصمتك عشان يعرض التقارير.';
+      $('regSteps').classList.add('hide');
+      $('regBtn').textContent = 'افتح التقارير'; $('regBtn').onclick = () => { location.href = location.pathname; };
+      return;
+    }
     $('regTitle').textContent = 'تم تفعيل بصمتك ✅';
     $('regMsg').innerHTML = 'من دلوقتي تقدر تبصم حضور وانصراف من هنا.<br><b>نصيحة:</b> ضيف الصفحة دي على الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية) عشان تفتحها زي التطبيق.';
     $('regSteps').classList.add('hide');
@@ -427,14 +442,30 @@ function renderReport(j) {
     else if (e.inT) b += '<span class="bd ok">في الميعاد</span>';
     if (!abs) b += e.report ? '<span class="bd ok">📝 تقرير ' + pctTxt(e.pct) + '</span>' : '<span class="bd no">بدون تقرير</span>';
     if (e.status) b += '<span class="bd">' + esc(e.status) + '</span>';
+    let det = '';
+    if (e.report) {
+      const row = (k, v) => v ? '<p><small>' + k + '</small>' + esc(v).replace(/\n/g, '<br>') + '</p>' : '';
+      det = '<details class="det"><summary>📝 تفاصيل تقرير اليوم</summary>' +
+        row('مكان الشغل', [e.place, e.site].filter(Boolean).join(' — ')) + row('المهام اللي اتعملت', e.tasks) + row('العوائق', e.obs) + row('خطة بكرة', e.plan) +
+        row('ملاحظة المدير', e.note) + (e.appr ? '<p><small>الاعتماد</small>' + esc(e.appr) + '</p>' : '') +
+        (e.photo && /^https?:/.test(e.photo) ? '<p><a href="' + esc(e.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان الشغل</a></p>' : '') + '</details>';
+    }
     return '<div class="emp' + (abs ? ' abs' : '') + '"><div class="emp-top"><b>' + esc(e.name) + '</b><div class="badges">' + b + '</div></div>' +
-      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT) + cell('انصراف', e.outT) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + '</div>';
+      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT) + cell('انصراف', e.outT) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + det + '</div>';
   }).join('') + '</div>';
   h += '<a class="btn sec" href="' + esc(j.sheet) + '" target="_blank" rel="noopener">📄 فتح الشيت الكامل</a>';
   $('admBody').innerHTML = h;
 }
 
+function showViewer() {
+  document.body.classList.add('viewer');
+  $('noView').classList.add('hide'); $('regView').classList.add('hide'); $('punchView').classList.add('hide');
+  $('adminView').classList.remove('hide');
+  prefetch().then(() => { const tok = localStorage.getItem('st_adm'), exp = Number(localStorage.getItem('st_adm_exp') || 0); if (tok && Date.now() < exp) loadReport(curDate); else admMsg('افتح التقارير ببصمتك'); });
+  setInterval(() => { if (!document.hidden && localStorage.getItem('st_adm') && $('admBody').querySelector('.kpis')) loadReport(curDate); }, 5 * 60 * 1000);
+}
 function showPunch(force) {
+  if (localStorage.getItem('st_viewer') === '1' || store.name === 'المدير العام') { showViewer(); return; }
   $('noView').classList.add('hide'); $('regView').classList.add('hide'); $('punchView').classList.remove('hide');
   startGeo(); prefetch().then(() => { if (localStorage.getItem('st_admin') === '1' || store.name === 'ابراهيم') enableAdmin(); }); renderLog();
 }
