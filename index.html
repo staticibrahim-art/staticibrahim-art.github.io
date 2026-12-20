@@ -44,6 +44,7 @@ body{font-family:'Tajawal',system-ui,sans-serif;background:#eef2f9;color:var(--i
 .fp.idle:before{animation:pulse 2.4s infinite}.fp.idle:after{animation:pulse 2.4s 1.2s infinite}
 @keyframes pulse{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.25);opacity:0}}
 .fp svg{width:92px;height:92px}
+.fp.nogeo{filter:grayscale(1);opacity:.55}
 .fp.busy svg{animation:scan 1s ease-in-out infinite alternate}
 @keyframes scan{from{opacity:.4}to{opacity:1}}
 .hint{text-align:center;font-weight:700;font-size:17px}
@@ -139,7 +140,7 @@ body.admin .tabs{display:flex}
     </div>
     <div class="hint" id="hint">اضغط وحط صباعك لتسجيل الحضور</div>
     <div class="sub" id="sub"></div>
-    <div class="chip" id="loc"><span class="dot"></span><span id="locTxt">جاري تحديد موقعك...</span></div>
+    <div class="chip" id="loc" onclick="geoRetry()" style="cursor:pointer"><span class="dot"></span><span id="locTxt">جاري تحديد موقعك...</span></div>
     <div class="result" id="res"><div class="ic" id="resIc"></div><div><b id="resT"></b><span id="resS"></span></div></div>
     <div class="log">
       <h4>تسجيلاتك النهارده</h4>
@@ -212,16 +213,34 @@ async function prefetch() {
 }
 setInterval(() => { if (!busy) prefetch(); }, 4 * 60 * 1000);
 
-// الموقع
+// الموقع (إجباري قبل البصمة)
+let geoState = 'wait', geoWatch = null;
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+const geoHelp = () => isIOS
+  ? 'آيفون: الإعدادات ← الخصوصية والأمان ← خدمات الموقع (شغّلها) ← Safari ← "أثناء الاستخدام". وبعدين في Safari دوس "aA" جنب الرابط ← إعدادات موقع الويب ← الموقع ← سماح. وبعدها اقفل الصفحة وافتحها تاني.'
+  : 'أندرويد: شغّل "الموقع/GPS" من الشريط اللي فوق. وفي Chrome دوس على القفل 🔒 جنب الرابط ← الأذونات ← الموقع ← سماح. وبعدها اعمل تحديث للصفحة.';
+function onPos(p) {
+  pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() };
+  geoState = 'ok';
+  setLoc(p.coords.accuracy <= 150 ? 'ok' : '', 'الموقع جاهز ✓ — دقة ' + Math.round(p.coords.accuracy) + ' متر');
+  $('fp').classList.remove('nogeo');
+}
+function onGeoErr(err) {
+  if (pos && Date.now() - pos.t < 120000) return;
+  geoState = err.code === 1 ? 'denied' : 'err';
+  setLoc('bad', err.code === 1 ? 'الموقع مقفول — دوس هنا للشرح' : 'مش قادر أحدد موقعك — دوس هنا عشان أحاول تاني');
+  $('fp').classList.add('nogeo');
+}
 function startGeo() {
-  if (!navigator.geolocation) { setLoc('bad', 'الموبايل مش بيدعم تحديد الموقع'); return; }
-  navigator.geolocation.watchPosition(p => {
-    pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() };
-    setLoc(p.coords.accuracy <= 150 ? 'ok' : '', 'الموقع جاهز — دقة ' + Math.round(p.coords.accuracy) + ' متر');
-  }, err => {
-    if (err.code === 1) setLoc('bad', 'لازم تسمح بالموقع من إعدادات المتصفح');
-    else setLoc('bad', 'مش قادر أحدد موقعك، اطلع مكان مفتوح');
-  }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 25000 });
+  if (!navigator.geolocation) { geoState = 'denied'; setLoc('bad', 'الموبايل مش بيدعم تحديد الموقع'); $('fp').classList.add('nogeo'); return; }
+  $('fp').classList.add('nogeo');
+  navigator.geolocation.getCurrentPosition(onPos, onGeoErr, { enableHighAccuracy: true, maximumAge: 30000, timeout: 25000 });
+  if (geoWatch === null) geoWatch = navigator.geolocation.watchPosition(onPos, onGeoErr, { enableHighAccuracy: true, maximumAge: 30000, timeout: 30000 });
+}
+function geoRetry() {
+  if (geoState === 'denied') showRes(false, 'لازم تفعّل الموقع الأول', geoHelp());
+  setLoc('', 'جاري تحديد موقعك...');
+  navigator.geolocation && navigator.geolocation.getCurrentPosition(onPos, onGeoErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 });
 }
 function setLoc(cls, txt) { $('loc').className = 'chip ' + cls; $('locTxt').textContent = txt; }
 
@@ -238,7 +257,7 @@ function renderLog() {
 function setType(t) {
   type = t;
   $('bIn').classList.toggle('on', t == 'in'); $('bOut').classList.toggle('on', t == 'out');
-  $('fp').className = 'fp idle ' + t;
+  $('fp').className = 'fp idle ' + t + (pos ? '' : ' nogeo');
   $('hint').textContent = t == 'in' ? 'اضغط وحط صباعك لتسجيل الحضور' : 'اضغط وحط صباعك لتسجيل الانصراف';
 }
 
@@ -252,6 +271,11 @@ function showRes(ok, title, sub) {
 async function punch() {
   if (busy) return;
   if (!window.PublicKeyCredential) { showRes(false, 'المتصفح ده مش بيدعم البصمة', 'افتح الرابط من Chrome أو Safari'); return; }
+  if (!pos || Date.now() - pos.t > 120000) {
+    if (geoState === 'denied') showRes(false, 'لازم تفعّل الموقع الأول', geoHelp());
+    else { showRes(false, 'استنى الموقع يتحدد', 'أول ما العلامة تحت تبقى خضرا "الموقع جاهز" دوس على البصمة تاني. لو طوّل، اطلع مكان مفتوح.'); geoRetry(); }
+    return;
+  }
   if (!challenge || Date.now() - chTime > 4 * 60 * 1000) { showRes(false, 'ثانية واحدة...', 'بجهّز الاتصال، دوس تاني'); prefetch(); return; }
   busy = true; $('fp').className = 'fp busy ' + type; $('sub').textContent = 'حط صباعك على الحساس...';
   $('res').className = 'result';
@@ -311,6 +335,8 @@ async function register() {
     $('regTitle').textContent = 'تم تفعيل بصمتك ✅';
     $('regMsg').innerHTML = 'من دلوقتي تقدر تبصم حضور وانصراف من هنا.<br><b>نصيحة:</b> ضيف الصفحة دي على الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية) عشان تفتحها زي التطبيق.';
     $('regSteps').classList.add('hide');
+    try { navigator.geolocation.getCurrentPosition(() => { }, () => { }, { enableHighAccuracy: true, timeout: 20000 }); } catch (x) { }
+    $('regMsg').innerHTML += '<br><br>📍 <b>لو الموبايل سألك عن الموقع دوس "سماح"</b> — من غير الموقع البصمة مش هتشتغل.';
     $('regBtn').textContent = 'ابدأ التطبيق'; $('regBtn').onclick = () => { location.href = location.pathname; };
   } catch (e) {
     $('regBtn').textContent = '👆 سجّل بصمتي';
