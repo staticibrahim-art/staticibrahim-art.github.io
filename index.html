@@ -71,6 +71,42 @@ body{font-family:'Tajawal',system-ui,sans-serif;background:#eef2f9;color:var(--i
 .reg h2{font-size:22px;text-align:center;margin-bottom:6px}
 .reg p{text-align:center;color:var(--mute);font-size:14px;line-height:1.8}
 .steps{margin:16px 0;padding:14px;background:#f8fafc;border-radius:16px;font-size:14px;line-height:2}
+/* ===== لوحة المدير ===== */
+.tabs{display:none;gap:8px;margin-bottom:12px}
+body.admin .tabs{display:flex}
+.tabs button{flex:1;border:0;border-radius:14px;padding:12px;font:800 15px 'Tajawal';background:#fff;color:var(--bg1);box-shadow:0 4px 14px rgba(15,23,42,.08);cursor:pointer}
+.tabs button.on{background:var(--acc);color:var(--bg1)}
+.adm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.adm-head h3{font-size:19px}
+.dates{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dates button,.dates input{border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:7px 10px;font:700 13px 'Tajawal';color:var(--bg1);cursor:pointer}
+.dates button.on{background:var(--bg1);color:#fff;border-color:var(--bg1)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.kpi{background:#f8fafc;border-radius:16px;padding:12px 8px;text-align:center}
+.kpi b{display:block;font-size:24px;font-weight:800}
+.kpi span{font-size:12px;color:var(--mute)}
+.kpi.g b{color:#16a34a}.kpi.r b{color:#dc2626}.kpi.o b{color:#d97706}.kpi.b b{color:#1d4ed8}
+.emps{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 330px);overflow:auto;padding-left:2px}
+.emp{border:1px solid #eef2f7;border-radius:16px;padding:12px 14px}
+.emp.abs{background:#fafafa;opacity:.85}
+.emp-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.emp-top b{font-size:16px}
+.badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.bd{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#f1f5f9;color:#475569}
+.bd.bfp{background:#e0e7ff;color:#3730a3}.bd.late{background:#fee2e2;color:#b91c1c}.bd.ok{background:#dcfce7;color:#166534}.bd.no{background:#fef3c7;color:#92400e}.bd.abs{background:#e5e7eb;color:#374151}
+.emp-row{display:grid;grid-template-columns:1fr 1fr 70px;gap:8px;margin-top:10px;font-size:14px}
+.cell{background:#f8fafc;border-radius:12px;padding:8px;text-align:center}
+.cell small{display:block;color:var(--mute);font-size:11px}
+.cell a{color:#1d4ed8;text-decoration:none;font-size:12px;font-weight:700}
+.adm-msg{text-align:center;color:var(--mute);padding:24px 8px;line-height:1.9}
+@media (min-width:1000px){
+  body.admin .main{max-width:1260px;display:grid;grid-template-columns:440px 1fr;gap:22px;align-items:start}
+  body.admin .tabs{display:none}
+  body.admin #punchView{display:block!important}
+  body.admin #adminView{display:block!important}
+  body.admin .foot{grid-column:1/-1}
+}
+@media (max-width:420px){.kpis{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -86,6 +122,10 @@ body{font-family:'Tajawal',system-ui,sans-serif;background:#eef2f9;color:var(--i
 </div>
 
 <div class="main">
+  <div class="tabs" id="tabs">
+    <button id="tP" class="on" onclick="tab('p')">👆 البصمة</button>
+    <button id="tA" onclick="tab('a')">📊 التقارير</button>
+  </div>
   <!-- شاشة البصمة -->
   <div class="card" id="punchView">
     <div class="seg">
@@ -125,6 +165,20 @@ body{font-family:'Tajawal',system-ui,sans-serif;background:#eef2f9;color:var(--i
     <h2>الموبايل ده مش متفعل</h2>
     <p>افتح <b>رابط التفعيل</b> اللي وصلك من الإدارة على الواتساب، من نفس الموبايل ده.</p>
     <button class="btn sec" onclick="showPunch(true)">عندي بصمة متسجلة، كمّل</button>
+  </div>
+
+  <!-- لوحة المدير -->
+  <div class="card hide" id="adminView">
+    <div class="adm-head">
+      <h3>📊 تقارير الحضور</h3>
+      <div class="dates">
+        <button id="dT" class="on" onclick="pickDate(0)">النهارده</button>
+        <button id="dY" onclick="pickDate(-1)">امبارح</button>
+        <input type="date" id="dPick" onchange="loadReport(this.value)">
+        <button onclick="loadReport(curDate)" title="تحديث">🔄</button>
+      </div>
+    </div>
+    <div id="admBody"><div class="adm-msg">افتح التقارير ببصمتك<br><button class="btn pri" style="margin-top:12px" onclick="adminLogin()">👆 فتح التقارير</button></div></div>
   </div>
 
   <div class="foot">ستاتيك — البصمة بتتأكد على موبايلك ومش بتتبعت لأي حد</div>
@@ -212,6 +266,7 @@ async function punch() {
     if (!r.ok) throw new Error(r.error || 'حصل خطأ');
     if (!store.cred) localStorage.setItem('st_cred', b64u(a.rawId));
     localStorage.setItem('st_name', r.name); $('who').innerHTML = 'أهلاً<b>' + r.name + '</b>';
+    if (r.admin) { localStorage.setItem('st_admin', '1'); enableAdmin(); if (localStorage.getItem('st_adm')) loadReport(curDate); }
     if (!r.dup) { const l = getLog(); l.push({ type: r.type, time: r.time, late: r.late, hours: r.hours }); localStorage.setItem(logKey(), JSON.stringify(l)); }
     const sub = r.dup ? 'إنت مسجل بالفعل من دقايق' : (r.type == 'in' ? (r.late > 0 ? 'متأخر ' + r.late + ' دقيقة' : 'في ميعادك 👏') : (r.hours ? 'ساعات العمل: ' + r.hours + ' — متنساش تكتب تقرير اليوم 📝' : 'متنساش تكتب تقرير اليوم 📝')) + (p ? '' : ' — ⚠️ اتسجل بدون موقع');
     showRes(true, (r.type == 'in' ? 'تم تسجيل حضورك ' : 'تم تسجيل انصرافك ') + r.time, sub);
@@ -264,9 +319,98 @@ async function register() {
   } finally { busy = false; }
 }
 
+// ===== لوحة المدير =====
+let curDate = today(), admLoading = false;
+const isWide = () => matchMedia('(min-width:1000px)').matches;
+function enableAdmin() {
+  document.body.classList.add('admin');
+  if (isWide()) { $('adminView').classList.remove('hide'); openAdmin(); }
+}
+function tab(t) {
+  $('tP').classList.toggle('on', t == 'p'); $('tA').classList.toggle('on', t == 'a');
+  $('punchView').classList.toggle('hide', t != 'p'); $('adminView').classList.toggle('hide', t != 'a');
+  if (t == 'a') openAdmin();
+}
+function openAdmin() {
+  const tok = localStorage.getItem('st_adm'), exp = Number(localStorage.getItem('st_adm_exp') || 0);
+  if (tok && Date.now() < exp) loadReport(curDate);
+}
+async function adminLogin() {
+  if (busy) return;
+  if (!challenge || Date.now() - chTime > 4 * 60 * 1000) { await prefetch(); }
+  if (!challenge) { admMsg('مفيش اتصال، جرّب تاني'); return; }
+  busy = true; const ch = challenge; challenge = null;
+  try {
+    const opts = { challenge: enc(ch), rpId: location.hostname, userVerification: 'required', timeout: 60000 };
+    if (store.cred) opts.allowCredentials = [{ type: 'public-key', id: fromB64u(store.cred), transports: ['internal'] }];
+    const a = await navigator.credentials.get({ publicKey: opts });
+    const r = await postJSON({ action: 'adminLogin', credId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature) });
+    if (!r.ok) throw new Error(r.error);
+    localStorage.setItem('st_adm', r.token); localStorage.setItem('st_adm_exp', String(Date.now() + 5.5 * 3600 * 1000));
+    loadReport(curDate);
+  } catch (e) { admMsg(e && e.name === 'NotAllowedError' ? 'البصمة اتلغت، جرّب تاني' : String(e && e.message || e), true); }
+  finally { busy = false; prefetch(); }
+}
+function admMsg(m, withBtn) {
+  $('admBody').innerHTML = '<div class="adm-msg">' + m + (withBtn !== false ? '<br><button class="btn pri" style="margin-top:12px" onclick="adminLogin()">👆 فتح التقارير ببصمتك</button>' : '') + '</div>';
+}
+function pickDate(off) {
+  const d = new Date(Date.now() + off * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+  loadReport(d);
+}
+async function loadReport(d) {
+  if (admLoading) return;
+  curDate = d || today();
+  const y = new Date(Date.now() - 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+  $('dT').classList.toggle('on', curDate == today()); $('dY').classList.toggle('on', curDate == y); $('dPick').value = curDate;
+  const tok = localStorage.getItem('st_adm');
+  if (!tok) { admMsg('افتح التقارير ببصمتك'); return; }
+  admLoading = true; admMsg('جاري التحميل...', false);
+  try {
+    const j = await getJSON('?action=report&token=' + encodeURIComponent(tok) + '&date=' + curDate);
+    if (!j.ok) { if (j.auth) localStorage.removeItem('st_adm'); admMsg(j.error || 'حصل خطأ'); return; }
+    renderReport(j);
+  } catch (e) { admMsg('مفيش اتصال بالإنترنت'); }
+  finally { admLoading = false; }
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function cell(label, p, extra) {
+  if (!p) return '<div class="cell"><small>' + label + '</small>—</div>';
+  return '<div class="cell"><small>' + label + (p.method == 'بصمة' ? ' 👆' : ' 📝') + '</small><b>' + p.time + '</b>' + (p.gps ? '<br><a href="' + esc(p.gps) + '" target="_blank" rel="noopener">📍 الموقع' + (p.acc ? ' (' + p.acc + 'م)' : '') + '</a>' : '') + (extra || '') + '</div>';
+}
+function renderReport(j) {
+  const s = j.summary;
+  const pctTxt = v => v === '' || v == null ? '' : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + '%';
+  const list = j.list.slice().sort((a, b) => {
+    const ka = a.inT ? 0 : a.outT ? 1 : a.off ? 3 : 2, kb = b.inT ? 0 : b.outT ? 1 : b.off ? 3 : 2;
+    if (ka != kb) return ka - kb;
+    return (a.inT ? a.inT.time : '').localeCompare(b.inT ? b.inT.time : '');
+  });
+  let h = '<div class="kpis">' +
+    '<div class="kpi g"><b>' + s.present + '<small style="font-size:13px;color:#94a3b8">/' + s.expected + '</small></b><span>حضروا</span></div>' +
+    '<div class="kpi o"><b>' + s.late + '</b><span>متأخرين</span></div>' +
+    '<div class="kpi r"><b>' + s.absent + '</b><span>غايبين</span></div>' +
+    '<div class="kpi b"><b>' + s.hours + '</b><span>ساعات العمل</span></div></div>';
+  h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + ' — ما سجلوش انصراف: ' + s.noOut + '</div>';
+  h += '<div class="emps">' + list.map(e => {
+    const abs = !e.inT && !e.outT;
+    let b = '';
+    if (abs) b += '<span class="bd abs">' + (e.off ? 'إجازة' : 'غايب') + '</span>';
+    if ((e.inT && e.inT.method == 'بصمة') || (e.outT && e.outT.method == 'بصمة')) b += '<span class="bd bfp">👆 بصمة</span>';
+    if (e.late > 0) b += '<span class="bd late">متأخر ' + e.late + ' د</span>';
+    else if (e.inT) b += '<span class="bd ok">في الميعاد</span>';
+    if (!abs) b += e.report ? '<span class="bd ok">📝 تقرير ' + pctTxt(e.pct) + '</span>' : '<span class="bd no">بدون تقرير</span>';
+    if (e.status) b += '<span class="bd">' + esc(e.status) + '</span>';
+    return '<div class="emp' + (abs ? ' abs' : '') + '"><div class="emp-top"><b>' + esc(e.name) + '</b><div class="badges">' + b + '</div></div>' +
+      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT) + cell('انصراف', e.outT) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + '</div>';
+  }).join('') + '</div>';
+  h += '<a class="btn sec" href="' + esc(j.sheet) + '" target="_blank" rel="noopener">📄 فتح الشيت الكامل</a>';
+  $('admBody').innerHTML = h;
+}
+
 function showPunch(force) {
   $('noView').classList.add('hide'); $('regView').classList.add('hide'); $('punchView').classList.remove('hide');
-  startGeo(); prefetch(); renderLog();
+  startGeo(); prefetch().then(() => { if (localStorage.getItem('st_admin') === '1' || store.name === 'ابراهيم') enableAdmin(); }); renderLog();
 }
 
 // البداية
