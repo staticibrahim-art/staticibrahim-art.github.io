@@ -435,7 +435,7 @@ async function register() {
       return;
     }
     $('regTitle').textContent = 'تم تفعيل بصمتك ✅';
-    $('regMsg').innerHTML = 'من دلوقتي تقدر تبصم حضور وانصراف من هنا.<br><b>نصيحة:</b> ضيف الصفحة دي على الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية) عشان تفتحها زي التطبيق.';
+    $('regMsg').innerHTML = '<b style="color:#b91c1c">⚠️ ده تفعيل بس، لسه ما سجلتش حضور.</b><br>دوس "ابدأ التطبيق" وبعدين ابصم حضور.<br><b>نصيحة:</b> ضيف الصفحة دي على الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية) عشان تفتحها زي التطبيق.';
     $('regSteps').classList.add('hide');
     try { navigator.geolocation.getCurrentPosition(() => { }, () => { }, { enableHighAccuracy: true, timeout: 20000 }); } catch (x) { }
     $('regMsg').innerHTML += '<br><br>📍 <b>لو الموبايل سألك عن الموقع دوس "سماح"</b> — من غير الموقع البصمة مش هتشتغل.';
@@ -606,7 +606,7 @@ async function loadReport(d) {
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function cell(label, p, idx) {
   if (!p) return '<div class="cell"><small>' + label + '</small>—</div>';
-  return '<div class="cell"><small>' + label + (p.method == 'بصمة' ? ' 👆' : ' 📝') + '</small><b>' + p.time + '</b>' + (parseGps(p.gps) ? '<br><a href="#" onclick="showMap(' + idx + ',\'' + label + '\');return false">📍 الموقع' + (p.acc ? ' (' + p.acc + 'م)' : '') + '</a>' : '') + (p.addr ? '<div class="addr">' + esc(p.addr) + '</div>' : '') + '</div>';
+  return '<div class="cell"><small>' + label + (p.method == 'بصمة' ? ' 👆' : ' 📝') + '</small><b>' + p.time + '</b>' + (parseGps(p.gps) ? '<br><a href="#" onclick="showMap(' + idx + ',\'' + label + ' ' + p.time + '\');return false">📍 الموقع' + (p.acc ? ' (' + p.acc + 'م)' : '') + '</a>' : '') + (p.addr ? '<div class="addr">' + esc(p.addr) + '</div>' : '') + '</div>';
 }
 
 // ===== الخريطة جوه التطبيق =====
@@ -621,6 +621,10 @@ function loadLeaflet() {
 }
 function empPoints(e) {
   const pts = [], add = (p, label, color) => { const g = p && parseGps(p.gps); if (g) pts.push({ ll: g, acc: Number(p.acc) || 0, label, color, gps: p.gps, addr: p.addr || '', name: e.name }); };
+  if ((e.punches || []).length) {
+    e.punches.forEach(p => { const n = pts.length; add(p, p.kind == 'إثبات تواجد' ? p.kind + ' ' + p.time : p.kind, p.kind == 'حضور' ? '#16a34a' : p.kind == 'انصراف' ? '#e11d48' : '#d97706'); if (pts.length > n && p.kind != 'إثبات تواجد') pts[n].time = p.time; });
+    return pts;
+  }
   add(e.inT, 'حضور', '#16a34a');
   (e.checks || []).forEach(c => add(c, 'إثبات تواجد ' + c.time, '#d97706'));
   add(e.outT, 'انصراف', '#e11d48');
@@ -684,6 +688,8 @@ function renderReport(j) {
     if (e.status) b += '<span class="bd">' + esc(e.status) + '</span>';
     if (e.chkPlan > 0) b += '<span class="bd ' + (e.chkMiss ? 'miss' : 'chk') + '">📍 إثبات ' + e.chkDone + '/' + e.chkPlan + (e.chkMiss ? ' — ما ردش ' + e.chkMiss : '') + '</span>';
     const chks = (e.checks || []).length ? '<div class="chks">📍 إثبات تواجد: ' + e.checks.map(c => '<div><b>' + c.time + '</b>' + (parseGps(c.gps) ? '<a href="#" onclick="showMap(' + i + ',\'إثبات تواجد ' + c.time + '\');return false">الموقع' + (c.acc ? ' (' + c.acc + 'م)' : '') + '</a>' : '') + (c.addr ? '<div class="addr">' + esc(c.addr) + '</div>' : '') + '</div>').join('') + '</div>' : '';
+    const io = (e.punches || []).filter(p => p.kind != 'إثبات تواجد');
+    const allP = io.filter(p => p.kind == 'حضور').length > 1 || io.filter(p => p.kind == 'انصراف').length > 1 ? '<div class="chks">👆 كل بصماته النهارده (' + io.length + '):' + io.map(p => '<div><b>' + p.kind + ' ' + p.time + '</b> ' + (parseGps(p.gps) ? '<a href="#" onclick="showMap(' + i + ',\'' + p.kind + ' ' + p.time + '\');return false">الموقع</a>' : '') + (p.addr ? '<div class="addr">' + esc(p.addr) + '</div>' : '') + '</div>').join('') + '</div>' : '';
     const nPts = empPoints(e).length;
     const mapBtn = nPts > 1 ? '<a href="#" class="maplink" onclick="showMap(' + i + ');return false">🗺️ كل مواقعه النهارده (' + nPts + ')</a>' : '';
     let det = '';
@@ -695,7 +701,7 @@ function renderReport(j) {
         (e.photo && /^https?:/.test(e.photo) ? '<p><a href="' + esc(e.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان الشغل</a></p>' : '') + '</details>';
     }
     return '<div class="emp' + (abs && !e.noPunch ? (e.notReg && !e.off ? ' nreg' : ' abs') : '') + '"><div class="emp-top"><b>' + esc(e.name) + '</b><div class="badges">' + b + '</div></div>' +
-      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT, i) + cell('انصراف', e.outT, i) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + chks + mapBtn + det + '</div>';
+      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT, i) + cell('انصراف', e.outT, i) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + allP + chks + mapBtn + det + '</div>';
   }).join('') + '</div>';
   h += '<a class="btn sec" href="' + esc(j.sheet) + '" target="_blank" rel="noopener">📄 فتح الشيت الكامل</a>';
   $('admBody').innerHTML = h;
