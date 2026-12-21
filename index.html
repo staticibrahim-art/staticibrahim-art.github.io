@@ -145,6 +145,9 @@ body:not(.rep-office) .of-only{display:none!important}
 .tl-row.check .tl-k{background:#fef3c7;color:#92400e}
 .tl-row a{font-size:13px;font-weight:700;color:#1e3a8a;text-decoration:none}
 .tl-row small{color:#64748b}
+.rp-row{padding:10px 0;border-top:1px solid #f1f5f9;font-size:14px;line-height:1.7}
+.rp-h{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tl summary+.rp-row{margin-top:10px}
 .maplink{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:#1e3a8a;text-decoration:none}
 .adm-msg{text-align:center;color:var(--mute);padding:24px 8px;line-height:1.9}
 @media (min-width:1000px){
@@ -229,7 +232,6 @@ body:not(.rep-office) .of-only{display:none!important}
       <input class="of-hide" type="file" id="rPhoto" accept="image/*">
       <div class="rep-err" id="repErr"></div>
       <button class="btn pri" id="repBtn" onclick="sendRep()">إرسال التقرير ✅</button>
-      <button class="btn sec of-only" onclick="skipRep()">تخطّي — مش هكتب تقرير النهارده</button>
       <button class="btn sec" onclick="closeRep()">بعدين</button>
     </div>
   </div>
@@ -521,15 +523,14 @@ async function syncSub() {
 
 // ===== تقرير اليوم بعد الانصراف =====
 function pendingRep() { try { const p = JSON.parse(localStorage.getItem('st_rep') || 'null'); return p && Date.now() < p.exp ? p : null; } catch (e) { return null; } }
-function refreshPend() { const p = pendingRep(); $('pendRep').classList.toggle('hide', !p); if (p) $('pendRep').textContent = p.office ? '📝 تقرير اليوم (اختياري)' : '📝 كمّل تقرير اليوم (مطلوب)'; }
-// موظف المكتب: من غير أسئلة المكان/الموقع/الصورة، والتقرير اختياري
-function skipRep() { localStorage.removeItem('st_rep'); closeRep(); showRes(true, 'تمام ✅', 'سجّلت انصرافك. في أمان الله 👋'); }
+function refreshPend() { const p = pendingRep(); $('pendRep').classList.toggle('hide', !p); if (p) $('pendRep').textContent = '📝 كمّل تقرير اليوم (مطلوب)'; }
+// موظف المكتب: من غير أسئلة المكان/الموقع/الصورة، والتقرير إجباري
 function openRep() {
   const p = pendingRep(); if (!p) { refreshPend(); return; }
   if (!$('rPct').options.length) for (let i = 100; i >= 0; i -= 10) $('rPct').add(new Option(i + '%', i + '%'));
   document.body.classList.toggle('rep-office', !!p.office);
   if (p.office) { $('rStatus').value = 'حاضر'; $('rPlace').value = p.place == 'عن بُعد' ? 'عن بُعد' : 'المكتب'; $('rSite').value = ''; }
-  $('repWho').textContent = 'سجّلت انصراف ' + p.time + (p.office ? ' — لو حابب اكتب اللي عملته النهارده (اختياري)' : ' — اكتب اللي عملته النهارده');
+  $('repWho').textContent = 'سجّلت انصراف ' + p.time + ' — اكتب اللي عملته النهارده (مطلوب)';
   $('repErr').textContent = '';
   document.body.classList.add('reping'); $('punchView').classList.add('hide'); $('repView').classList.remove('hide');
   if (!document.body.classList.contains('admin') || !isWide()) window.scrollTo(0, 0);
@@ -699,6 +700,14 @@ function renderReport(j) {
     return '<div class="tl-row ' + c + '"><b class="tl-t">' + p.time + '</b><div><b>' + esc(e.name) + '</b> <span class="tl-k">' + p.kind + '</span>' + (p.method == 'نموذج' ? ' <small>(نموذج)</small>' : '') +
       (p.addr ? '<div class="addr">' + esc(p.addr) + '</div>' : '') + (parseGps(p.gps) ? '<a href="#" onclick="showMap(' + i + ',\'' + p.kind + ' ' + p.time + '\');return false">📍 الموقع' + (p.acc ? ' (' + p.acc + 'م)' : '') + '</a>' : '<small>بدون موقع</small>') + '</div></div>';
   }).join('') : '<div class="empty">مفيش بصمات في اليوم ده</div>') + '</details>';
+  // تقارير اليوم: كل موظف باسمه (إجباري)، المعفيين من التقرير مش هنا
+  const rq = j.list.filter(e => e.needRep !== false && !e.off).sort((a, b) => (b.report ? 1 : 0) - (a.report ? 1 : 0)), nRep = rq.filter(e => e.report).length;
+  h += '<details class="tl" open><summary>📝 تقارير اليوم بالاسم (' + nRep + ' من ' + rq.length + ')</summary>' + rq.map(e => {
+    const f = (k, v) => v ? '<p><small>' + k + '</small>' + esc(v).replace(/\n/g, '<br>') + '</p>' : '';
+    const why = e.outT ? 'انصرف وما كتبش تقرير' : e.inT || chkOnly(e) ? 'لسه ما بصمش انصراف' : e.noPunch ? e.noPunch : e.notReg ? 'لسه ما اتفعّلش على التطبيق' : 'غايب';
+    return '<div class="rp-row"><div class="rp-h"><b>' + esc(e.name) + '</b>' + (e.report ? '<span class="bd ok">✅ سلّم ' + pctTxt(e.pct) + '</span>' : '<span class="bd no">❌ ما سلّمش</span>') + '</div>' +
+      (e.report ? '<div class="det">' + f('المهام اللي اتعملت', e.tasks) + f('مكان الشغل', [e.place, e.site].filter(Boolean).join(' — ')) + f('العوائق', e.obs) + f('خطة بكرة', e.plan) + '</div>' : '<div class="addr">' + esc(why) + '</div>') + '</div>';
+  }).join('') + '</details>';
   h += '<div class="emps">' + list.map((e, i) => {
     const abs = !e.inT && !e.outT;
     let b = '';
@@ -706,7 +715,7 @@ function renderReport(j) {
     if ((e.inT && e.inT.method == 'بصمة') || (e.outT && e.outT.method == 'بصمة')) b += '<span class="bd bfp">👆 بصمة</span>';
     if (e.late > 0) b += '<span class="bd late">متأخر ' + e.late + ' د</span>';
     else if (e.inT) b += '<span class="bd ok">في الميعاد</span>';
-    if (!abs) b += e.report ? '<span class="bd ok">📝 تقرير ' + pctTxt(e.pct) + '</span>' : '<span class="bd no">بدون تقرير</span>';
+    if (!abs) b += e.report ? '<span class="bd ok">📝 تقرير ' + pctTxt(e.pct) + '</span>' : e.needRep === false ? '' : '<span class="bd no">بدون تقرير</span>';
     if (e.status) b += '<span class="bd">' + esc(e.status) + '</span>';
     if (e.chkPlan > 0) b += '<span class="bd ' + (e.chkMiss ? 'miss' : 'chk') + '">📍 إثبات ' + e.chkDone + '/' + e.chkPlan + (e.chkMiss ? ' — ما ردش ' + e.chkMiss : '') + '</span>';
     const chks = (e.checks || []).length ? '<div class="chks">📍 إثبات تواجد: ' + e.checks.map(c => '<div><b>' + c.time + '</b>' + (parseGps(c.gps) ? '<a href="#" onclick="showMap(' + i + ',\'إثبات تواجد ' + c.time + '\');return false">الموقع' + (c.acc ? ' (' + c.acc + 'م)' : '') + '</a>' : '') + (c.addr ? '<div class="addr">' + esc(c.addr) + '</div>' : '') + '</div>').join('') + '</div>' : '';
