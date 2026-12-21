@@ -353,7 +353,7 @@ function setType(t) {
   type = t;
   $('bIn').classList.toggle('on', t == 'in'); $('bOut').classList.toggle('on', t == 'out'); $('bChk').classList.toggle('on', t == 'check');
   $('fp').className = 'fp idle ' + t + (pos ? '' : ' nogeo');
-  $('hint').textContent = t == 'in' ? 'اضغط وحط صباعك لتسجيل الحضور' : t == 'check' ? '📍 اضغط وحط صباعك لإثبات إنك في الشغل' : 'اضغط وحط صباعك لتسجيل الانصراف';
+  $('hint').textContent = t == 'in' ? 'اضغط وحط صباعك لتسجيل الحضور' : t == 'check' ? (getLog().some(x => x.type == 'in') ? '📍 اضغط وحط صباعك لإثبات إنك في الشغل' : '⚠️ ده إثبات تواجد بس، مش تسجيل حضور. لو لسه ما بصمتش حضور النهارده دوس "حضور" الأول') : 'اضغط وحط صباعك لتسجيل الانصراف';
 }
 
 function showRes(ok, title, sub) {
@@ -388,7 +388,7 @@ async function punch() {
     if (r.admin) { localStorage.setItem('st_admin', '1'); enableAdmin(); if (localStorage.getItem('st_adm')) loadReport(curDate); }
     if (!r.dup) { const l = getLog(); l.push({ type: r.type, time: r.time, late: r.late, hours: r.hours }); localStorage.setItem(logKey(), JSON.stringify(l)); }
     const sub = r.dup ? 'إنت مسجل بالفعل من دقايق' : (r.type == 'in' ? (r.late > 0 ? 'متأخر ' + r.late + ' دقيقة' : 'في ميعادك 👏') : (r.hours ? 'ساعات العمل: ' + r.hours : '')) + (p ? '' : ' — ⚠️ اتسجل بدون موقع');
-    if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + r.time + ' 📍', r.resp != null ? 'شكراً، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'اتسجل موقعك'); renderLog(); return; }
+    if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + r.time + ' 📍', r.resp != null ? 'شكراً، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'اتسجل موقعك'); renderLog(); if (!getLog().some(x => x.type == 'in')) $('resS').textContent += ' — ⚠️ لو لسه ما سجلتش حضور النهارده، دوس على البصمة تاني دلوقتي عشان تسجّله'; return; }
     showRes(true, (r.type == 'in' ? 'تم تسجيل حضورك ' : 'تم تسجيل انصرافك ') + r.time, sub);
     renderLog();
     if (r.type == 'out' && r.reportToken) { localStorage.setItem('st_rep', JSON.stringify({ tok: r.reportToken, exp: Date.now() + 5.8 * 3600 * 1000, time: r.time, office: !!r.office, place: r.place || '' })); setTimeout(openRep, 900); }
@@ -671,20 +671,23 @@ async function showMap(idx, focus) {
   }, 80);
 }
 function closeMap() { $('mapModal').classList.add('hide'); document.body.style.overflow = ''; }
+// أثبت تواجده بس نسي يبصم حضور: موجود، مش غايب
+const chkOnly = e => !e.inT && !e.outT && !e.off && !e.noPunch && (e.checks || []).length > 0;
 function renderReport(j) {
   const s = j.summary;
+  const nChk = j.list.filter(chkOnly).length, nAbs = Math.max(0, s.absent - j.list.filter(e => chkOnly(e) && !e.notReg).length);
   const pctTxt = v => v === '' || v == null ? '' : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + '%';
   const list = j.list.slice().sort((a, b) => {
-    const k = e => e.inT ? 0 : e.outT ? 1 : e.off ? 3 : e.noPunch ? 1.5 : e.notReg ? 4 : 2, ka = k(a), kb = k(b);
+    const k = e => e.inT ? 0 : e.outT ? 1 : chkOnly(e) ? 1.2 : e.off ? 3 : e.noPunch ? 1.5 : e.notReg ? 4 : 2, ka = k(a), kb = k(b);
     if (ka != kb) return ka - kb;
     return (a.inT ? a.inT.time : '').localeCompare(b.inT ? b.inT.time : '');
   });
   let h = '<div class="kpis">' +
     '<div class="kpi g"><b>' + s.present + '<small style="font-size:13px;color:#94a3b8">/' + s.expected + '</small></b><span>حضروا</span></div>' +
     '<div class="kpi o"><b>' + s.late + '</b><span>متأخرين</span></div>' +
-    '<div class="kpi r"><b>' + s.absent + '</b><span>غايبين</span></div>' +
+    '<div class="kpi r"><b>' + nAbs + '</b><span>غايبين</span></div>' +
     '<div class="kpi b"><b>' + s.hours + '</b><span>ساعات العمل</span></div></div>';
-  h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + ' — ما سجلوش انصراف: ' + s.noOut + (s.noPunch ? ' — نشطين من غير بصمة: ' + s.noPunch : '') + (s.notReg ? ' — لسه ما اتفعّلش على التطبيق: ' + s.notReg : '') + '</div>';
+  h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + ' — ما سجلوش انصراف: ' + s.noOut + (nChk ? ' — موجودين وما بصموش حضور: ' + nChk : '') + (s.noPunch ? ' — نشطين من غير بصمة: ' + s.noPunch : '') + (s.notReg ? ' — لسه ما اتفعّلش على التطبيق: ' + s.notReg : '') + '</div>';
   curList = list;
   if (list.some(e => empPoints(e).length)) h += '<button class="btn sec" style="margin:0 0 12px" onclick="showMap(-1)">🗺️ خريطة مواقع كل الموظفين النهارده</button>';
   // سجل كل بصمات اليوم بالترتيب
@@ -699,7 +702,7 @@ function renderReport(j) {
   h += '<div class="emps">' + list.map((e, i) => {
     const abs = !e.inT && !e.outT;
     let b = '';
-    if (abs) b += e.off ? '<span class="bd abs">إجازة</span>' : e.noPunch ? '<span class="bd ok">🟢 نشط — ' + esc(e.noPunch) + '</span><span class="bd">من غير بصمة</span>' : e.notReg ? '<span class="bd nreg">لسه ما اتفعّلش</span>' : '<span class="bd abs">غايب</span>';
+    if (abs) b += chkOnly(e) ? '<span class="bd late">🟠 موجود — ما بصمش حضور</span>' : e.off ? '<span class="bd abs">إجازة</span>' : e.noPunch ? '<span class="bd ok">🟢 نشط — ' + esc(e.noPunch) + '</span><span class="bd">من غير بصمة</span>' : e.notReg ? '<span class="bd nreg">لسه ما اتفعّلش</span>' : '<span class="bd abs">غايب</span>';
     if ((e.inT && e.inT.method == 'بصمة') || (e.outT && e.outT.method == 'بصمة')) b += '<span class="bd bfp">👆 بصمة</span>';
     if (e.late > 0) b += '<span class="bd late">متأخر ' + e.late + ' د</span>';
     else if (e.inT) b += '<span class="bd ok">في الميعاد</span>';
@@ -719,7 +722,7 @@ function renderReport(j) {
         row('ملاحظة المدير', e.note) + (e.appr ? '<p><small>الاعتماد</small>' + esc(e.appr) + '</p>' : '') +
         (e.photo && /^https?:/.test(e.photo) ? '<p><a href="' + esc(e.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان الشغل</a></p>' : '') + '</details>';
     }
-    return '<div class="emp' + (abs && !e.noPunch ? (e.notReg && !e.off ? ' nreg' : ' abs') : '') + '"><div class="emp-top"><b>' + esc(e.name) + '</b><div class="badges">' + b + '</div></div>' +
+    return '<div class="emp' + (abs && !e.noPunch && !chkOnly(e) ? (e.notReg && !e.off ? ' nreg' : ' abs') : '') + '"><div class="emp-top"><b>' + esc(e.name) + '</b><div class="badges">' + b + '</div></div>' +
       (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT, i) + cell('انصراف', e.outT, i) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + allP + chks + mapBtn + det + '</div>';
   }).join('') + '</div>';
   h += '<a class="btn sec" href="' + esc(j.sheet) + '" target="_blank" rel="noopener">📄 فتح الشيت الكامل</a>';
