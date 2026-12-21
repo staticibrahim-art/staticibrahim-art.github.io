@@ -166,7 +166,7 @@ body:not(.rep-office) .of-only{display:none!important}
   <div class="map-card" style="max-width:440px">
     <div class="map-head"><b>📲 ثبّت التطبيق على جهازك</b><button onclick="$('instModal').classList.add('hide')" aria-label="إغلاق">✕</button></div>
     <ol id="instList" class="inst-list"></ol>
-    <div class="map-leg" style="color:#64748b">بعد التثبيت افتح التطبيق دايماً من الأيقونة، مش من اللينك.</div>
+    <div class="map-leg" style="color:#64748b">بعد التثبيت افتح التطبيق دايم من الأيقونة، مو من الرابط.</div>
   </div>
 </div>
 <div class="top">
@@ -197,13 +197,13 @@ body:not(.rep-office) .of-only{display:none!important}
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11c0 3.5-1 6.5-2.8 9"/><path d="M8.5 5.2A7 7 0 0 1 19 11c0 1.4-.1 2.8-.4 4.1"/><path d="M5 9a7 7 0 0 1 1.4-2.6"/><path d="M5 13c0-1 .1-2 .3-3"/><path d="M15.5 11c0 3-.6 5.8-1.7 8.3"/><path d="M8.5 11a3.5 3.5 0 0 1 7 0"/><path d="M6.5 16.5c.5-1.6.8-3.5.8-5.5"/><path d="M18 18.5c.2-.6.4-1.3.5-2"/></svg>
       </button>
     </div>
-    <div class="hint" id="hint">اضغط وحط صباعك لتسجيل الحضور</div>
+    <div class="hint" id="hint">اضغط وحط إصبعك لتسجيل الحضور</div>
     <div class="sub" id="sub"></div>
     <div class="chip" id="loc" onclick="geoRetry()" style="cursor:pointer"><span class="dot"></span><span id="locTxt">جاري تحديد موقعك...</span></div>
     <div class="result" id="res"><div class="ic" id="resIc"></div><div><b id="resT"></b><span id="resS"></span></div></div>
     <div class="log">
-      <h4>تسجيلاتك النهارده</h4>
-      <div id="logList"><div class="empty">لسه ما سجلتش النهارده</div></div>
+      <h4>تسجيلاتك اليوم</h4>
+      <div id="logList"><div class="empty">ما سجلت شي اليوم</div></div>
     </div>
     <button class="btn pri hide" id="pendRep" onclick="openRep()">📝 كمّل تقرير اليوم (مطلوب)</button>
     <div class="notif hide" id="notifBox"></div>
@@ -212,7 +212,7 @@ body:not(.rep-office) .of-only{display:none!important}
   <!-- تقرير المهام بعد بصمة الانصراف -->
   <div class="card hide" id="repView">
     <h2 class="rep-h">📝 تقرير اليوم</h2>
-    <p class="rep-sub" id="repWho">اكتب اللي عملته النهارده قبل ما تمشي</p>
+    <p class="rep-sub" id="repWho">اكتب اللي سويته اليوم قبل لا تمشي</p>
     <div class="rf">
       <label class="of-hide">الحالة اليوم *</label>
       <select class="of-hide" id="rStatus"><option>حاضر</option><option>متأخر</option><option>عمل ميداني</option></select>
@@ -220,19 +220,19 @@ body:not(.rep-office) .of-only{display:none!important}
       <select class="of-hide" id="rPlace"><option>المكتب</option><option>موقع مشروع</option><option>زيارة عملاء</option><option>المكتب + ميداني</option><option>عن بُعد</option></select>
       <label class="of-hide">اسم الموقع أو العميل</label>
       <input class="of-hide" id="rSite" placeholder="مثلاً: فيلا النرجس / شركة ...">
-      <label>المهام اللي عملتها النهارده *</label>
+      <label>المهام اللي سويتها اليوم *</label>
       <textarea id="rTasks" rows="5" placeholder="اكتب كل مهمة في سطر"></textarea>
       <label>نسبة الإنجاز من خطة اليوم *</label>
       <select id="rPct"></select>
       <label>العوائق أو المشاكل</label>
-      <textarea id="rObs" rows="2" placeholder="لو مفيش سيبها فاضية"></textarea>
+      <textarea id="rObs" rows="2" placeholder="إذا ما فيه شي خلها فاضية"></textarea>
       <label>خطة بكرة</label>
       <textarea id="rPlan" rows="2"></textarea>
-      <label class="of-hide">صورة من مكان الشغل (اختياري)</label>
+      <label class="of-hide">صورة من مكان العمل (اختياري)</label>
       <input class="of-hide" type="file" id="rPhoto" accept="image/*">
       <div class="rep-err" id="repErr"></div>
       <button class="btn pri" id="repBtn" onclick="sendRep()">إرسال التقرير ✅</button>
-      <button class="btn sec" onclick="closeRep()">بعدين</button>
+      <button class="btn sec" onclick="closeRep()">لاحقاً</button>
     </div>
   </div>
 
@@ -241,9 +241,9 @@ body:not(.rep-office) .of-only{display:none!important}
     <h2 id="regTitle">تفعيل البصمة</h2>
     <p id="regMsg">جاري التحميل...</p>
     <div class="steps" id="regSteps">
-      1️⃣ دوس على الزرار تحت<br>
-      2️⃣ الموبايل هيطلب بصمة صباعك (أو قفل الشاشة)<br>
-      3️⃣ خلاص! من بكرة تبصم من التطبيق ده
+      1️⃣ اضغط الزر اللي تحت<br>
+      2️⃣ الجوال بيطلب بصمة إصبعك (أو قفل الشاشة)<br>
+      3️⃣ خلاص! من بكرة تبصم من هذا التطبيق
     </div>
     <button class="btn pri" id="regBtn" onclick="register()" disabled>👆 سجّل بصمتي</button>
   </div>
@@ -253,15 +253,15 @@ body:not(.rep-office) .of-only{display:none!important}
     <div class="map-card">
       <div class="map-head"><b id="mapTitle">الخريطة</b><button onclick="closeMap()" aria-label="إغلاق">✕</button></div>
       <div id="mapBox"></div><div id="mapList" class="map-list"></div>
-      <div class="map-leg"><span><i style="background:#16a34a"></i>حضور</span><span><i style="background:#d97706"></i>إثبات تواجد</span><span><i style="background:#e11d48"></i>انصراف</span><span class="mute">الدايرة الفاتحة = دقة الموقع</span></div>
+      <div class="map-leg"><span><i style="background:#16a34a"></i>حضور</span><span><i style="background:#d97706"></i>إثبات تواجد</span><span><i style="background:#e11d48"></i>انصراف</span><span class="mute">الدائرة الفاتحة = دقة الموقع</span></div>
     </div>
   </div>
 
-  <!-- لو الموبايل مش متفعل -->
+  <!-- إذا الجوال مو مفعّل -->
   <div class="card reg hide" id="noView">
-    <h2>الموبايل ده مش متفعل</h2>
-    <p>افتح <b>رابط التفعيل</b> اللي وصلك من الإدارة على الواتساب، من نفس الموبايل ده.</p>
-    <button class="btn sec" onclick="showPunch(true)">عندي بصمة متسجلة، كمّل</button>
+    <h2>هذا الجوال ما تفعّل</h2>
+    <p>افتح <b>رابط التفعيل</b> اللي وصلك من الإدارة على الواتساب، من نفس هذا الجوال.</p>
+    <button class="btn sec" onclick="showPunch(true)">عندي بصمة مسجلة، كمّل</button>
   </div>
 
   <!-- لوحة المدير -->
@@ -269,8 +269,8 @@ body:not(.rep-office) .of-only{display:none!important}
     <div class="adm-head">
       <h3>📊 تقارير الحضور</h3>
       <div class="dates">
-        <button id="dT" class="on" onclick="pickDate(0)">النهارده</button>
-        <button id="dY" onclick="pickDate(-1)">امبارح</button>
+        <button id="dT" class="on" onclick="pickDate(0)">اليوم</button>
+        <button id="dY" onclick="pickDate(-1)">أمس</button>
         <input type="date" id="dPick" onchange="loadReport(this.value)">
         <button onclick="loadReport(curDate)" title="تحديث">🔄</button>
       </div>
@@ -278,7 +278,7 @@ body:not(.rep-office) .of-only{display:none!important}
     <div id="admBody"><div class="adm-msg">افتح التقارير ببصمتك<br><button class="btn pri" style="margin-top:12px" onclick="adminLogin()">👆 فتح التقارير</button></div></div>
   </div>
 
-  <div class="foot">ستاتيك — البصمة بتتأكد على موبايلك ومش بتتبعت لأي حد</div>
+  <div class="foot">ستاتيك — بصمتك تتأكد على جوالك وما تنرسل لأي أحد</div>
 </div>
 
 <script>
@@ -303,7 +303,7 @@ tick(); setInterval(tick, 1000);
 async function getJSON(q) { const r = await fetch(API + q); return r.json(); }
 async function postJSON(d) { const r = await fetch(API, { method: 'POST', body: JSON.stringify(d) }); return r.json(); }
 
-// تجهيز الطلب مقدماً (عشان البصمة تفتح فوراً لما يدوس)
+// تجهيز الطلب مقدماً (عشان البصمة تفتح على طول لما يضغط)
 async function prefetch() {
   try { const j = await getJSON('?action=challenge'); if (j.ok) { challenge = j.challenge; chTime = Date.now(); } } catch (e) { }
 }
@@ -313,8 +313,8 @@ setInterval(() => { if (!busy) prefetch(); }, 4 * 60 * 1000);
 let geoState = 'wait', geoWatch = null;
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 const geoHelp = () => isIOS
-  ? 'آيفون: الإعدادات ← الخصوصية والأمان ← خدمات الموقع (شغّلها) ← Safari ← "أثناء الاستخدام". وبعدين في Safari دوس "aA" جنب الرابط ← إعدادات موقع الويب ← الموقع ← سماح. وبعدها اقفل الصفحة وافتحها تاني.'
-  : 'أندرويد: شغّل "الموقع/GPS" من الشريط اللي فوق. وفي Chrome دوس على القفل 🔒 جنب الرابط ← الأذونات ← الموقع ← سماح. وبعدها اعمل تحديث للصفحة.';
+  ? 'آيفون: الإعدادات ← الخصوصية والأمان ← خدمات الموقع (شغّلها) ← Safari ← "أثناء الاستخدام". وبعدها في Safari اضغط "aA" جنب الرابط ← إعدادات موقع الويب ← الموقع ← سماح. وبعدها سكّر الصفحة وافتحها مرة ثانية.'
+  : 'أندرويد: شغّل "الموقع/GPS" من الشريط اللي فوق. وفي Chrome اضغط على القفل 🔒 جنب الرابط ← الأذونات ← الموقع ← سماح. وبعدها حدّث الصفحة.';
 function onPos(p) {
   pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() };
   geoState = 'ok';
@@ -324,17 +324,17 @@ function onPos(p) {
 function onGeoErr(err) {
   if (pos && Date.now() - pos.t < 120000) return;
   geoState = err.code === 1 ? 'denied' : 'err';
-  setLoc('bad', err.code === 1 ? 'الموقع مقفول — دوس هنا للشرح' : 'مش قادر أحدد موقعك — دوس هنا عشان أحاول تاني');
+  setLoc('bad', err.code === 1 ? 'الموقع مقفل — اضغط هنا للشرح' : 'ما قدرت أحدد موقعك — اضغط هنا عشان أحاول مرة ثانية');
   $('fp').classList.add('nogeo');
 }
 function startGeo() {
-  if (!navigator.geolocation) { geoState = 'denied'; setLoc('bad', 'الموبايل مش بيدعم تحديد الموقع'); $('fp').classList.add('nogeo'); return; }
+  if (!navigator.geolocation) { geoState = 'denied'; setLoc('bad', 'الجوال ما يدعم تحديد الموقع'); $('fp').classList.add('nogeo'); return; }
   $('fp').classList.add('nogeo');
   navigator.geolocation.getCurrentPosition(onPos, onGeoErr, { enableHighAccuracy: true, maximumAge: 30000, timeout: 25000 });
   if (geoWatch === null) geoWatch = navigator.geolocation.watchPosition(onPos, onGeoErr, { enableHighAccuracy: true, maximumAge: 30000, timeout: 30000 });
 }
 function geoRetry() {
-  if (geoState === 'denied') showRes(false, 'لازم تفعّل الموقع الأول', geoHelp());
+  if (geoState === 'denied') showRes(false, 'لازم تفعّل الموقع أول', geoHelp());
   setLoc('', 'جاري تحديد موقعك...');
   navigator.geolocation && navigator.geolocation.getCurrentPosition(onPos, onGeoErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 });
 }
@@ -345,7 +345,7 @@ function logKey() { return 'st_log_' + today(); }
 function getLog() { try { return JSON.parse(localStorage.getItem(logKey()) || '[]'); } catch (e) { return []; } }
 function renderLog() {
   const l = getLog();
-  $('logList').innerHTML = l.length ? l.map(x => '<div class="row"><span class="tag ' + x.type + '">' + (x.type == 'in' ? 'حضور' : x.type == 'check' ? 'إثبات تواجد' : 'انصراف') + '</span><span>' + x.time + (x.late > 0 ? ' <small style="color:#dc2626">(متأخر ' + x.late + ' د)</small>' : '') + (x.hours ? ' <small style="color:#64748b">(' + x.hours + ' ساعة)</small>' : '') + '</span></div>').join('') : '<div class="empty">لسه ما سجلتش النهارده</div>';
+  $('logList').innerHTML = l.length ? l.map(x => '<div class="row"><span class="tag ' + x.type + '">' + (x.type == 'in' ? 'حضور' : x.type == 'check' ? 'إثبات تواجد' : 'انصراف') + '</span><span>' + x.time + (x.late > 0 ? ' <small style="color:#dc2626">(متأخر ' + x.late + ' د)</small>' : '') + (x.hours ? ' <small style="color:#64748b">(' + x.hours + ' ساعة)</small>' : '') + '</span></div>').join('') : '<div class="empty">ما سجلت شي اليوم</div>';
   const last = l.filter(x => x.type != 'check').pop();
   setType(checkMode ? 'check' : last && last.type == 'in' ? 'out' : 'in');
 }
@@ -355,7 +355,7 @@ function setType(t) {
   type = t;
   $('bIn').classList.toggle('on', t == 'in'); $('bOut').classList.toggle('on', t == 'out'); $('bChk').classList.toggle('on', t == 'check');
   $('fp').className = 'fp idle ' + t + (pos ? '' : ' nogeo');
-  $('hint').textContent = t == 'in' ? 'اضغط وحط صباعك لتسجيل الحضور' : t == 'check' ? (getLog().some(x => x.type == 'in') ? '📍 اضغط وحط صباعك لإثبات إنك في الشغل' : '⚠️ ده إثبات تواجد بس، مش تسجيل حضور. لو لسه ما بصمتش حضور النهارده دوس "حضور" الأول') : 'اضغط وحط صباعك لتسجيل الانصراف';
+  $('hint').textContent = t == 'in' ? 'اضغط وحط إصبعك لتسجيل الحضور' : t == 'check' ? (getLog().some(x => x.type == 'in') ? '📍 اضغط وحط إصبعك لإثبات إنك في الدوام' : '⚠️ هذا إثبات تواجد بس، مو تسجيل حضور. إذا ما بصمت حضور اليوم اضغط "حضور" أول') : 'اضغط وحط إصبعك لتسجيل الانصراف';
 }
 
 function showRes(ok, title, sub) {
@@ -367,14 +367,14 @@ function showRes(ok, title, sub) {
 
 async function punch() {
   if (busy) return;
-  if (!window.PublicKeyCredential) { showRes(false, 'المتصفح ده مش بيدعم البصمة', 'افتح الرابط من Chrome أو Safari'); return; }
+  if (!window.PublicKeyCredential) { showRes(false, 'هذا المتصفح ما يدعم البصمة', 'افتح الرابط من Chrome أو Safari'); return; }
   if (!pos || Date.now() - pos.t > 120000) {
-    if (geoState === 'denied') showRes(false, 'لازم تفعّل الموقع الأول', geoHelp());
-    else { showRes(false, 'استنى الموقع يتحدد', 'أول ما العلامة تحت تبقى خضرا "الموقع جاهز" دوس على البصمة تاني. لو طوّل، اطلع مكان مفتوح.'); geoRetry(); }
+    if (geoState === 'denied') showRes(false, 'لازم تفعّل الموقع أول', geoHelp());
+    else { showRes(false, 'انتظر لين يتحدد الموقع', 'أول ما تصير العلامة اللي تحت خضراء "الموقع جاهز" اضغط على البصمة مرة ثانية. إذا طوّل، اطلع لمكان مفتوح.'); geoRetry(); }
     return;
   }
-  if (!challenge || Date.now() - chTime > 4 * 60 * 1000) { showRes(false, 'ثانية واحدة...', 'بجهّز الاتصال، دوس تاني'); prefetch(); return; }
-  busy = true; $('fp').className = 'fp busy ' + type; $('sub').textContent = 'حط صباعك على الحساس...';
+  if (!challenge || Date.now() - chTime > 4 * 60 * 1000) { showRes(false, 'لحظة...', 'قاعد أجهّز الاتصال، اضغط مرة ثانية'); prefetch(); return; }
+  busy = true; $('fp').className = 'fp busy ' + type; $('sub').textContent = 'حط إصبعك على الحساس...';
   $('res').className = 'result';
   const ch = challenge; challenge = null;
   try {
@@ -384,20 +384,20 @@ async function punch() {
     $('sub').textContent = 'جاري التسجيل...';
     const p = pos && Date.now() - pos.t < 120000 ? pos : null;
     const r = await postJSON({ action: 'punch', type, credId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature), lat: p ? p.lat : null, lng: p ? p.lng : null, acc: p ? p.acc : null });
-    if (!r.ok) throw new Error(r.error || 'حصل خطأ');
+    if (!r.ok) throw new Error(r.error || 'صار خطأ');
     if (!store.cred) localStorage.setItem('st_cred', b64u(a.rawId));
     localStorage.setItem('st_name', r.name); $('who').innerHTML = 'أهلاً<b>' + r.name + '</b>';
     if (r.admin) { localStorage.setItem('st_admin', '1'); enableAdmin(); if (localStorage.getItem('st_adm')) loadReport(curDate); }
     if (!r.dup) { const l = getLog(); l.push({ type: r.type, time: r.time, late: r.late, hours: r.hours }); localStorage.setItem(logKey(), JSON.stringify(l)); }
-    const sub = r.dup ? 'إنت مسجل بالفعل من دقايق' : (r.type == 'in' ? (r.late > 0 ? 'متأخر ' + r.late + ' دقيقة' : 'في ميعادك 👏') : (r.hours ? 'ساعات العمل: ' + r.hours : '')) + (p ? '' : ' — ⚠️ اتسجل بدون موقع');
-    if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + r.time + ' 📍', r.resp != null ? 'شكراً، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'اتسجل موقعك'); renderLog(); if (!getLog().some(x => x.type == 'in')) $('resS').textContent += ' — ⚠️ لو لسه ما سجلتش حضور النهارده، دوس على البصمة تاني دلوقتي عشان تسجّله'; return; }
+    const sub = r.dup ? 'أنت مسجّل قبل دقايق' : (r.type == 'in' ? (r.late > 0 ? 'متأخر ' + r.late + ' دقيقة' : 'على وقتك 👏') : (r.hours ? 'ساعات العمل: ' + r.hours : '')) + (p ? '' : ' — ⚠️ تسجّل بدون موقع');
+    if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + r.time + ' 📍', r.resp != null ? 'مشكور، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'تسجّل موقعك'); renderLog(); if (!getLog().some(x => x.type == 'in')) $('resS').textContent += ' — ⚠️ إذا ما سجلت حضور اليوم، اضغط على البصمة مرة ثانية الحين عشان تسجّله'; return; }
     showRes(true, (r.type == 'in' ? 'تم تسجيل حضورك ' : 'تم تسجيل انصرافك ') + r.time, sub);
     renderLog();
     if (r.type == 'out' && r.reportToken) { localStorage.setItem('st_rep', JSON.stringify({ tok: r.reportToken, exp: Date.now() + 5.8 * 3600 * 1000, time: r.time, office: !!r.office, place: r.place || '' })); setTimeout(openRep, 900); }
   } catch (e) {
     const m = String(e && e.message || e);
-    if (e && e.name === 'NotAllowedError') showRes(false, 'البصمة اتلغت أو ما اتعرفتش', 'جرّب تاني وحط صباعك كويس');
-    else showRes(false, 'ما اتسجلش', m);
+    if (e && e.name === 'NotAllowedError') showRes(false, 'البصمة انلغت أو ما تعرّف عليها الجهاز', 'جرّب مرة ثانية وحط إصبعك زين');
+    else showRes(false, 'ما تسجّل', m);
     setType(type);
   } finally {
     busy = false; $('sub').textContent = ''; if (!$('fp').classList.contains('idle')) $('fp').className = 'fp idle ' + type; prefetch();
@@ -409,17 +409,17 @@ async function loadReg(token) {
   $('punchView').classList.add('hide'); $('regView').classList.remove('hide');
   try {
     const j = await getJSON('?action=reginfo&token=' + encodeURIComponent(token));
-    if (!j.ok) { $('regTitle').textContent = 'مش قادر أفعّل'; $('regMsg').textContent = j.error; $('regSteps').classList.add('hide'); $('regBtn').classList.add('hide'); return; }
+    if (!j.ok) { $('regTitle').textContent = 'ما قدرت أفعّل'; $('regMsg').textContent = j.error; $('regSteps').classList.add('hide'); $('regBtn').classList.add('hide'); return; }
     regInfo = { token, name: j.name, challenge: j.challenge };
     $('regTitle').textContent = 'أهلاً ' + j.name + ' 👋';
-    $('regMsg').textContent = 'هنربط بصمة صباعك بالموبايل ده، عشان تسجّل حضورك وانصرافك منه كل يوم.';
+    $('regMsg').textContent = 'بنربط بصمة إصبعك بهذا الجوال، عشان تسجّل حضورك وانصرافك منه كل يوم.';
     $('regBtn').disabled = false;
-  } catch (e) { $('regMsg').textContent = 'مفيش اتصال بالإنترنت، جرّب تاني'; }
+  } catch (e) { $('regMsg').textContent = 'ما فيه اتصال بالإنترنت، جرّب مرة ثانية'; }
 }
 async function register() {
   if (!regInfo || busy) return;
-  if (!window.PublicKeyCredential) { alert('المتصفح ده مش بيدعم البصمة. افتح الرابط من Chrome أو Safari.'); return; }
-  busy = true; $('regBtn').textContent = 'حط صباعك...';
+  if (!window.PublicKeyCredential) { alert('هذا المتصفح ما يدعم البصمة. افتح الرابط من Chrome أو Safari.'); return; }
+  busy = true; $('regBtn').textContent = 'حط إصبعك...';
   try {
     // البصمة بتتحفظ على الجهاز نفسه (من غير مدير كلمات مرور جوجل)، ولو الجهاز رفض نجرب الطريقة التانية
     const mk = rk => navigator.credentials.create({ publicKey: {
@@ -441,20 +441,20 @@ async function register() {
     if (r.viewer) {
       localStorage.setItem('st_viewer', '1');
       $('regTitle').textContent = 'تم التفعيل ✅';
-      $('regMsg').innerHTML = 'الجهاز ده بقى جاهز لمتابعة تقارير الحضور والانصراف.<br>كل مرة تفتح التطبيق هيطلب بصمتك عشان يعرض التقارير.';
+      $('regMsg').innerHTML = 'هذا الجهاز صار جاهز لمتابعة تقارير الحضور والانصراف.<br>كل مرة تفتح التطبيق بيطلب بصمتك عشان يعرض التقارير.';
       $('regSteps').classList.add('hide');
       $('regBtn').textContent = 'افتح التقارير'; $('regBtn').onclick = () => { location.href = location.pathname; };
       return;
     }
     $('regTitle').textContent = 'تم تفعيل بصمتك ✅';
-    $('regMsg').innerHTML = '<b style="color:#b91c1c">⚠️ ده تفعيل بس، لسه ما سجلتش حضور.</b><br>دوس "ابدأ التطبيق" وبعدين ابصم حضور.<br><b>نصيحة:</b> ضيف الصفحة دي على الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية) عشان تفتحها زي التطبيق.';
+    $('regMsg').innerHTML = '<b style="color:#b91c1c">⚠️ هذا تفعيل بس، للحين ما سجلت حضور.</b><br>اضغط "ابدأ التطبيق" وبعدها ابصم حضور.<br><b>نصيحة:</b> أضف هذي الصفحة على الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية) عشان تفتحها مثل التطبيق.';
     $('regSteps').classList.add('hide');
     try { navigator.geolocation.getCurrentPosition(() => { }, () => { }, { enableHighAccuracy: true, timeout: 20000 }); } catch (x) { }
-    $('regMsg').innerHTML += '<br><br>📍 <b>لو الموبايل سألك عن الموقع دوس "سماح"</b> — من غير الموقع البصمة مش هتشتغل.';
+    $('regMsg').innerHTML += '<br><br>📍 <b>إذا الجوال سألك عن الموقع اضغط "سماح"</b> — بدون الموقع البصمة ما بتشتغل.';
     $('regBtn').textContent = 'ابدأ التطبيق'; $('regBtn').onclick = () => { location.href = location.pathname; };
   } catch (e) {
     $('regBtn').textContent = '👆 سجّل بصمتي';
-    alert(e && e.name === 'NotAllowedError' ? 'البصمة اتلغت. جرّب تاني.' : 'ما اتسجلش: ' + (e && e.message || e));
+    alert(e && e.name === 'NotAllowedError' ? 'البصمة انلغت. جرّب مرة ثانية.' : 'ما تسجّل: ' + (e && e.message || e));
     try { const j = await getJSON('?action=reginfo&token=' + encodeURIComponent(regInfo.token)); if (j.ok) regInfo.challenge = j.challenge; } catch (x) { }
   } finally { busy = false; }
 }
@@ -474,13 +474,13 @@ async function refreshNotif() {
   if (await pushReady()) { box.classList.add('hide'); syncSub(); return; }
   let h = '<b>🔔 فعّل تنبيهات "اثبت حضورك"</b><br>';
   if (isIOS && !isStandalone()) {
-    h += 'على الآيفون التنبيهات بتشتغل بس لما التطبيق يبقى على الشاشة الرئيسية:<br>1️⃣ دوس زرار المشاركة <b>⬆️</b> تحت في Safari<br>2️⃣ اختار <b>"إضافة إلى الشاشة الرئيسية"</b><br>3️⃣ افتح التطبيق من الأيقونة الجديدة ودوس "فعّل التنبيهات"';
+    h += 'على الآيفون التنبيهات ما تشتغل إلا إذا كان التطبيق على الشاشة الرئيسية:<br>1️⃣ اضغط زر المشاركة <b>⬆️</b> تحت في Safari<br>2️⃣ اختر <b>"إضافة إلى الشاشة الرئيسية"</b><br>3️⃣ افتح التطبيق من الأيقونة الجديدة واضغط "فعّل التنبيهات"';
   } else if (!('PushManager' in window) || !('Notification' in window)) {
-    h += 'المتصفح ده مش بيدعم التنبيهات. افتح التطبيق من <b>Chrome</b>' + (isIOS ? ' أو من أيقونة الشاشة الرئيسية' : '') + '.';
+    h += 'هذا المتصفح ما يدعم التنبيهات. افتح التطبيق من <b>Chrome</b>' + (isIOS ? ' أو من أيقونة الشاشة الرئيسية' : '') + '.';
   } else if (Notification.permission == 'denied') {
-    h += 'التنبيهات مقفولة للتطبيق ده. افتحها من إعدادات الموبايل ← التطبيقات ← ' + (isStandalone() ? 'حضور ستاتيك' : 'Chrome') + ' ← الإشعارات ← سماح، وخلي الصوت شغّال.';
+    h += 'التنبيهات مقفلة لهذا التطبيق. افتحها من إعدادات الجوال ← التطبيقات ← ' + (isStandalone() ? 'حضور ستاتيك' : 'Chrome') + ' ← الإشعارات ← سماح، وخل الصوت شغّال.';
   } else {
-    h += 'هيجيلك تنبيه بصوت في أوقات عشوائية أثناء الشغل، تفتحه وتبصم خلال 10 دقايق.';
+    h += 'بيجيك تنبيه بصوت في أوقات عشوائية وقت الدوام، تفتحه وتبصم خلال 10 دقايق.';
     h += '<button class="btn pri" onclick="enablePush()">🔔 فعّل التنبيهات</button>';
   }
   box.innerHTML = h; box.classList.remove('hide');
@@ -489,12 +489,12 @@ async function refreshNotif() {
 function refreshInstall() { const f = $('instFab'); if (f) f.classList.toggle('hide', isStandalone()); }
 function installSteps() {
   const ua = navigator.userAgent, isAndroid = /Android/i.test(ua), isEdge = /Edg\//.test(ua), isSamsung = /SamsungBrowser/i.test(ua), inApp = /FBAN|FBAV|Instagram|Line\/|Snapchat|; wv\)/i.test(ua);
-  if (inApp) return ['اللينك مفتوح جوه تطبيق تاني (واتساب/إنستجرام...).', 'دوس على <b>⋮</b> أو <b>⋯</b> فوق واختار <b>"فتح في المتصفح"</b> (Chrome أو Safari).', 'وبعدين دوس زرار <b>"📲 ثبّت التطبيق"</b> تاني.'];
-  if (isIOS) return ['افتح اللينك من <b>Safari</b>.', 'دوس زرار المشاركة <b>⬆️</b> (تحت في نص الشاشة).', 'انزل واختار <b>"إضافة إلى الشاشة الرئيسية"</b> ← <b>"إضافة"</b>.', 'افتح التطبيق بعد كده من الأيقونة اللي على الشاشة.'];
-  if (isSamsung) return ['دوس القائمة <b>☰</b> تحت.', 'اختار <b>"إضافة صفحة إلى"</b> ← <b>"الشاشة الرئيسية"</b>.'];
-  if (isAndroid) return ['في Chrome دوس <b>⋮</b> فوق على الشمال.', 'اختار <b>"تثبيت التطبيق"</b> أو <b>"إضافة إلى الشاشة الرئيسية"</b> ← <b>"تثبيت"</b>.', 'هتلاقي أيقونة <b>حضور ستاتيك</b> على الشاشة.'];
-  if (isEdge) return ['في Edge دوس <b>⋯</b> فوق على الشمال.', 'اختار <b>"التطبيقات"</b> ← <b>"تثبيت هذا الموقع كتطبيق"</b> ← <b>"تثبيت"</b>.', 'أو دوس أيقونة التثبيت <b>⊕</b> في آخر شريط العنوان.'];
-  return ['في Chrome دوس أيقونة التثبيت <b>⊕</b> في آخر شريط العنوان.', 'أو من القائمة <b>⋮</b> ← <b>"حفظ ومشاركة"</b> / <b>"إرسال ومشاركة"</b> ← <b>"تثبيت الصفحة كتطبيق"</b>.'];
+  if (inApp) return ['الرابط مفتوح داخل تطبيق ثاني (واتساب/إنستقرام...).', 'اضغط على <b>⋮</b> أو <b>⋯</b> فوق واختر <b>"فتح في المتصفح"</b> (Chrome أو Safari).', 'وبعدها اضغط زر <b>"📲 ثبّت التطبيق"</b> مرة ثانية.'];
+  if (isIOS) return ['افتح الرابط من <b>Safari</b>.', 'اضغط زر المشاركة <b>⬆️</b> (تحت في نص الشاشة).', 'انزل واختر <b>"إضافة إلى الشاشة الرئيسية"</b> ← <b>"إضافة"</b>.', 'بعدها افتح التطبيق من الأيقونة اللي على الشاشة.'];
+  if (isSamsung) return ['اضغط القائمة <b>☰</b> تحت.', 'اختر <b>"إضافة صفحة إلى"</b> ← <b>"الشاشة الرئيسية"</b>.'];
+  if (isAndroid) return ['في Chrome اضغط <b>⋮</b> فوق على اليسار.', 'اختر <b>"تثبيت التطبيق"</b> أو <b>"إضافة إلى الشاشة الرئيسية"</b> ← <b>"تثبيت"</b>.', 'بتلقى أيقونة <b>حضور ستاتيك</b> على الشاشة.'];
+  if (isEdge) return ['في Edge اضغط <b>⋯</b> فوق على اليسار.', 'اختر <b>"التطبيقات"</b> ← <b>"تثبيت هذا الموقع كتطبيق"</b> ← <b>"تثبيت"</b>.', 'أو اضغط أيقونة التثبيت <b>⊕</b> في آخر شريط العنوان.'];
+  return ['في Chrome اضغط أيقونة التثبيت <b>⊕</b> في آخر شريط العنوان.', 'أو من القائمة <b>⋮</b> ← <b>"حفظ ومشاركة"</b> / <b>"إرسال ومشاركة"</b> ← <b>"تثبيت الصفحة كتطبيق"</b>.'];
 }
 async function installApp() {
   if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) { } installEvt = null; refreshInstall(); return; }
@@ -513,9 +513,9 @@ async function enablePush() {
     const r = await postJSON({ action: 'subscribe', credId: store.cred, sub: sub.toJSON(), ua: navigator.userAgent });
     if (!r.ok) throw new Error(r.error);
     localStorage.setItem('st_push', sub.endpoint);
-    showRes(true, 'التنبيهات اتفعّلت 🔔', 'خلي صوت الموبايل شغّال عشان تسمع التنبيه');
+    showRes(true, 'تفعّلت التنبيهات 🔔', 'خل صوت الجوال شغّال عشان تسمع التنبيه');
     refreshNotif();
-  } catch (e) { showRes(false, 'ما اتفعلتش التنبيهات', String(e && e.message || e)); }
+  } catch (e) { showRes(false, 'ما تفعّلت التنبيهات', String(e && e.message || e)); }
 }
 async function syncSub() {
   try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub && localStorage.getItem('st_push') != sub.endpoint) { const r = await postJSON({ action: 'subscribe', credId: store.cred, sub: sub.toJSON(), ua: navigator.userAgent }); if (r.ok) localStorage.setItem('st_push', sub.endpoint); } } catch (e) { }
@@ -530,7 +530,7 @@ function openRep() {
   if (!$('rPct').options.length) for (let i = 100; i >= 0; i -= 10) $('rPct').add(new Option(i + '%', i + '%'));
   document.body.classList.toggle('rep-office', !!p.office);
   if (p.office) { $('rStatus').value = 'حاضر'; $('rPlace').value = p.place == 'عن بُعد' ? 'عن بُعد' : 'المكتب'; $('rSite').value = ''; }
-  $('repWho').textContent = 'سجّلت انصراف ' + p.time + ' — اكتب اللي عملته النهارده (مطلوب)';
+  $('repWho').textContent = 'سجّلت انصراف ' + p.time + ' — اكتب اللي سويته اليوم (مطلوب)';
   $('repErr').textContent = '';
   document.body.classList.add('reping'); $('punchView').classList.add('hide'); $('repView').classList.remove('hide');
   if (!document.body.classList.contains('admin') || !isWide()) window.scrollTo(0, 0);
@@ -540,13 +540,13 @@ function shrinkImg(file) {
   return new Promise((ok, bad) => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => { const m = 1280, s = Math.min(1, m / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.7)); };
-    img.onerror = () => bad(new Error('الصورة مش مقروءة')); img.src = url;
+    img.onerror = () => bad(new Error('الصورة ما تنقرأ')); img.src = url;
   });
 }
 async function sendRep() {
-  const p = pendingRep(); if (!p) { $('repErr').textContent = 'انتهت مهلة التقرير، بصّم انصراف تاني'; return; }
+  const p = pendingRep(); if (!p) { $('repErr').textContent = 'انتهت مهلة التقرير، ابصم انصراف مرة ثانية'; return; }
   const tasks = $('rTasks').value.trim();
-  if (tasks.length < 5) { $('repErr').textContent = 'اكتب المهام اللي عملتها النهارده'; $('rTasks').focus(); return; }
+  if (tasks.length < 5) { $('repErr').textContent = 'اكتب المهام اللي سويتها اليوم'; $('rTasks').focus(); return; }
   $('repBtn').disabled = true; $('repBtn').textContent = 'جاري الإرسال...'; $('repErr').textContent = '';
   try {
     let photo = '';
@@ -555,8 +555,8 @@ async function sendRep() {
     if (!r.ok) throw new Error(r.error);
     localStorage.removeItem('st_rep');
     ['rSite', 'rTasks', 'rObs', 'rPlan', 'rPhoto'].forEach(id => $(id).value = '');
-    closeRep(); showRes(true, 'تم إرسال تقرير اليوم ✅', 'شكراً، يومك خلص. في أمان الله 👋');
-  } catch (e) { $('repErr').textContent = 'ما اتبعتش: ' + (e && e.message || e); }
+    closeRep(); showRes(true, 'تم إرسال تقرير اليوم ✅', 'مشكور، يعطيك العافية. في أمان الله 👋');
+  } catch (e) { $('repErr').textContent = 'ما انرسل:' + (e && e.message || e); }
   finally { $('repBtn').disabled = false; $('repBtn').textContent = 'إرسال التقرير ✅'; }
 }
 
@@ -579,7 +579,7 @@ function openAdmin() {
 async function adminLogin() {
   if (busy) return;
   if (!challenge || Date.now() - chTime > 4 * 60 * 1000) { await prefetch(); }
-  if (!challenge) { admMsg('مفيش اتصال، جرّب تاني'); return; }
+  if (!challenge) { admMsg('ما فيه اتصال، جرّب مرة ثانية'); return; }
   busy = true; const ch = challenge; challenge = null;
   try {
     const opts = { challenge: enc(ch), rpId: location.hostname, userVerification: 'required', timeout: 60000 };
@@ -589,7 +589,7 @@ async function adminLogin() {
     if (!r.ok) throw new Error(r.error);
     localStorage.setItem('st_adm', r.token); localStorage.setItem('st_adm_exp', String(Date.now() + 5.5 * 3600 * 1000));
     loadReport(curDate);
-  } catch (e) { admMsg(e && e.name === 'NotAllowedError' ? 'البصمة اتلغت، جرّب تاني' : String(e && e.message || e), true); }
+  } catch (e) { admMsg(e && e.name === 'NotAllowedError' ? 'البصمة انلغت، جرّب مرة ثانية' : String(e && e.message || e), true); }
   finally { busy = false; prefetch(); }
 }
 function admMsg(m, withBtn) {
@@ -609,9 +609,9 @@ async function loadReport(d) {
   admLoading = true; admMsg('جاري التحميل...', false);
   try {
     const j = await getJSON('?action=report&token=' + encodeURIComponent(tok) + '&date=' + curDate);
-    if (!j.ok) { if (j.auth) localStorage.removeItem('st_adm'); admMsg(j.error || 'حصل خطأ'); return; }
+    if (!j.ok) { if (j.auth) localStorage.removeItem('st_adm'); admMsg(j.error || 'صار خطأ'); return; }
     renderReport(j);
-  } catch (e) { admMsg('مفيش اتصال بالإنترنت'); }
+  } catch (e) { admMsg('ما فيه اتصال بالإنترنت'); }
   finally { admLoading = false; }
 }
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -620,14 +620,14 @@ function cell(label, p, idx) {
   return '<div class="cell"><small>' + label + (p.method == 'بصمة' ? ' 👆' : ' 📝') + '</small><b>' + p.time + '</b>' + (parseGps(p.gps) ? '<br><a href="#" onclick="showMap(' + idx + ',\'' + label + ' ' + p.time + '\');return false">📍 الموقع' + (p.acc ? ' (' + p.acc + 'م)' : '') + '</a>' : '') + (p.addr ? '<div class="addr">' + esc(p.addr) + '</div>' : '') + '</div>';
 }
 
-// ===== الخريطة جوه التطبيق =====
+// ===== الخريطة داخل التطبيق =====
 let curList = [], mapObj = null, mapLayer = null;
 const parseGps = u => { const m = String(u || '').match(/q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/); return m ? [Number(m[1]), Number(m[2])] : null; };
 function loadLeaflet() {
   if (window.L) return Promise.resolve();
   return new Promise((ok, bad) => {
     const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
-    const s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = ok; s.onerror = () => bad(new Error('مش قادر أحمّل الخريطة، اتأكد من النت')); document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = ok; s.onerror = () => bad(new Error('ما قدرت أحمّل الخريطة، تأكد من النت')); document.head.appendChild(s);
   });
 }
 function empPoints(e) {
@@ -646,7 +646,7 @@ async function showMap(idx, focus) {
   const all = idx < 0, emps = all ? curList : [curList[idx]];
   const pts = [];
   emps.forEach(e => empPoints(e).forEach(p => pts.push(p)));
-  if (!pts.length) { alert('مفيش مواقع مسجلة'); return; }
+  if (!pts.length) { alert('ما فيه مواقع مسجلة'); return; }
   $('mapTitle').textContent = all ? '🗺️ مواقع الموظفين — ' + curDate : '📍 ' + emps[0].name + ' — ' + curDate;
   $('mapModal').classList.remove('hide'); document.body.style.overflow = 'hidden';
   try { await loadLeaflet(); } catch (e) { $('mapBox').innerHTML = '<div class="adm-msg">' + e.message + '</div>'; return; }
@@ -688,9 +688,9 @@ function renderReport(j) {
     '<div class="kpi o"><b>' + s.late + '</b><span>متأخرين</span></div>' +
     '<div class="kpi r"><b>' + nAbs + '</b><span>غايبين</span></div>' +
     '<div class="kpi b"><b>' + s.hours + '</b><span>ساعات العمل</span></div></div>';
-  h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + ' — ما سجلوش انصراف: ' + s.noOut + (nChk ? ' — موجودين وما بصموش حضور: ' + nChk : '') + (s.noPunch ? ' — نشطين من غير بصمة: ' + s.noPunch : '') + (s.notReg ? ' — لسه ما اتفعّلش على التطبيق: ' + s.notReg : '') + '</div>';
+  h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + ' — ما سجلوا انصراف:' + s.noOut + (nChk ? ' — موجودين وما بصموا حضور:' + nChk : '') + (s.noPunch ? ' — نشطين بدون بصمة:' + s.noPunch : '') + (s.notReg ? ' — ما تفعّلوا على التطبيق للحين:' + s.notReg : '') + '</div>';
   curList = list;
-  if (list.some(e => empPoints(e).length)) h += '<button class="btn sec" style="margin:0 0 12px" onclick="showMap(-1)">🗺️ خريطة مواقع كل الموظفين النهارده</button>';
+  if (list.some(e => empPoints(e).length)) h += '<button class="btn sec" style="margin:0 0 12px" onclick="showMap(-1)">🗺️ خريطة مواقع كل الموظفين اليوم</button>';
   // سجل كل بصمات اليوم بالترتيب
   const tl = [];
   list.forEach((e, i) => (e.punches || []).forEach(p => tl.push({ e, i, p })));
@@ -699,37 +699,37 @@ function renderReport(j) {
     const c = p.kind == 'حضور' ? 'in' : p.kind == 'انصراف' ? 'out' : 'check';
     return '<div class="tl-row ' + c + '"><b class="tl-t">' + p.time + '</b><div><b>' + esc(e.name) + '</b> <span class="tl-k">' + p.kind + '</span>' + (p.method == 'نموذج' ? ' <small>(نموذج)</small>' : '') +
       (p.addr ? '<div class="addr">' + esc(p.addr) + '</div>' : '') + (parseGps(p.gps) ? '<a href="#" onclick="showMap(' + i + ',\'' + p.kind + ' ' + p.time + '\');return false">📍 الموقع' + (p.acc ? ' (' + p.acc + 'م)' : '') + '</a>' : '<small>بدون موقع</small>') + '</div></div>';
-  }).join('') : '<div class="empty">مفيش بصمات في اليوم ده</div>') + '</details>';
+  }).join('') : '<div class="empty">ما فيه بصمات في هذا اليوم</div>') + '</details>';
   // تقارير اليوم: كل موظف باسمه (إجباري)، المعفيين من التقرير مش هنا
   const rq = j.list.filter(e => e.needRep !== false && !e.off).sort((a, b) => (b.report ? 1 : 0) - (a.report ? 1 : 0)), nRep = rq.filter(e => e.report).length;
   h += '<details class="tl" open><summary>📝 تقارير اليوم بالاسم (' + nRep + ' من ' + rq.length + ')</summary>' + rq.map(e => {
     const f = (k, v) => v ? '<p><small>' + k + '</small>' + esc(v).replace(/\n/g, '<br>') + '</p>' : '';
-    const why = e.outT ? 'انصرف وما كتبش تقرير' : e.inT || chkOnly(e) ? 'لسه ما بصمش انصراف' : e.noPunch ? e.noPunch : e.notReg ? 'لسه ما اتفعّلش على التطبيق' : 'غايب';
-    return '<div class="rp-row"><div class="rp-h"><b>' + esc(e.name) + '</b>' + (e.report ? '<span class="bd ok">✅ سلّم ' + pctTxt(e.pct) + '</span>' : '<span class="bd no">❌ ما سلّمش</span>') + '</div>' +
-      (e.report ? '<div class="det">' + f('المهام اللي اتعملت', e.tasks) + f('مكان الشغل', [e.place, e.site].filter(Boolean).join(' — ')) + f('العوائق', e.obs) + f('خطة بكرة', e.plan) + '</div>' : '<div class="addr">' + esc(why) + '</div>') + '</div>';
+    const why = e.outT ? 'انصرف وما كتب التقرير' : e.inT || chkOnly(e) ? 'للحين ما بصم انصراف' : e.noPunch ? e.noPunch : e.notReg ? 'ما تفعّل على التطبيق للحين' : 'غايب';
+    return '<div class="rp-row"><div class="rp-h"><b>' + esc(e.name) + '</b>' + (e.report ? '<span class="bd ok">✅ سلّم ' + pctTxt(e.pct) + '</span>' : '<span class="bd no">❌ ما سلّم</span>') + '</div>' +
+      (e.report ? '<div class="det">' + f('المهام المنجزة', e.tasks) + f('مكان العمل', [e.place, e.site].filter(Boolean).join(' — ')) + f('العوائق', e.obs) + f('خطة بكرة', e.plan) + '</div>' : '<div class="addr">' + esc(why) + '</div>') + '</div>';
   }).join('') + '</details>';
   h += '<div class="emps">' + list.map((e, i) => {
     const abs = !e.inT && !e.outT;
     let b = '';
-    if (abs) b += chkOnly(e) ? '<span class="bd late">🟠 موجود — ما بصمش حضور</span>' : e.off ? '<span class="bd abs">إجازة</span>' : e.noPunch ? '<span class="bd ok">🟢 نشط — ' + esc(e.noPunch) + '</span><span class="bd">من غير بصمة</span>' : e.notReg ? '<span class="bd nreg">لسه ما اتفعّلش</span>' : '<span class="bd abs">غايب</span>';
+    if (abs) b += chkOnly(e) ? '<span class="bd late">🟠 موجود — ما بصم حضور</span>' : e.off ? '<span class="bd abs">إجازة</span>' : e.noPunch ? '<span class="bd ok">🟢 نشط — ' + esc(e.noPunch) + '</span><span class="bd">بدون بصمة</span>' : e.notReg ? '<span class="bd nreg">ما تفعّل للحين</span>' : '<span class="bd abs">غايب</span>';
     if ((e.inT && e.inT.method == 'بصمة') || (e.outT && e.outT.method == 'بصمة')) b += '<span class="bd bfp">👆 بصمة</span>';
     if (e.late > 0) b += '<span class="bd late">متأخر ' + e.late + ' د</span>';
-    else if (e.inT) b += '<span class="bd ok">في الميعاد</span>';
+    else if (e.inT) b += '<span class="bd ok">على الوقت</span>';
     if (!abs) b += e.report ? '<span class="bd ok">📝 تقرير ' + pctTxt(e.pct) + '</span>' : e.needRep === false ? '' : '<span class="bd no">بدون تقرير</span>';
     if (e.status) b += '<span class="bd">' + esc(e.status) + '</span>';
-    if (e.chkPlan > 0) b += '<span class="bd ' + (e.chkMiss ? 'miss' : 'chk') + '">📍 إثبات ' + e.chkDone + '/' + e.chkPlan + (e.chkMiss ? ' — ما ردش ' + e.chkMiss : '') + '</span>';
+    if (e.chkPlan > 0) b += '<span class="bd ' + (e.chkMiss ? 'miss' : 'chk') + '">📍 إثبات ' + e.chkDone + '/' + e.chkPlan + (e.chkMiss ? ' — ما رد' + e.chkMiss : '') + '</span>';
     const chks = (e.checks || []).length ? '<div class="chks">📍 إثبات تواجد: ' + e.checks.map(c => '<div><b>' + c.time + '</b>' + (parseGps(c.gps) ? '<a href="#" onclick="showMap(' + i + ',\'إثبات تواجد ' + c.time + '\');return false">الموقع' + (c.acc ? ' (' + c.acc + 'م)' : '') + '</a>' : '') + (c.addr ? '<div class="addr">' + esc(c.addr) + '</div>' : '') + '</div>').join('') + '</div>' : '';
     const io = (e.punches || []).filter(p => p.kind != 'إثبات تواجد');
-    const allP = io.filter(p => p.kind == 'حضور').length > 1 || io.filter(p => p.kind == 'انصراف').length > 1 ? '<div class="chks">👆 كل بصماته النهارده (' + io.length + '):' + io.map(p => '<div><b>' + p.kind + ' ' + p.time + '</b> ' + (parseGps(p.gps) ? '<a href="#" onclick="showMap(' + i + ',\'' + p.kind + ' ' + p.time + '\');return false">الموقع</a>' : '') + (p.addr ? '<div class="addr">' + esc(p.addr) + '</div>' : '') + '</div>').join('') + '</div>' : '';
+    const allP = io.filter(p => p.kind == 'حضور').length > 1 || io.filter(p => p.kind == 'انصراف').length > 1 ? '<div class="chks">👆 كل بصماته اليوم (' + io.length + '):' + io.map(p => '<div><b>' + p.kind + ' ' + p.time + '</b> ' + (parseGps(p.gps) ? '<a href="#" onclick="showMap(' + i + ',\'' + p.kind + ' ' + p.time + '\');return false">الموقع</a>' : '') + (p.addr ? '<div class="addr">' + esc(p.addr) + '</div>' : '') + '</div>').join('') + '</div>' : '';
     const nPts = empPoints(e).length;
-    const mapBtn = nPts > 1 ? '<a href="#" class="maplink" onclick="showMap(' + i + ');return false">🗺️ كل مواقعه النهارده (' + nPts + ')</a>' : '';
+    const mapBtn = nPts > 1 ? '<a href="#" class="maplink" onclick="showMap(' + i + ');return false">🗺️ كل مواقعه اليوم (' + nPts + ')</a>' : '';
     let det = '';
     if (e.report) {
       const row = (k, v) => v ? '<p><small>' + k + '</small>' + esc(v).replace(/\n/g, '<br>') + '</p>' : '';
       det = '<details class="det"><summary>📝 تفاصيل تقرير اليوم</summary>' +
-        row('مكان الشغل', [e.place, e.site].filter(Boolean).join(' — ')) + row('المهام اللي اتعملت', e.tasks) + row('العوائق', e.obs) + row('خطة بكرة', e.plan) +
+        row('مكان العمل', [e.place, e.site].filter(Boolean).join(' — ')) + row('المهام المنجزة', e.tasks) + row('العوائق', e.obs) + row('خطة بكرة', e.plan) +
         row('ملاحظة المدير', e.note) + (e.appr ? '<p><small>الاعتماد</small>' + esc(e.appr) + '</p>' : '') +
-        (e.photo && /^https?:/.test(e.photo) ? '<p><a href="' + esc(e.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان الشغل</a></p>' : '') + '</details>';
+        (e.photo && /^https?:/.test(e.photo) ? '<p><a href="' + esc(e.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + '</details>';
     }
     return '<div class="emp' + (abs && !e.noPunch && !chkOnly(e) ? (e.notReg && !e.off ? ' nreg' : ' abs') : '') + '"><div class="emp-top"><b>' + esc(e.name) + '</b><div class="badges">' + b + '</div></div>' +
       (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT, i) + cell('انصراف', e.outT, i) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + allP + chks + mapBtn + det + '</div>';

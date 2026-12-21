@@ -4,8 +4,8 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', () => { });
 
 self.addEventListener('push', e => {
-  e.waitUntil(self.registration.showNotification('📍 اثبت حضورك دلوقتي', {
-    body: 'افتح التطبيق ودوس "اثبت حضورك" وحط صباعك خلال 10 دقايق',
+  e.waitUntil(self.registration.showNotification('📍 اثبت حضورك الحين', {
+    body: 'افتح التطبيق واضغط "اثبت حضورك" وحط إصبعك خلال 10 دقايق',
     icon: 'icon-192.png',
     badge: 'icon-192.png',
     tag: 'st-check',
