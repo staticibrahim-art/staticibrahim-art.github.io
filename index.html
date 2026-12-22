@@ -96,6 +96,12 @@ body.admin .tabs{display:flex}
 .kpi b{display:block;font-size:24px;font-weight:800}
 .kpi span{font-size:12px;color:var(--mute)}
 .kpi.g b{color:#16a34a}.kpi.r b{color:#dc2626}.kpi.o b{color:#d97706}.kpi.b b{color:#1d4ed8}
+button.kpi{border:2px solid transparent;font-family:inherit;color:inherit;cursor:pointer;width:100%}
+button.kpi.sel{border-color:var(--bg2);background:#eef2ff}
+.nm-box{border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.nm-box h4{font-size:14px;color:#0f172a;margin:12px 0 4px}.nm-box h4:first-child{margin-top:0}
+.nm-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #f1f5f9;font-size:14px}
+.nm-row span{color:#64748b;text-align:left}
 .emps{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 330px);overflow:auto;padding-left:2px}
 .emp{border:1px solid #eef2f7;border-radius:16px;padding:12px 14px}
 .emp.abs{background:#fafafa;opacity:.85}
@@ -674,6 +680,14 @@ async function showMap(idx, focus) {
 function closeMap() { $('mapModal').classList.add('hide'); document.body.style.overflow = ''; }
 // أثبت تواجده بس نسي يبصم حضور: موجود، مش غايب
 const chkOnly = e => !e.inT && !e.outT && !e.off && !e.noPunch && (e.checks || []).length > 0;
+let openNames = '';
+function showNames(k) {
+  openNames = openNames == k ? '' : k; markNames();
+}
+function markNames() {
+  document.querySelectorAll('.nm-box').forEach(b => b.classList.toggle('hide', b.dataset.n != openNames));
+  document.querySelectorAll('.kpi[data-k]').forEach(b => { const on = b.dataset.k == openNames; b.classList.toggle('sel', on); b.setAttribute('aria-expanded', on); });
+}
 function renderReport(j) {
   const s = j.summary;
   const nChk = j.list.filter(chkOnly).length, nAbs = Math.max(0, s.absent - j.list.filter(e => chkOnly(e) && !e.notReg).length);
@@ -683,11 +697,27 @@ function renderReport(j) {
     if (ka != kb) return ka - kb;
     return (a.inT ? a.inT.time : '').localeCompare(b.inT ? b.inT.time : '');
   });
+  // قوايم الأسماء اللي تفتح من الأرقام: كل موظف يطلع في مجموعة وحدة من الحاضرين أو الغايبين
+  const isAbs = e => !e.inT && !e.outT && !e.off && !e.noPunch && !e.notReg && !chkOnly(e);
+  const grp = (t, arr, note) => arr.length ? '<h4>' + t + ' (' + arr.length + ')</h4>' + arr.map(e => '<div class="nm-row"><b>' + esc(e.name) + '</b><span>' + esc(note(e)) + '</span></div>').join('') : '';
+  const lateL = list.filter(e => e.late > 0);
+  const kLists = {
+    in: grp('✅ حضروا', list.filter(e => e.inT), e => e.inT.time + (e.late > 0 ? ' — متأخر ' + e.late + ' د' : '') + (e.outT ? ' — انصرف ' + e.outT.time : '')) +
+      grp('انصراف بدون حضور', list.filter(e => !e.inT && e.outT), e => 'انصرف ' + e.outT.time) +
+      grp('🟠 موجودين وما بصموا حضور', list.filter(chkOnly), e => 'إثبات تواجد ' + e.checks[0].time) +
+      grp('🟢 نشطين بدون بصمة', list.filter(e => !e.inT && !e.outT && !e.off && e.noPunch), e => e.noPunch),
+    late: grp('⏰ متأخرين', lateL, e => (e.inT ? e.inT.time + ' — ' : '') + 'متأخر ' + e.late + ' د'),
+    abs: grp('❌ غايبين', list.filter(isAbs), () => 'ما بصم') +
+      grp('ما تفعّلوا على التطبيق للحين', list.filter(e => !e.inT && !e.outT && !e.off && !e.noPunch && e.notReg && !chkOnly(e)), () => 'ما تفعّل') +
+      grp('🏖️ إجازة', list.filter(e => !e.inT && !e.outT && e.off), () => 'إجازة')
+  };
+  const kpi = (c, k, n, t) => '<button type="button" class="kpi ' + c + '" data-k="' + k + '" aria-expanded="false" onclick="showNames(\'' + k + '\')"><b>' + n + '</b><span>' + t + ' ▾</span></button>';
   let h = '<div class="kpis">' +
-    '<div class="kpi g"><b>' + s.present + '<small style="font-size:13px;color:#94a3b8">/' + s.expected + '</small></b><span>حضروا</span></div>' +
-    '<div class="kpi o"><b>' + s.late + '</b><span>متأخرين</span></div>' +
-    '<div class="kpi r"><b>' + nAbs + '</b><span>غايبين</span></div>' +
-    '<div class="kpi b"><b>' + s.hours + '</b><span>ساعات العمل</span></div></div>';
+    kpi('g', 'in', s.present + '<small style="font-size:13px;color:#94a3b8">/' + s.expected + '</small>', 'حضروا') +
+    kpi('o', 'late', s.late, 'متأخرين') + kpi('r', 'abs', nAbs, 'غايبين') +
+    '<div class="kpi b"><b>' + s.hours + '</b><span>ساعات العمل</span></div></div>' +
+    '<div class="sub" style="margin:-8px 0 12px">اضغط على الرقم تشوف الأسماء</div>' +
+    Object.keys(kLists).map(k => '<div class="nm-box' + (k == openNames ? '' : ' hide') + '" data-n="' + k + '">' + (kLists[k] || '<div class="empty">ما فيه أحد</div>') + '</div>').join('');
   h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + ' — ما سجلوا انصراف:' + s.noOut + (nChk ? ' — موجودين وما بصموا حضور:' + nChk : '') + (s.noPunch ? ' — نشطين بدون بصمة:' + s.noPunch : '') + (s.notReg ? ' — ما تفعّلوا على التطبيق للحين:' + s.notReg : '') + '</div>';
   curList = list;
   if (list.some(e => empPoints(e).length)) h += '<button class="btn sec" style="margin:0 0 12px" onclick="showMap(-1)">🗺️ خريطة مواقع كل الموظفين اليوم</button>';
@@ -735,7 +765,7 @@ function renderReport(j) {
       (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT, i) + cell('انصراف', e.outT, i) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + allP + chks + mapBtn + det + '</div>';
   }).join('') + '</div>';
   h += '<a class="btn sec" href="' + esc(j.sheet) + '" target="_blank" rel="noopener">📄 فتح الشيت الكامل</a>';
-  $('admBody').innerHTML = h;
+  $('admBody').innerHTML = h; markNames();
 }
 
 function showViewer() {
