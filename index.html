@@ -235,10 +235,10 @@ body:not(.rep-office) .of-only{display:none!important}
       <label>خطة بكرة</label>
       <textarea id="rPlan" rows="2"></textarea>
       <label class="of-hide">صورة من مكان العمل (اختياري)</label>
-      <input class="of-hide" type="file" id="rPhoto" accept="image/*">
+      <input class="of-hide" type="file" id="rPhoto" accept="image/*" onchange="pickPhoto()">
       <div class="rep-err" id="repErr"></div>
       <button class="btn pri" id="repBtn" onclick="sendRep()">إرسال التقرير ✅</button>
-      <button class="btn sec" onclick="closeRep()">لاحقاً</button>
+      <button class="btn sec" id="repBack" onclick="closeRep()">رجوع</button>
     </div>
   </div>
 
@@ -379,6 +379,9 @@ async function punch() {
     else { showRes(false, 'انتظر لين يتحدد الموقع', 'أول ما تصير العلامة اللي تحت خضراء "الموقع جاهز" اضغط على البصمة مرة ثانية. إذا طوّل، اطلع لمكان مفتوح.'); geoRetry(); }
     return;
   }
+  // التقرير أول، وبعده بصمة الانصراف
+  const rep = type == 'out' ? readyRep() : null;
+  if (type == 'out' && !rep && (pendingRep() || (repNeed && repNeed.need))) { openRep(); return; }
   if (!challenge || Date.now() - chTime > 4 * 60 * 1000) { showRes(false, 'لحظة...', 'قاعد أجهّز الاتصال، اضغط مرة ثانية'); prefetch(); return; }
   busy = true; $('fp').className = 'fp busy ' + type; $('sub').textContent = 'حط إصبعك أو اكتب رمز القفل...';
   $('res').className = 'result';
@@ -389,15 +392,18 @@ async function punch() {
     const a = await navigator.credentials.get({ publicKey: opts });
     $('sub').textContent = 'جاري التسجيل...';
     const p = pos && Date.now() - pos.t < 120000 ? pos : null;
-    const r = await postJSON({ action: 'punch', type, credId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature), lat: p ? p.lat : null, lng: p ? p.lng : null, acc: p ? p.acc : null });
+    const r = await postJSON({ action: 'punch', type, credId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature), lat: p ? p.lat : null, lng: p ? p.lng : null, acc: p ? p.acc : null, report: rep || undefined });
+    if (r.needReport) { setNeed(r); setType('out'); openRep(); $('repErr').textContent = 'انصرافك ما تسجّل للحين. اكتب التقرير أول.'; return; }
     if (!r.ok) throw new Error(r.error || 'صار خطأ');
     if (!store.cred) localStorage.setItem('st_cred', b64u(a.rawId));
     localStorage.setItem('st_name', r.name); $('who').innerHTML = 'أهلاً<b>' + r.name + '</b>';
     if (r.admin) { localStorage.setItem('st_admin', '1'); enableAdmin(); if (localStorage.getItem('st_adm')) loadReport(curDate); }
+    if (r.type == 'out') { if (r.repSaved) clearRep(); loadNeed(); }
+    if (r.repOnly) { showRes(true, 'تم إرسال تقرير اليوم ✅', 'انصرافك مسجّل من قبل الساعة ' + r.time); renderLog(); return; }
     if (!r.dup) { const l = getLog(); l.push({ type: r.type, time: r.time, late: r.late, hours: r.hours }); localStorage.setItem(logKey(), JSON.stringify(l)); }
     const sub = r.dup ? 'أنت مسجّل قبل دقايق' : (r.type == 'in' ? (r.late > 0 ? 'متأخر ' + r.late + ' دقيقة' : 'على وقتك 👏') : (r.hours ? 'ساعات العمل: ' + r.hours : '')) + (p ? '' : ' — ⚠️ تسجّل بدون موقع');
     if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + r.time + ' 📍', r.resp != null ? 'مشكور، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'تسجّل موقعك'); renderLog(); if (!getLog().some(x => x.type == 'in')) $('resS').textContent += ' — ⚠️ إذا ما سجلت حضور اليوم، اضغط على البصمة مرة ثانية الحين عشان تسجّله'; return; }
-    showRes(true, (r.type == 'in' ? 'تم تسجيل حضورك ' : 'تم تسجيل انصرافك ') + r.time, sub);
+    showRes(true, (r.type == 'in' ? 'تم تسجيل حضورك ' : 'تم تسجيل انصرافك ') + r.time, sub + (r.repSaved ? ' — وصل تقريرك ✅' : ''));
     renderLog();
     if (r.type == 'out' && r.reportToken) { localStorage.setItem('st_rep', JSON.stringify({ tok: r.reportToken, exp: Date.now() + 5.8 * 3600 * 1000, time: r.time, office: !!r.office, place: r.place || '' })); setTimeout(openRep, 900); }
   } catch (e) {
@@ -405,6 +411,7 @@ async function punch() {
     if (e && e.name === 'NotAllowedError') showRes(false, 'انلغت العملية أو ما تعرّف عليك الجهاز', 'جرّب مرة ثانية. إذا البصمة ما تمشي، اختر "استخدام رمز PIN" أو "النقش" من نافذة البصمة واكتب رمز قفل جوالك');
     else showRes(false, 'ما تسجّل', m);
     setType(type);
+    if (rep) $('resS').textContent += ' — تقريرك محفوظ، اضغط على البصمة مرة ثانية عشان ينرسل مع الانصراف.';
   } finally {
     busy = false; $('sub').textContent = ''; if (!$('fp').classList.contains('idle')) $('fp').className = 'fp idle ' + type; prefetch();
   }
@@ -530,13 +537,29 @@ async function syncSub() {
 // ===== تقرير اليوم بعد الانصراف =====
 function pendingRep() { try { const p = JSON.parse(localStorage.getItem('st_rep') || 'null'); return p && Date.now() < p.exp ? p : null; } catch (e) { return null; } }
 function refreshPend() { const p = pendingRep(); $('pendRep').classList.toggle('hide', !p); if (p) $('pendRep').textContent = '📝 كمّل تقرير اليوم (مطلوب)'; }
+// هل الموظف عليه تقرير اليوم؟ (السيرفر هو اللي يقرر، وهو اللي يرفض الانصراف بدون تقرير)
+let repNeed = null, repReady = null, repPhoto = '';
+try { const n = JSON.parse(localStorage.getItem('st_need') || 'null'); if (n && n.day == today()) repNeed = n; } catch (e) { }
+function setNeed(r) { repNeed = { need: !!(r.need || r.needReport), office: !!r.office, place: r.place || '', day: today() }; localStorage.setItem('st_need', JSON.stringify(repNeed)); }
+async function loadNeed() { if (!store.cred) return; try { const r = await postJSON({ action: 'repInfo', credId: store.cred }); if (r.ok) setNeed(r); } catch (e) { } }
+function readyRep() { return repReady && repReady.day == today() ? repReady.data : null; }
+const DR = ['rStatus', 'rPlace', 'rSite', 'rTasks', 'rPct', 'rObs', 'rPlan'];
+function saveDraft() { const o = { day: today() }; DR.forEach(id => o[id] = $(id).value); localStorage.setItem('st_draft', JSON.stringify(o)); }
+function loadDraft() { try { const o = JSON.parse(localStorage.getItem('st_draft') || 'null'); if (o && o.day == today()) DR.forEach(id => { if (o[id]) $(id).value = o[id]; }); } catch (e) { } }
+function clearRep() { repReady = null; repPhoto = ''; localStorage.removeItem('st_draft'); localStorage.removeItem('st_rep'); ['rSite', 'rTasks', 'rObs', 'rPlan', 'rPhoto'].forEach(id => $(id).value = ''); refreshPend(); }
+async function pickPhoto() { repPhoto = ''; const f = $('rPhoto').files[0]; if (!f) return; $('repBtn').disabled = true; try { repPhoto = await shrinkImg(f); } catch (x) { } $('repBtn').disabled = false; }
+$('repView').addEventListener('input', saveDraft);
+loadNeed();
 // موظف المكتب: من غير أسئلة المكان/الموقع/الصورة، والتقرير إجباري
 function openRep() {
-  const p = pendingRep(); if (!p) { refreshPend(); return; }
+  const old = pendingRep(), p = old || repNeed || {};
+  repReady = null;
   if (!$('rPct').options.length) for (let i = 100; i >= 0; i -= 10) $('rPct').add(new Option(i + '%', i + '%'));
   document.body.classList.toggle('rep-office', !!p.office);
   if (p.office) { $('rStatus').value = 'حاضر'; $('rPlace').value = p.place == 'عن بُعد' ? 'عن بُعد' : 'المكتب'; $('rSite').value = ''; }
-  $('repWho').textContent = 'سجّلت انصراف ' + p.time + ' — اكتب اللي سويته اليوم (مطلوب)';
+  loadDraft();
+  $('repWho').textContent = old ? 'سجّلت انصراف ' + p.time + ' — اكتب اللي سويته اليوم (مطلوب)' : 'لازم تكتب التقرير أول، وبعده تبصم انصراف. بدون تقرير ما ينحسب انصرافك.';
+  $('repBtn').textContent = old ? 'إرسال التقرير ✅' : 'إرسال التقرير وتسجيل الانصراف 👆';
   $('repErr').textContent = '';
   document.body.classList.add('reping'); $('punchView').classList.add('hide'); $('repView').classList.remove('hide');
   if (!document.body.classList.contains('admin') || !isWide()) window.scrollTo(0, 0);
@@ -550,17 +573,15 @@ function shrinkImg(file) {
   });
 }
 async function sendRep() {
-  const p = pendingRep(); if (!p) { $('repErr').textContent = 'انتهت مهلة التقرير، ابصم انصراف مرة ثانية'; return; }
-  const tasks = $('rTasks').value.trim();
+  const p = pendingRep(), tasks = $('rTasks').value.trim();
   if (tasks.length < 5) { $('repErr').textContent = 'اكتب المهام اللي سويتها اليوم'; $('rTasks').focus(); return; }
+  const data = { status: $('rStatus').value, place: $('rPlace').value, site: $('rSite').value.trim(), tasks, pct: $('rPct').value, obs: $('rObs').value.trim(), plan: $('rPlan').value.trim(), photo: repPhoto };
+  if (!p) { saveDraft(); repReady = { day: today(), data }; closeRep(); setType('out'); punch(); return; }
   $('repBtn').disabled = true; $('repBtn').textContent = 'جاري الإرسال...'; $('repErr').textContent = '';
   try {
-    let photo = '';
-    const f = $('rPhoto').files[0]; if (f) { try { photo = await shrinkImg(f); } catch (x) { } }
-    const r = await postJSON({ action: 'dayReport', token: p.tok, status: $('rStatus').value, place: $('rPlace').value, site: $('rSite').value.trim(), tasks, pct: $('rPct').value, obs: $('rObs').value.trim(), plan: $('rPlan').value.trim(), photo });
+    const r = await postJSON(Object.assign({ action: 'dayReport', token: p.tok }, data));
     if (!r.ok) throw new Error(r.error);
-    localStorage.removeItem('st_rep');
-    ['rSite', 'rTasks', 'rObs', 'rPlan', 'rPhoto'].forEach(id => $(id).value = '');
+    clearRep(); loadNeed();
     closeRep(); showRes(true, 'تم إرسال تقرير اليوم ✅', 'مشكور، يعطيك العافية. في أمان الله 👋');
   } catch (e) { $('repErr').textContent = 'ما انرسل:' + (e && e.message || e); }
   finally { $('repBtn').disabled = false; $('repBtn').textContent = 'إرسال التقرير ✅'; }
