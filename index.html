@@ -664,11 +664,14 @@ async function showMap(idx, focus) {
   if (!all && pts.length > 1) L.polyline(pts.map(p => p.ll), { color: '#1e3a8a', weight: 2, dashArray: '6 6', opacity: .6 }).addTo(mapLayer);
   $('mapList').innerHTML = pts.map(p => '<div><b>' + esc(p.name) + '</b> — ' + esc(p.label) + (p.time ? ' ' + p.time : '') + (p.addr ? ' — ' + esc(p.addr) : '') + '</div>').join('');
   pts.forEach(p => {
-    if (p.acc) L.circle(p.ll, { radius: p.acc, color: p.color, weight: 1, fillOpacity: .08 }).addTo(mapLayer);
+    if (p.acc) L.circle(p.ll, { radius: p.acc, color: p.color, weight: 1, fillOpacity: .08, interactive: false }).addTo(mapLayer);
     const lbl = p.label.indexOf('إثبات') == 0 ? p.label : p.label + ' ' + (p.time || '');
     const mk = L.circleMarker(p.ll, { radius: 9, color: '#fff', weight: 2.5, fillColor: p.color, fillOpacity: 1 }).addTo(mapLayer)
       .bindPopup('<div dir="rtl" style="font-family:Tajawal,sans-serif;text-align:right"><b>' + (all ? esc(p.name) + '<br>' : '') + esc(lbl) + '</b>' + (p.addr ? '<br>📍 ' + esc(p.addr) : '') + (p.acc ? '<br>دقة الموقع: ' + p.acc + ' م' : '') + '<br><a href="' + esc(p.gps) + '" target="_blank" rel="noopener">فتح في خرائط جوجل ↗</a></div>');
-    if (all) mk.bindTooltip(esc(p.name), { direction: 'top', offset: [0, -8] });
+    mk.bindTooltip(() => {
+      const c = mapObj.latLngToLayerPoint(p.ll), near = pts.filter(q => mapObj.latLngToLayerPoint(q.ll).distanceTo(c) < 14);
+      return '<div dir="rtl" style="font-family:Tajawal,sans-serif;text-align:right;font-size:13px">' + near.map(q => '<b>' + esc(q.name) + '</b> — ' + esc(q.label) + (q.time && q.label.indexOf(q.time) < 0 ? ' ' + esc(q.time) : '')).join('<br>') + '</div>';
+    }, { direction: 'top', offset: [0, -8], opacity: 1 });
     if (focus && (p.label == focus || lbl.indexOf(focus) == 0)) focusM = mk;
   });
   setTimeout(() => {
