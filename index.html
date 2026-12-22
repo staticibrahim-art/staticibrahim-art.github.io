@@ -215,6 +215,13 @@ body:not(.rep-office) .of-only{display:none!important}
     <div class="notif hide" id="notifBox"></div>
   </div>
 
+  <!-- تقرير بدون بصمة -->
+  <div class="card reg hide" id="soloView">
+    <h2 id="soloH">تقرير اليوم</h2>
+    <p id="soloMsg">جاري التحميل...</p>
+    <button class="btn pri hide" id="soloBtn" onclick="openRep()">📝 اكتب تقرير اليوم</button>
+  </div>
+
   <!-- تقرير المهام بعد بصمة الانصراف -->
   <div class="card hide" id="repView">
     <h2 class="rep-h">📝 تقرير اليوم</h2>
@@ -550,9 +557,33 @@ function clearRep() { repReady = null; repPhoto = ''; localStorage.removeItem('s
 async function pickPhoto() { repPhoto = ''; const f = $('rPhoto').files[0]; if (!f) return; $('repBtn').disabled = true; try { repPhoto = await shrinkImg(f); } catch (x) { } $('repBtn').disabled = false; }
 $('repView').addEventListener('input', saveDraft);
 loadNeed();
+// ===== تقرير بدون بصمة: موظف شغله ما يحتاج بصمة، يفتح رابطه ويكتب التقرير =====
+let solo = null;
+async function loadSolo(rt) {
+  solo = solo || { rt };
+  // عشان الأيقونة على الشاشة الرئيسية تفتح نفس الرابط
+  const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.remove();
+  ['punchView', 'noView', 'regView', 'repView'].forEach(id => $(id).classList.add('hide')); $('soloView').classList.remove('hide');
+  try {
+    const r = await postJSON({ action: 'soloInfo', rt });
+    if (!r.ok) { if (r.bad) localStorage.removeItem('st_rt'); $('soloMsg').textContent = r.error || 'صار خطأ'; $('soloBtn').classList.add('hide'); return; }
+    localStorage.setItem('st_rt', rt);
+    solo = { rt, name: r.name, office: r.office, place: r.place, sent: r.sent, day: today() };
+    drawSolo();
+  } catch (e) { $('soloMsg').textContent = 'ما فيه اتصال بالإنترنت، سكّر الصفحة وافتحها مرة ثانية'; }
+}
+function drawSolo() {
+  $('who').textContent = 'أهلاً '; const b = document.createElement('b'); b.textContent = solo.name; $('who').appendChild(b);
+  $('soloH').textContent = solo.sent ? 'وصل تقريرك اليوم ✅' : 'أهلاً ' + solo.name + ' 👋';
+  $('soloMsg').textContent = solo.sent ? 'أرسلته الساعة ' + solo.sent + '. مشكور، يعطيك العافية. إذا نسيت شي تقدر تعدّله لين نهاية اليوم.' : 'ما تحتاج بصمة. اكتب تقرير شغلك آخر كل يوم وأرسله من هنا.';
+  $('soloBtn').textContent = solo.sent ? '✏️ عدّل تقرير اليوم' : '📝 اكتب تقرير اليوم';
+  $('soloBtn').classList.remove('hide');
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && solo && solo.day != today() && !document.body.classList.contains('reping')) loadSolo(solo.rt); });
 // موظف المكتب: من غير أسئلة المكان/الموقع/الصورة، والتقرير إجباري
 function openRep() {
-  const old = pendingRep(), p = old || repNeed || {};
+  const old = solo ? null : pendingRep(), p = solo || old || repNeed || {};
+  $('soloView').classList.add('hide');
   repReady = null;
   if (!$('rPct').options.length) for (let i = 100; i >= 0; i -= 10) $('rPct').add(new Option(i + '%', i + '%'));
   document.body.classList.toggle('rep-office', !!p.office);
@@ -560,11 +591,12 @@ function openRep() {
   loadDraft();
   $('repWho').textContent = old ? 'سجّلت انصراف ' + p.time + ' — اكتب اللي سويته اليوم (مطلوب)' : 'لازم تكتب التقرير أول، وبعده تبصم انصراف. بدون تقرير ما ينحسب انصرافك.';
   $('repBtn').textContent = old ? 'إرسال التقرير ✅' : 'إرسال التقرير وتسجيل الانصراف 👆';
+  if (solo) { $('repWho').textContent = 'اكتب اللي سويته اليوم وأرسله'; $('repBtn').textContent = 'إرسال التقرير ✅'; }
   $('repErr').textContent = '';
   document.body.classList.add('reping'); $('punchView').classList.add('hide'); $('repView').classList.remove('hide');
   if (!document.body.classList.contains('admin') || !isWide()) window.scrollTo(0, 0);
 }
-function closeRep() { document.body.classList.remove('reping'); $('repView').classList.add('hide'); $('punchView').classList.remove('hide'); refreshPend(); }
+function closeRep() { document.body.classList.remove('reping'); $('repView').classList.add('hide'); if (solo) { $('soloView').classList.remove('hide'); return; } $('punchView').classList.remove('hide'); refreshPend(); }
 function shrinkImg(file) {
   return new Promise((ok, bad) => {
     const img = new Image(), url = URL.createObjectURL(file);
@@ -573,12 +605,19 @@ function shrinkImg(file) {
   });
 }
 async function sendRep() {
-  const p = pendingRep(), tasks = $('rTasks').value.trim();
+  const p = solo ? null : pendingRep(), tasks = $('rTasks').value.trim();
   if (tasks.length < 5) { $('repErr').textContent = 'اكتب المهام اللي سويتها اليوم'; $('rTasks').focus(); return; }
   const data = { status: $('rStatus').value, place: $('rPlace').value, site: $('rSite').value.trim(), tasks, pct: $('rPct').value, obs: $('rObs').value.trim(), plan: $('rPlan').value.trim(), photo: repPhoto };
-  if (!p) { saveDraft(); repReady = { day: today(), data }; closeRep(); setType('out'); punch(); return; }
+  if (!p && !solo) { saveDraft(); repReady = { day: today(), data }; closeRep(); setType('out'); punch(); return; }
   $('repBtn').disabled = true; $('repBtn').textContent = 'جاري الإرسال...'; $('repErr').textContent = '';
   try {
+    if (solo) {
+      saveDraft();
+      const r = await postJSON({ action: 'soloReport', rt: solo.rt, report: data });
+      if (!r.ok) throw new Error(r.error);
+      $('rPhoto').value = ''; repPhoto = ''; solo.sent = r.sent; solo.day = today();
+      drawSolo(); closeRep(); window.scrollTo(0, 0); return;
+    }
     const r = await postJSON(Object.assign({ action: 'dayReport', token: p.tok }, data));
     if (!r.ok) throw new Error(r.error);
     clearRep(); loadNeed();
@@ -769,7 +808,7 @@ function renderReport(j) {
     if ((e.inT && e.inT.method == 'بصمة') || (e.outT && e.outT.method == 'بصمة')) b += '<span class="bd bfp">👆 بصمة</span>';
     if (e.late > 0) b += '<span class="bd late">متأخر ' + e.late + ' د</span>';
     else if (e.inT) b += '<span class="bd ok">على الوقت</span>';
-    if (!abs) b += e.report ? '<span class="bd ok">📝 تقرير ' + pctTxt(e.pct) + '</span>' : e.needRep === false ? '' : '<span class="bd no">بدون تقرير</span>';
+    if (!abs || e.noPunch) b += e.report ? '<span class="bd ok">📝 تقرير ' + pctTxt(e.pct) + '</span>' : e.needRep === false ? '' : '<span class="bd no">بدون تقرير</span>';
     if (e.status) b += '<span class="bd">' + esc(e.status) + '</span>';
     if (e.chkPlan > 0) b += '<span class="bd ' + (e.chkMiss ? 'miss' : 'chk') + '">📍 إثبات ' + e.chkDone + '/' + e.chkPlan + (e.chkMiss ? ' — ما رد' + e.chkMiss : '') + '</span>';
     const chks = (e.checks || []).length ? '<div class="chks">📍 إثبات تواجد: ' + e.checks.map(c => '<div><b>' + c.time + '</b>' + (parseGps(c.gps) ? '<a href="#" onclick="showMap(' + i + ',\'إثبات تواجد ' + c.time + '\');return false">الموقع' + (c.acc ? ' (' + c.acc + 'م)' : '') + '</a>' : '') + (c.addr ? '<div class="addr">' + esc(c.addr) + '</div>' : '') + '</div>').join('') + '</div>' : '';
@@ -810,6 +849,8 @@ function showPunch(force) {
   const token = new URLSearchParams(location.search).get('reg');
   if (store.name) $('who').innerHTML = 'أهلاً<b>' + store.name + '</b>';
   if (token) { loadReg(token); return; }
+  const rt = new URLSearchParams(location.search).get('rep') || (store.cred ? '' : localStorage.getItem('st_rt'));
+  if (rt) { loadSolo(rt); return; }
   if (!store.cred) { $('punchView').classList.add('hide'); $('noView').classList.remove('hide'); return; }
   showPunch();
 })();
