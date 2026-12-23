@@ -235,6 +235,12 @@ button.nt{cursor:pointer}
 .rf .cf-sw{display:flex;align-items:center;gap:10px;margin:0;padding:10px 0;font:700 15px 'Tajawal';cursor:pointer}.rf .cf-sw input{width:22px;height:22px;flex:none;margin:0}
 .cf-h{margin:16px 0 8px;font-size:15px;color:#334155}
 .cf-r.off-lv{opacity:.7}
+/* البحث عن موظف */
+.fq{position:relative;margin:12px 0}
+.fq input{width:100%;box-sizing:border-box;min-height:48px;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 14px 10px 52px;font:inherit;font-size:16px;background:#fff;color:#0f172a;-webkit-appearance:none;appearance:none}
+.fq input::-webkit-search-cancel-button{display:none}.fq input:focus{outline:3px solid #93c5fd;border-color:#1e3a8a}
+.fq button{position:absolute;left:2px;top:2px;width:44px;height:44px;border:0;background:none;font-size:16px;color:#475569;cursor:pointer}
+.emp-all{display:none}#admBody.finding>*:not(.emps):not(#qNone){display:none!important}#admBody.finding .emps{max-height:none}#admBody.finding .emp-all{display:block;margin-top:8px}.q-no{display:none!important}
 /* زر الرجوع */
 .bk{border:0;background:#eef2f9;color:#0b1f4d;border-radius:12px;min-height:44px;padding:0 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;flex:none}
 .map-head{gap:8px;padding:8px 12px}.map-head b{flex:1;text-align:center;min-width:0}
@@ -282,7 +288,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button><button onclick="cfTab(3)">🎵 النغمات</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 51</div>
+    <div class="ver">نسخة التطبيق 52</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -426,6 +432,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
       <label class="dayl"><b id="dName"></b><small id="dFull"></small><input type="date" id="dPick" aria-label="اختر التاريخ" onclick="try{this.showPicker()}catch(e){}" onchange="loadReport(this.value)"></label>
       <button id="dNext" onclick="stepDay(1)">التالي ◀</button>
     </div>
+    <div class="fq hide" id="qBox"><input type="search" id="q" enterkeyhint="search" autocomplete="off" placeholder="🔎 ابحث باسم الموظف" aria-label="ابحث باسم الموظف" oninput="findEmp()"><button type="button" id="qX" class="hide" onclick="$('q').value='';findEmp();$('q').focus()" aria-label="مسح البحث">✕</button></div>
     <div id="admBody"><div class="adm-msg">افتح التقارير ببصمتك<br><button class="btn pri" style="margin-top:12px" onclick="adminLogin()">👆 فتح التقارير</button></div></div>
   </div>
 
@@ -1072,15 +1079,15 @@ function drawCf() {
     const w = j.leaves.filter(l => l.st == 'بانتظار الموافقة'), a = j.leaves.filter(l => l.st == 'مقبولة' && l.to >= today() && j.people.some(p => p.name == l.name)).sort((x, y) => x.from.localeCompare(y.from)), o = j.leaves.filter(l => !w.includes(l) && !a.includes(l));
     h = (w.length ? '<h4 class="cf-h" style="margin-top:0">طلبات تنتظر ردك (' + w.length + ')</h4>' + w.map(lvCard).join('') : '') + '<h4 class="cf-h">إجازات مقبولة، الحالية والجاية (' + a.length + ')</h4>' + (a.map(lvCard).join('') || '<div class="empty">ما فيه إجازات</div>') +
       '<details class="tl"' + (cf.add ? ' open' : '') + ' ontoggle="if(cf)cf.add=this.open"><summary>➕ سجّل إجازة لموظف</summary>' + lvForm() + '</details>' + (o.length ? '<details class="tl"><summary>السابقة والمرفوضة (' + o.length + ')</summary>' + o.map(lvCard).join('') + '</details>' : '');
-  } else if (cf.tab == 1) h = cf.edit ? empForm() : '<button class="btn pri" style="margin:0 0 12px" onclick="empEdit(-1)">➕ موظف جديد</button>' + j.people.map((p, i) => {
+  } else if (cf.tab == 1) h = cf.edit ? empForm() : '<button class="btn pri" style="margin:0 0 12px" onclick="empEdit(-1)">➕ موظف جديد</button><div class="fq"><input type="search" enterkeyhint="search" autocomplete="off" placeholder="🔎 ابحث باسم الموظف" aria-label="ابحث باسم الموظف" value="' + esc(cf.q || '') + '" oninput="findCf(this.value)"></div><div class="empty hide" id="cfNone">ما لقيت موظف بهذا الاسم</div>' + j.people.map((p, i) => {
     const S = { active: ['ok', '✅ مفعّل'], pending: ['no', '🕓 ما فعّل للحين'], solo: ['', '🔗 رابط تقرير'], none: ['late', 'بدون رابط'], free: ['', 'بدون تطبيق'] }[p.st];
-    return '<div class="cf-r"><b>' + esc(p.name) + '</b><div class="badges"><span class="bd ' + S[0] + '">' + S[1] + '</span><span class="bd">' + (p.punch ? '👆 يبصم' : 'بدون بصمة') + '</span><span class="bd">' + (p.report ? '📝 تقرير إجباري' : 'معفي من التقرير') + '</span></div><p>' + esc([p.cat, p.dept].filter(Boolean).join(' — ')) + '</p><small>الدوام ' + h12(p.start) + ' إلى ' + h12(p.end) + (p.off.length ? ' — الراحة: ' + p.off.join('، ') : '') + '</small><br><button class="lnk" onclick="empEdit(' + i + ')">✏️ تعديل</button>' + (p.link ? ' &nbsp; <button class="lnk" onclick="empCopy(' + i + ',this)">📋 انسخ ' + (p.st == 'solo' ? 'رابط التقرير' : 'رابط التفعيل') + '</button>' : '') + '</div>';
+    return '<div class="cf-r" data-n="' + esc(p.name) + '"><b>' + esc(p.name) + '</b><div class="badges"><span class="bd ' + S[0] + '">' + S[1] + '</span><span class="bd">' + (p.punch ? '👆 يبصم' : 'بدون بصمة') + '</span><span class="bd">' + (p.report ? '📝 تقرير إجباري' : 'معفي من التقرير') + '</span></div><p>' + esc([p.cat, p.dept].filter(Boolean).join(' — ')) + '</p><small>الدوام ' + h12(p.start) + ' إلى ' + h12(p.end) + (p.off.length ? ' — الراحة: ' + p.off.join('، ') : '') + '</small><br><button class="lnk" onclick="empEdit(' + i + ')">✏️ تعديل</button>' + (p.link ? ' &nbsp; <button class="lnk" onclick="empCopy(' + i + ',this)">📋 انسخ ' + (p.st == 'solo' ? 'رابط التقرير' : 'رابط التفعيل') + '</button>' : '') + '</div>';
   }).join('') + ((j.gone || []).length ? '<details class="tl"><summary>🗑️ المحذوفين (' + j.gone.length + ')</summary><div class="rep-err" id="gnErr"></div>' + j.gone.map((g, i) => '<div class="cf-r off-lv"><b>' + esc(g.name) + '</b><br><small>انحذف ' + cfDay(g.at) + '</small><br><button class="lnk" onclick="empBack(' + i + ')">↩️ رجّعه</button></div>').join('') + '</details>' : '');
   else if (cf.tab == 3) h = toneForm();
   else { const s = cf.sh, on = j.people.filter(p => s.to[p.name]).length;
     h = '<div class="rf"><label style="margin-top:0">لمين الدوام؟</label><div class="ppl"><button type="button" class="' + (on == j.people.length ? 'on' : '') + '" onclick="shPick(-1)">👥 الكل</button>' + j.people.map((p, i) => '<button type="button" class="' + (s.to[p.name] ? 'on' : '') + '" onclick="shPick(' + i + ')">' + esc(p.name) + '</button>').join('') + '</div><div class="cf-g"><div><label>بداية الدوام</label><input type="time" value="' + s.start + '" onchange="cf.sh.start=this.value"></div><div><label>نهاية الدوام</label><input type="time" value="' + s.end + '" onchange="cf.sh.end=this.value"></div></div><label class="cf-sw"><input type="checkbox"' + (s.offOn ? ' checked' : '') + ' onchange="cf.sh.offOn=this.checked;drawCf()">غيّر أيام الراحة بعد</label>' + (s.offOn ? offChips(s.off, 'shOff') : '') + '</div><div class="rep-err" id="shErr"></div><button class="btn pri" onclick="shSend()"' + (on ? '' : ' disabled') + '>' + (on ? 'احفظ الدوام لـ ' + (on == j.people.length ? 'الكل' : on == 1 ? 'موظف واحد' : on + ' موظفين') : 'اختر الموظفين أول') + '</button><div class="sub" style="margin-top:8px">التأخير ينحسب على الدوام الجديد من البصمة الجاية. البصمات اللي انسجلت ما تتغيّر.</div>';
   }
-  $('cfBody').innerHTML = msg + h; navLater();
+  $('cfBody').innerHTML = msg + h; navLater(); if (cf.q && $('cfNone')) findCf(cf.q);
 }
 function empEdit(i) {
   const p = i < 0 ? { name: '', cat: cf.data.cats[0], dept: '', start: '09:00', end: '18:00', off: ['الجمعة'], email: '', punch: true, report: true } : cf.data.people[i];
@@ -1263,6 +1270,7 @@ async function adminLogin() {
   finally { busy = false; prefetch(); }
 }
 function admMsg(m, withBtn) {
+  $('qBox').classList.add('hide'); $('admBody').classList.remove('finding');
   $('admBody').innerHTML = '<div class="adm-msg">' + m + (withBtn !== false ? '<br><button class="btn pri" style="margin-top:12px" onclick="adminLogin()">👆 فتح التقارير ببصمتك</button>' : '') + '</div>';
 }
 function pickDate(off) {
@@ -1484,6 +1492,17 @@ function markNames() {
   document.querySelectorAll('.nm-box').forEach(b => b.classList.toggle('hide', b.dataset.n != openNames));
   document.querySelectorAll('.kpi[data-k]').forEach(b => { const on = b.dataset.k == openNames; b.classList.toggle('sel', on); b.setAttribute('aria-expanded', on); });
 }
+// ===== البحث عن موظف: ما يفرّق بين أ/ا و ة/ه و ى/ي، ولا بين "عبد الرحمن" و"عبدالرحمن" =====
+const plain = t => String(t || '').toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function nameHit(name, q) { const n = plain(name), j = n.replace(/ /g, ''), w = plain(q).split(' ').filter(Boolean); return w.every(x => n.includes(x) || j.includes(x)) || j.includes(w.join('')); }
+function findEmp() {
+  const q = $('q').value, on = !!plain(q) && isBoss(), cards = [...document.querySelectorAll('#admBody .emp')]; let n = 0;
+  $('qX').classList.toggle('hide', !q); $('admBody').classList.toggle('finding', on && cards.length > 0);
+  cards.forEach(c => { const ok = !on || nameHit(c.dataset.n, q); c.classList.toggle('q-no', !ok); if (ok) n++; });
+  let m = $('qNone'); if (!m && cards.length) { $('admBody').insertAdjacentHTML('beforeend', '<div class="empty hide" id="qNone" role="status">ما لقيت موظف بهذا الاسم</div>'); m = $('qNone'); }
+  if (m) m.classList.toggle('hide', !on || n > 0);
+}
+function findCf(v) { cf.q = v; let n = 0; document.querySelectorAll('#cfBody .cf-r[data-n]').forEach(c => { const ok = !plain(v) || nameHit(c.dataset.n, v); c.classList.toggle('q-no', !ok); if (ok) n++; }); $('cfNone').classList.toggle('hide', n > 0); }
 function renderReport(j) {
   const s = j.summary;
   const nChk = j.list.filter(chkOnly).length, nAbs = Math.max(0, s.absent - j.list.filter(e => chkOnly(e) && !e.notReg).length);
@@ -1568,11 +1587,11 @@ function renderReport(j) {
         row('ملاحظة المدير', e.note) + (e.appr ? '<p><small>الاعتماد</small>' + esc(e.appr) + '</p>' : '') +
         (e.photo && /^https?:/.test(e.photo) ? '<p><a href="' + esc(e.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + '</details>';
     }
-    return '<div class="emp' + (abs && !e.noPunch && !chkOnly(e) ? (e.notReg && !e.off ? ' nreg' : ' abs') : '') + '"><div class="emp-top"><b>' + esc(e.name) + '</b><div class="badges">' + b + '</div></div>' +
-      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT, i) + cell('انصراف', e.outT, i) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + allP + chks + mapBtn + det + '</div>';
+    return '<div data-n="' + esc(e.name) + '" class="emp' + (abs && !e.noPunch && !chkOnly(e) ? (e.notReg && !e.off ? ' nreg' : ' abs') : '') + '"><div class="emp-top"><b>' + esc(e.name) + '</b><div class="badges">' + b + '</div></div>' +
+      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT, i) + cell('انصراف', e.outT, i) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + allP + chks + mapBtn + det + (e.needRep === false ? '' : '<button class="lnk emp-all" data-n="' + esc(e.name) + '" onclick="openReps(this.dataset.n,curDate)">📂 كل تقاريره والردود</button>') + '</div>';
   }).join('') + '</div>';
   h += '<a class="btn sec" href="' + esc(j.sheet) + '" target="_blank" rel="noopener">📄 فتح الشيت الكامل</a>';
-  $('admBody').innerHTML = h; markNames();
+  $('admBody').innerHTML = h; markNames(); $('qBox').classList.toggle('hide', !isBoss()); findEmp();
 }
 
 function showViewer() {
