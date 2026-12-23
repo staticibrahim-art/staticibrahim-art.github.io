@@ -309,7 +309,6 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     </div>
     <button class="btn pri hide" id="pendRep" onclick="openRep()">📝 كمّل تقرير اليوم (مطلوب)</button>
     <button class="btn sec" id="myReps" onclick="openReps()">📂 تقاريري والردود</button>
-    <button class="btn sec" id="myLv" onclick="openCf(false)">🏖️ طلب إجازة</button>
     <div class="notif hide" id="notifBox"></div>
   </div>
 
@@ -319,7 +318,6 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <p id="soloMsg">جاري التحميل...</p>
     <button class="btn pri hide" id="soloBtn" onclick="openRep()">📝 اكتب تقرير اليوم</button>
     <button class="btn sec hide" id="soloReps" onclick="openReps()">📂 تقاريري والردود</button>
-    <button class="btn sec hide" id="soloLv" onclick="openCf(false)">🏖️ طلب إجازة</button>
   </div>
 
   <!-- تقرير المهام بعد بصمة الانصراف -->
@@ -682,11 +680,11 @@ async function markRead() {
 }
 function drawInbox() {
   $('ibList').innerHTML = !ib ? '<div class="adm-msg">جاري التحميل...</div>' : !ib.list.length ? '<div class="adm-msg">ما عندك إشعارات للحين</div>' : ib.list.map((x, i) => {
-    const go = x.ref ? 'ref' : x.type == 'check' && x.at.slice(0, 10) == today() ? 'check' : x.type == 'report' || x.type == 'remind' || (x.type == 'punch' && isBoss()) ? 'rep' : '', tg = go ? 'button' : 'div';
+    const go = x.ref && (x.ref[0] != 'l' || isBoss()) ? 'ref' : x.type == 'check' && x.at.slice(0, 10) == today() ? 'check' : x.type == 'report' || x.type == 'remind' || (x.type == 'punch' && isBoss()) ? 'rep' : '', tg = go ? 'button' : 'div';
     return '<' + tg + ' class="nt' + (x.read ? '' : ' new') + '"' + (go == 'ref' ? ' onclick="ibRef(' + i + ')"' : go ? ' onclick="ibGo(\'' + go + '\',\'' + x.at.slice(0, 10) + '\')"' : '') + '><b>' + esc(x.title) + '</b><span>' + esc(x.body) + '</span><small>' + when(x.at) + '</small></' + tg + '>';
   }).join('');
 }
-function ibRef(i) { const [k, day, n] = ib.list[i].ref.split('|'); closeInbox(); if (k == 'l') { openCf(isBoss()); return; } openReps(n || '', day); }
+function ibRef(i) { const [k, day, n] = ib.list[i].ref.split('|'); closeInbox(); if (k == 'l') { if (isBoss()) openCf(true); return; } openReps(n || '', day); }
 function ibGo(k, day) { closeInbox(); if (k == 'check') { checkMode = true; if (document.body.classList.contains('admin') && !isWide()) tab('p'); setType('check'); window.scrollTo(0, 0); return; } curDate = day; if (isWide()) openAdmin(); else tab('a'); }
 function openInbox(t) { ibOpen = true; $('ibModal').classList.remove('hide'); $('ibTabs').classList.toggle('hide', !isBoss()); ibTab(t || 1); loadInbox(); }
 function closeInbox() { ibOpen = false; $('ibModal').classList.add('hide'); }
@@ -835,7 +833,7 @@ function drawCf() {
   if (!cf.boss) h = lvForm() + '<h4 class="cf-h">طلباتي</h4>' + (j.list.length ? j.list.map(lvCard).join('') : '<div class="empty">ما عندك طلبات إجازة</div>');
   else if (cf.tab == 0) {
     const w = j.leaves.filter(l => l.st == 'بانتظار الموافقة'), a = j.leaves.filter(l => l.st == 'مقبولة' && l.to >= today()).sort((x, y) => x.from.localeCompare(y.from)), o = j.leaves.filter(l => !w.includes(l) && !a.includes(l));
-    h = '<h4 class="cf-h" style="margin-top:0">طلبات تنتظر ردك (' + w.length + ')</h4>' + (w.map(lvCard).join('') || '<div class="empty">ما فيه طلبات جديدة</div>') + '<h4 class="cf-h">إجازات مقبولة، الحالية والجاية (' + a.length + ')</h4>' + (a.map(lvCard).join('') || '<div class="empty">ما فيه إجازات</div>') +
+    h = (w.length ? '<h4 class="cf-h" style="margin-top:0">طلبات تنتظر ردك (' + w.length + ')</h4>' + w.map(lvCard).join('') : '') + '<h4 class="cf-h">إجازات مقبولة، الحالية والجاية (' + a.length + ')</h4>' + (a.map(lvCard).join('') || '<div class="empty">ما فيه إجازات</div>') +
       '<details class="tl"' + (cf.add ? ' open' : '') + ' ontoggle="if(cf)cf.add=this.open"><summary>➕ سجّل إجازة لموظف</summary>' + lvForm() + '</details>' + (o.length ? '<details class="tl"><summary>السابقة والمرفوضة (' + o.length + ')</summary>' + o.map(lvCard).join('') + '</details>' : '');
   } else if (cf.tab == 1) h = cf.edit ? empForm() : '<button class="btn pri" style="margin:0 0 12px" onclick="empEdit(-1)">➕ موظف جديد</button>' + j.people.map((p, i) => {
     const S = { active: ['ok', '✅ مفعّل'], pending: ['no', '🕓 ما فعّل للحين'], solo: ['', '🔗 رابط تقرير'], none: ['late', 'بدون رابط'], free: ['', 'بدون تطبيق'] }[p.st];
@@ -931,7 +929,7 @@ function drawSolo() {
   $('soloH').textContent = solo.sent ? 'وصل تقريرك اليوم ✅' : 'أهلاً ' + solo.name + ' 👋';
   $('soloMsg').textContent = solo.sent ? 'أرسلته الساعة ' + solo.sent + '. مشكور، يعطيك العافية. إذا نسيت شي تقدر تعدّله لين نهاية اليوم.' : 'ما تحتاج بصمة. اكتب تقرير شغلك آخر كل يوم وأرسله من هنا.';
   $('soloBtn').textContent = solo.sent ? '✏️ عدّل تقرير اليوم' : '📝 اكتب تقرير اليوم';
-  $('soloBtn').classList.remove('hide'); $('soloReps').classList.remove('hide'); $('soloLv').classList.remove('hide');
+  $('soloBtn').classList.remove('hide'); $('soloReps').classList.remove('hide');
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && solo && solo.day != today() && !document.body.classList.contains('reping')) loadSolo(solo.rt); });
 // موظف المكتب: من غير أسئلة المكان/الموقع/الصورة، والتقرير إجباري
@@ -985,7 +983,7 @@ async function sendRep() {
 let curDate = today(), admLoading = false;
 const isWide = () => matchMedia('(min-width:1000px)').matches;
 function enableAdmin() {
-  document.body.classList.add('admin'); $('myReps').classList.add('hide'); $('myLv').classList.add('hide'); $('cfBtn').classList.remove('hide'); paintDay();
+  document.body.classList.add('admin'); $('myReps').classList.add('hide'); $('cfBtn').classList.remove('hide'); paintDay();
   if (isWide()) { $('adminView').classList.remove('hide'); openAdmin(); }
 }
 function tab(t) {
