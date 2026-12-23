@@ -177,6 +177,8 @@ body:not(.rep-office) .of-only{display:none!important}
 .gm-z{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:20px 18px;animation:gmIn .7s .9s both}
 .gm-z small{color:#f3d9ae;font-weight:700;font-size:14px}.gm-z p{margin:10px 0 0;font-size:23px;line-height:2;font-weight:500}.gm-z span{display:block;color:#f3d9ae;font-size:14px;margin-top:6px}
 .gm-q{margin-top:18px;animation:gmIn .7s 1.3s both}.gm-q p{margin:0;font-size:19px;line-height:2}.gm-q small{display:block;color:#f3d9ae;font-size:13px;margin:4px 0 10px}.gm-q button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:99px;padding:0 20px;min-height:44px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.gm-d{display:none;color:#f3d9ae;font-weight:700;font-size:14px}
+#gmModal.bye{background:linear-gradient(170deg,#081633,#0b1f4d 55%,#2b3f7a)}#gmModal.bye .gm-q{display:none}#gmModal.bye .gm-d{display:block;margin-top:24px}#gmModal.bye .gm-s{margin:6px 0 26px}
 .gm-s{margin:18px 0;font-size:21px;line-height:1.9;font-weight:700;color:#fff;animation:gmIn .7s 1.6s both}.gm .btn{background:#fff;color:#0b1f4d}
 @keyframes gmIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.gm-z,.gm-q,.gm-s{animation:none}}
@@ -274,7 +276,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button><button onclick="cfTab(3)">🎵 النغمات</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 49</div>
+    <div class="ver">نسخة التطبيق 50</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -289,10 +291,11 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
   <div class="gm" role="dialog" aria-modal="true" aria-labelledby="gmHi">
     <h2 id="gmHi"></h2>
     <p class="gm-done" id="gmDone"></p>
-    <div class="gm-z"><small>من أذكار الصباح</small><p id="gmZ"></p><span id="gmN"></span></div>
+    <div class="gm-z"><small id="gmT">من أذكار الصباح</small><p id="gmZ"></p><span id="gmN"></span></div>
     <div class="gm-q"><p>﴿إِنَّ ٱللَّهَ وَمَلَٰٓئِكَتَهُۥ يُصَلُّونَ عَلَى ٱلنَّبِىِّ ۚ يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ صَلُّوا۟ عَلَيْهِ وَسَلِّمُوا۟ تَسْلِيمًا﴾</p><small>الأحزاب 56 — بصوت القارئ مشاري العفاسي</small><button type="button" id="gmPlay" onclick="gmToggle()">🔊 شغّل الآية</button></div>
-    <p class="gm-s">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ</p>
-    <button class="btn" onclick="gmClose()">بسم الله نبدأ يومنا</button>
+    <small class="gm-d">دعاء</small>
+    <p class="gm-s" id="gmS">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ</p>
+    <button class="btn" id="gmGo" onclick="gmClose()">بسم الله نبدأ يومنا</button>
   </div>
 </div>
 <button class="upd hide" id="updBar" onclick="doUpdate()">🔄 فيه نسخة جديدة، اضغط للتحديث</button>
@@ -587,7 +590,8 @@ async function punch() {
     showRes(true, (r.type == 'in' ? 'تم تسجيل حضورك ' : 'تم تسجيل انصرافك ') + h12(r.time), sub + (r.repSaved ? ' — وصل تقريرك ✅' : ''));
     renderLog();
     if (r.type == 'in' && !r.dup && parseInt(r.time, 10) < 12) showMorning(r.name, 'تم تسجيل حضورك ' + h12(r.time), sub);
-    if (r.type == 'out' && r.reportToken) { localStorage.setItem('st_rep', JSON.stringify({ tok: r.reportToken, exp: Date.now() + 5.8 * 3600 * 1000, time: r.time, office: !!r.office, place: r.place || '' })); setTimeout(openRep, 900); }
+    if (r.type == 'out' && r.reportToken) { localStorage.setItem('st_rep', JSON.stringify({ tok: r.reportToken, exp: Date.now() + 5.8 * 3600 * 1000, time: r.time, office: !!r.office, place: r.place || '' })); gmNext = openRep; }
+    if (r.type == 'out' && !r.dup) showBye(r.name, 'تم تسجيل انصرافك ' + h12(r.time), sub + (r.repSaved ? ' — وصل تقريرك ✅' : '')); else if (gmNext) { const go = gmNext; gmNext = null; setTimeout(go, 900); }
   } catch (e) {
     const m = String(e && e.message || e);
     if (e && e.name === 'NotAllowedError') showRes(false, 'انلغت العملية أو ما تعرّف عليك الجهاز', 'جرّب مرة ثانية. إذا البصمة ما تمشي، اختر "استخدام رمز PIN" أو "النقش" من نافذة البصمة واكتب رمز قفل جوالك');
@@ -617,7 +621,7 @@ const ADHKAR = [
 const firstName = n => { const w = String(n || '').trim().split(/\s+/); return /^(عبد|أبو|ابو|أم|ام)$/.test(w[0]) && w[1] ? w[0] + ' ' + w[1] : w[0]; };
 // آية الصلاة على النبي ﷺ (الأحزاب 56) بصوت مشاري العفاسي، تشتغل من رابط Al Quran Cloud
 const AYAH_URL = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/3589.mp3';
-let gmAu = null, gmOpen = false;
+let gmAu = null, gmOpen = false, gmNext = null;
 // الجوال ما يسمح بالصوت إلا مع لمسة، فنفتحه بصوت صامت وقت الضغط على البصمة
 function gmUnlock() {
   if (localStorage.getItem('st_gmq')) return;
@@ -634,9 +638,29 @@ async function gmStart() {
 function gmStop() { if (gmAu) gmAu.pause(); gmBtn(false); }
 // اللي يوقف الصوت ما يشتغل له تلقائي بعدها، إلى أن يشغّله بنفسه
 function gmToggle() { if (gmAu && !gmAu.paused) { localStorage.setItem('st_gmq', '1'); gmStop(); } else { localStorage.removeItem('st_gmq'); gmStart(); } }
-function gmClose() { gmOpen = false; gmStop(); $('gmModal').classList.add('hide'); }
+function gmClose() { gmOpen = false; gmStop(); $('gmModal').classList.add('hide'); if (gmNext) { const go = gmNext; gmNext = null; go(); } }
 document.addEventListener('visibilitychange', () => { if (document.hidden && gmOpen) gmStop(); });
+// ===== شاشة الانصراف: ذكر خفيف ودعاء مكتوبين بدون صوت، يتغيّرون كل يوم =====
+const BYE = [
+  ['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ', 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ'],
+  ['لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى'],
+  ['أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ'],
+  ['سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ', 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ'],
+  ['بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ'],
+  ['حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', 'رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ'],
+  ['اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ', 'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ وَرَحْمَتِكَ']
+];
+function showBye(name, done, sub) {
+  const z = BYE[Math.floor(Date.parse(today() + 'T00:00:00Z') / 86400000) % BYE.length];
+  gmMode(true); $('gmHi').textContent = 'يعطيك العافية يا ' + firstName(name) + ' 🌙'; $('gmDone').textContent = '✅ ' + done + (sub ? ' — ' + sub.replace(/^ — /, '') : '');
+  $('gmZ').textContent = z[0]; $('gmN').textContent = ''; $('gmS').textContent = z[1]; $('gmModal').classList.remove('hide');
+}
+function gmMode(bye) {
+  $('gmModal').classList.toggle('bye', bye); $('gmT').textContent = bye ? 'ذكر خفيف' : 'من أذكار الصباح'; $('gmGo').textContent = bye ? 'في أمان الله' : 'بسم الله نبدأ يومنا';
+  if (!bye) $('gmS').textContent = 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ';
+}
 function showMorning(name, done, sub) {
+  gmMode(false);
   const z = ADHKAR[Math.floor(Date.parse(today() + 'T00:00:00Z') / 86400000) % ADHKAR.length];
   $('gmHi').textContent = 'صباح الخير يا ' + firstName(name) + ' ☀️'; $('gmDone').textContent = '✅ ' + done + (sub ? ' — ' + sub.replace(/^ — /, '') : '');
   $('gmZ').textContent = z[0]; $('gmN').textContent = z[1]; $('gmModal').classList.remove('hide');
