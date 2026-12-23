@@ -170,6 +170,7 @@ body:not(.rep-office) .of-only{display:none!important}
   body.admin .foot{grid-column:1/-1}
 }
 @media (max-width:420px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.ver{text-align:center;font-size:12px;color:#64748b;padding:6px}.upd{position:fixed;z-index:60;bottom:16px;left:16px;right:16px;max-width:420px;margin:auto;border:0;border-radius:14px;padding:14px;background:#c69c60;color:#0b1f4d;font:inherit;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .cf-del{margin-top:22px;padding-top:14px;border-top:1px solid #e2e8f0}.cf-del .btn{color:#b91c1c;background:#fef2f2}.cf-del .sub{margin-top:8px}
 .kpis.k3{grid-template-columns:repeat(3,1fr);margin:0 0 16px}
 .pv-card{max-width:860px;height:94vh}
@@ -263,6 +264,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button></div>
     <div class="ib-body" id="cfBody"></div>
+    <div class="ver">نسخة التطبيق 46</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -273,6 +275,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div class="pv-act"><button class="btn sec" onclick="savePdf(pvFile)">📥 نزّل الملف</button><button class="btn sec" id="pvShare" onclick="sharePdf(pvFile)">📤 شارك الملف</button></div>
   </div>
 </div>
+<button class="upd hide" id="updBar" onclick="doUpdate()">🔄 فيه نسخة جديدة، اضغط للتحديث</button>
 <div class="top">
   <div class="brand">
     <div class="logo"><svg viewBox="40 -1592 1360 1912" role="img" aria-label="STATIC"><path fill="#c69c60" d="M40-1592H1400V-1144H40zM40-1128 1400-976V-536L40-688zM40-520H1400V-80H40z"/><g fill="#fff"><path d="M298 38h226v55H298zM383 143h56v177h-56zM628 38h64l83 282h-61L660 133 604 320h-60zM795 38h227v55H795zM880 143h57v177h-57zM1067 38h58v59h-58zM1067 150h58v170h-58z"/><path fill="none" stroke="#fff" stroke-width="55" d="M245 65H122A55 55 0 0 0 122 175H194A58.5 58.5 0 0 1 194 292H66M1400 65H1324A113.5 113.5 0 0 0 1324 292H1400"/></g></svg><small>نظام الحضور والانصراف</small></div>
@@ -440,6 +443,28 @@ function prefetch() {
 const wake = () => { if (!document.hidden && !busy && !chOk()) prefetch(); };
 document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake);
 setInterval(() => { if (!busy) prefetch(); }, 4 * 60 * 1000);
+
+// التحديث التلقائي: الجوال يرجّع التطبيق من الخلفية بالنسخة القديمة، فنقارن تاريخ الصفحة بالموجود على الموقع
+const pageAt = Date.parse(document.lastModified) || 0;
+let updAt = 0, updNew = 0;
+const updSafe = () => !busy && !document.body.classList.contains('reping') && ![...document.querySelectorAll('.map-modal')].some(m => !m.classList.contains('hide')) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+async function checkUpdate() {
+  if (document.hidden || !/^https?:$/.test(location.protocol) || Date.now() - updAt < 60000) return;
+  updAt = Date.now();
+  try {
+    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }), t = Date.parse(r.headers.get('last-modified') || '');
+    if (!r.ok || !t || !pageAt || t - pageAt < 2000) return;
+    updNew = t;
+    // مرة وحدة لكل نسخة، عشان ما يعلق في إعادة تحميل متكررة
+    if (updSafe() && sessionStorage.getItem('st_upd') != t) doUpdate(); else $('updBar').classList.remove('hide');
+  } catch (e) { }
+}
+async function doUpdate() {
+  sessionStorage.setItem('st_upd', updNew); $('updBar').textContent = 'جاري التحديث...';
+  try { await fetch(location.pathname, { cache: 'reload' }); } catch (e) { }
+  location.reload();
+}
+document.addEventListener('visibilitychange', checkUpdate); window.addEventListener('load', checkUpdate); setInterval(checkUpdate, 10 * 60 * 1000);
 
 // الموقع (إجباري قبل البصمة)
 let geoState = 'wait', geoWatch = null;
