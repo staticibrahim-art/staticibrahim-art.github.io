@@ -175,6 +175,25 @@ body:not(.rep-office) .of-only{display:none!important}
 .pv-box img{display:block;width:100%;margin:0 auto 10px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:zoom-in}
 .pv-box.zoom img{width:200%;max-width:none;cursor:zoom-out}
 .pv-act{display:flex;gap:8px;padding:8px 14px 14px}.pv-act .btn{margin:0;flex:1}
+/* مركز الإشعارات */
+.hd-l{display:flex;align-items:center;gap:12px}
+.bell{position:relative;width:48px;height:48px;border:0;border-radius:14px;background:rgba(255,255,255,.14);font-size:22px;cursor:pointer}
+.bell i{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e11d48;color:#fff;font:800 13px/22px 'Tajawal';text-align:center}
+.ib-card{max-width:560px;height:92vh}
+.ib-tabs{display:flex;gap:6px;padding:10px 14px 0}
+.ib-tabs button{flex:1;border:0;border-radius:12px;padding:11px;font:800 15px 'Tajawal';background:#eef2f9;color:var(--bg1);cursor:pointer}
+.ib-tabs button.on{background:var(--bg1);color:#fff}
+.ib-body{flex:1;min-height:0;overflow:auto;padding:12px 14px 20px}
+.nt{display:block;width:100%;text-align:right;border:1px solid #e2e8f0;border-radius:14px;background:#fff;padding:12px 14px;margin-bottom:9px;font:500 15px/1.7 'Tajawal';color:var(--ink)}
+button.nt{cursor:pointer}
+.nt.new{background:#eff6ff;border-color:#93c5fd}
+.nt b{display:block;font-size:16px}.nt span{white-space:pre-wrap;overflow-wrap:anywhere}.nt small{display:block;color:#64748b;font-size:12.5px}
+.ppl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.ppl button{border:1.5px solid #cbd5e1;border-radius:999px;background:#fff;padding:9px 14px;font:700 14px 'Tajawal';color:var(--ink);cursor:pointer}
+.ppl button.on{background:var(--bg1);border-color:var(--bg1);color:#fff}
+.ib-note{font-size:13px;line-height:1.7;color:#92400e;min-height:4px}
+.ib-h{font-size:16px;margin:22px 0 8px}
+.rd{color:#166534}.nrd{color:#b45309}
 /* A4 report sheet */
 body.reping:not(.admin) .main{max-width:860px;margin-top:-70px;padding:0 8px 24px}
 body.reping .clock,body.reping .inst-fab,body.reping:not(.admin) .foot,body.reping:not(.admin) .tabs{display:none!important}
@@ -196,6 +215,14 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div class="map-leg" style="color:#64748b">بعد التثبيت افتح التطبيق دايم من الأيقونة، مو من الرابط.</div>
   </div>
 </div>
+<div class="map-modal hide" id="ibModal" onclick="if(event.target===this)closeInbox()">
+  <div class="map-card ib-card">
+    <div class="map-head"><b>🔔 الإشعارات</b><button onclick="closeInbox()" aria-label="إغلاق">✕</button></div>
+    <div class="ib-tabs hide" id="ibTabs"><button id="ibT1" class="on" onclick="ibTab(1)">الإشعارات</button><button id="ibT2" onclick="ibTab(2)">✍️ رسالة للموظفين</button></div>
+    <div class="ib-body" id="ibList"></div>
+    <div class="ib-body hide" id="ibSend"></div>
+  </div>
+</div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
   <div class="map-card pv-card">
     <div class="map-head"><b id="pvTitle">معاينة التقرير</b><button onclick="closePv()" aria-label="إغلاق">✕</button></div>
@@ -207,7 +234,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
 <div class="top">
   <div class="brand">
     <div class="logo"><svg viewBox="40 -1592 1360 1912" role="img" aria-label="STATIC"><path fill="#c69c60" d="M40-1592H1400V-1144H40zM40-1128 1400-976V-536L40-688zM40-520H1400V-80H40z"/><g fill="#fff"><path d="M298 38h226v55H298zM383 143h56v177h-56zM628 38h64l83 282h-61L660 133 604 320h-60zM795 38h227v55H795zM880 143h57v177h-57zM1067 38h58v59h-58zM1067 150h58v170h-58z"/><path fill="none" stroke="#fff" stroke-width="55" d="M245 65H122A55 55 0 0 0 122 175H194A58.5 58.5 0 0 1 194 292H66M1400 65H1324A113.5 113.5 0 0 0 1324 292H1400"/></g></svg><small>نظام الحضور والانصراف</small></div>
-    <div class="who" id="who"></div>
+    <div class="hd-l"><div class="who" id="who"></div><button class="bell hide" id="bell" onclick="openInbox()" aria-label="الإشعارات">🔔<i id="bellN" class="hide"></i></button></div>
   </div>
   <div class="clock">
     <div class="time" id="time">--:--</div>
@@ -525,7 +552,7 @@ async function pushReady() {
 async function refreshNotif() {
   const box = $('notifBox'); if (!box || !store.cred || document.body.classList.contains('viewer')) return;
   if (await pushReady()) { box.classList.add('hide'); syncSub(); return; }
-  let h = '<b>🔔 فعّل تنبيهات "اثبت حضورك"</b><br>';
+  let h = '<b>🔔 فعّل التنبيهات</b><br>';
   if (isIOS && !isStandalone()) {
     h += 'على الآيفون التنبيهات ما تشتغل إلا إذا كان التطبيق على الشاشة الرئيسية:<br>1️⃣ اضغط زر المشاركة <b>⬆️</b> تحت في Safari<br>2️⃣ اختر <b>"إضافة إلى الشاشة الرئيسية"</b><br>3️⃣ افتح التطبيق من الأيقونة الجديدة واضغط "فعّل التنبيهات"';
   } else if (!('PushManager' in window) || !('Notification' in window)) {
@@ -533,7 +560,7 @@ async function refreshNotif() {
   } else if (Notification.permission == 'denied') {
     h += 'التنبيهات مقفلة لهذا التطبيق. افتحها من إعدادات الجوال ← التطبيقات ← ' + (isStandalone() ? 'حضور ستاتيك' : 'Chrome') + ' ← الإشعارات ← سماح، وخل الصوت شغّال.';
   } else {
-    h += 'بيجيك تنبيه بصوت في أوقات عشوائية وقت الدوام، تفتحه وتبصم خلال 10 دقايق.';
+    h += 'توصلك رسائل الإدارة وتنبيه "اثبت حضورك" على الجوال بصوت.';
     h += '<button class="btn pri" onclick="enablePush()">🔔 فعّل التنبيهات</button>';
   }
   box.innerHTML = h; box.classList.remove('hide');
@@ -563,16 +590,108 @@ async function enablePush() {
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if (!sub) { const k = await getJSON('?action=vapid'); sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64u(k.key) }); }
-    const r = await postJSON({ action: 'subscribe', credId: store.cred, sub: sub.toJSON(), ua: navigator.userAgent });
+    const r = await postJSON({ action: 'subscribe', credId: store.cred, sub: sub.toJSON(), ua: navigator.userAgent, swv: 0 });
     if (!r.ok) throw new Error(r.error);
-    localStorage.setItem('st_push', sub.endpoint);
+    localStorage.setItem('st_push', sub.endpoint + '|0'); syncSub();
     showRes(true, 'تفعّلت التنبيهات 🔔', 'خل صوت الجوال شغّال عشان تسمع التنبيه');
     refreshNotif();
   } catch (e) { showRes(false, 'ما تفعّلت التنبيهات', String(e && e.message || e)); }
 }
-async function syncSub() {
-  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub && localStorage.getItem('st_push') != sub.endpoint) { const r = await postJSON({ action: 'subscribe', credId: store.cred, sub: sub.toJSON(), ua: navigator.userAgent }); if (r.ok) localStorage.setItem('st_push', sub.endpoint); } } catch (e) { }
+// نسخة خدمة التنبيهات على الجهاز (2 = تعرف تعرض نص الرسالة)
+async function swVer() {
+  try {
+    const reg = await navigator.serviceWorker.ready; try { await reg.update(); } catch (e) { }
+    for (let i = 0; i < 6; i++) {
+      const w = !reg.installing && !reg.waiting && reg.active;
+      if (w) { const v = await new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data); setTimeout(() => ok(0), 1500); w.postMessage('ver', [c.port2]); }); if (v) return v; }
+      await new Promise(ok => setTimeout(ok, 700));
+    }
+  } catch (e) { }
+  return 0;
 }
+async function syncSub() {
+  try {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (!sub || localStorage.getItem('st_push') == sub.endpoint + '|2') return;
+    const v = await swVer(), r = await postJSON({ action: 'subscribe', credId: store.cred, sub: sub.toJSON(), ua: navigator.userAgent, swv: v });
+    if (r.ok) localStorage.setItem('st_push', sub.endpoint + '|' + v);
+  } catch (e) { }
+}
+
+// ===== مركز الإشعارات =====
+let ib = null, ibOpen = false, ibTo = {}, ibPpl = null, ibSent = [], ibText = '', ibMid = '', ibFor = null;
+const isBoss = () => document.body.classList.contains('admin') && !document.body.classList.contains('viewer');
+const when = s => { const d = s.slice(0, 10), t = s.slice(11), y = new Date(Date.now() - 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }); return (d == today() ? 'اليوم' : d == y ? 'أمس' : d) + ' ' + t; };
+function ibId() { return solo && solo.name ? { rt: solo.rt } : { credId: store.cred }; }
+async function loadInbox() {
+  if (!store.cred && !(solo && solo.name) || document.body.classList.contains('viewer')) return;
+  try { const j = await postJSON(Object.assign({ action: 'inbox' }, ibId())); if (!j.ok) return; ib = j; } catch (e) { if (ibOpen && !ib) $('ibList').innerHTML = '<div class="adm-msg">ما فيه اتصال بالإنترنت</div>'; return; }
+  $('bell').classList.remove('hide'); paintBell();
+  if (ibOpen) { drawInbox(); markRead(); }
+}
+function paintBell() {
+  const n = ib ? ib.unread : 0; $('bellN').textContent = n > 99 ? '99+' : n; $('bellN').classList.toggle('hide', !n);
+  try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) { }
+}
+async function markRead() {
+  const ids = ib.list.filter(x => !x.read).map(x => x.id); if (!ids.length) return;
+  try { const r = await postJSON(Object.assign({ action: 'readNotes', ids }, ibId())); if (r.ok) { ib.list.forEach(x => { if (ids.includes(x.id)) x.read = true; }); ib.unread = Math.max(0, ib.unread - ids.length); paintBell(); } } catch (e) { }
+}
+function drawInbox() {
+  $('ibList').innerHTML = !ib ? '<div class="adm-msg">جاري التحميل...</div>' : !ib.list.length ? '<div class="adm-msg">ما عندك إشعارات للحين</div>' : ib.list.map(x => {
+    const go = x.type == 'check' && x.at.slice(0, 10) == today() ? 'check' : x.type == 'report' || x.type == 'remind' || (x.type == 'punch' && isBoss()) ? 'rep' : '', tg = go ? 'button' : 'div';
+    return '<' + tg + ' class="nt' + (x.read ? '' : ' new') + '"' + (go ? ' onclick="ibGo(\'' + go + '\',\'' + x.at.slice(0, 10) + '\')"' : '') + '><b>' + esc(x.title) + '</b><span>' + esc(x.body) + '</span><small>' + when(x.at) + '</small></' + tg + '>';
+  }).join('');
+}
+function ibGo(k, day) { closeInbox(); if (k == 'check') { checkMode = true; if (document.body.classList.contains('admin') && !isWide()) tab('p'); setType('check'); window.scrollTo(0, 0); return; } curDate = day; if (isWide()) openAdmin(); else tab('a'); }
+function openInbox(t) { ibOpen = true; $('ibModal').classList.remove('hide'); $('ibTabs').classList.toggle('hide', !isBoss()); ibTab(t || 1); loadInbox(); }
+function closeInbox() { ibOpen = false; $('ibModal').classList.add('hide'); }
+function ibTab(n) {
+  $('ibT1').classList.toggle('on', n == 1); $('ibT2').classList.toggle('on', n == 2); $('ibList').classList.toggle('hide', n != 1); $('ibSend').classList.toggle('hide', n != 2);
+  if (n == 1) drawInbox(); else loadSend();
+}
+const admTok = () => { const t = localStorage.getItem('st_adm'); return t && Date.now() < Number(localStorage.getItem('st_adm_exp') || 0) ? t : null; };
+async function ibLogin() { await adminLogin(); loadSend(); }
+const ibLock = m => { $('ibSend').innerHTML = '<div class="adm-msg">' + m + '<br><button class="btn pri" style="margin-top:12px" onclick="ibLogin()">👆 افتح ببصمتك</button></div>'; };
+async function loadSend() {
+  const tok = admTok(); if (!tok) { ibLock('عشان ترسل رسالة للموظفين، أكّد ببصمتك'); return; }
+  if (!ibPpl) $('ibSend').innerHTML = '<div class="adm-msg">جاري التحميل...</div>';
+  try {
+    const j = await postJSON({ action: 'admInbox', token: tok });
+    if (!j.ok) { if (j.auth) localStorage.removeItem('st_adm'); ibLock(esc(j.error || 'صار خطأ')); return; }
+    ibPpl = j.people; ibSent = j.sent; drawSend();
+  } catch (e) { $('ibSend').innerHTML = '<div class="adm-msg">ما فيه اتصال بالإنترنت</div>'; }
+}
+function ibPick(i) { if (i < 0) { const all = ibPpl.every(p => ibTo[p.n]); ibPpl.forEach(p => ibTo[p.n] = !all); } else ibTo[ibPpl[i].n] = !ibTo[ibPpl[i].n]; paintPpl(); }
+function paintPpl() {
+  const on = ibPpl.filter(p => ibTo[p.n]), names = f => on.filter(f).map(p => p.n).join('، ');
+  $('ibPpl').innerHTML = '<button class="' + (on.length == ibPpl.length ? 'on' : '') + '" onclick="ibPick(-1)">👥 الكل</button>' + ibPpl.map((p, i) => '<button class="' + (ibTo[p.n] ? 'on' : '') + '" onclick="ibPick(' + i + ')">' + esc(p.n) + '</button>').join('');
+  const a = names(p => p.s == 2), b = names(p => p.s == 1), c = names(p => !p.s);
+  $('ibNote').innerHTML = [a && 'بدون تنبيه للحين، يشوفونها لما يفتحون التطبيق: ' + esc(a), b && 'يشوفونها لما يفتحون رابط التقرير: ' + esc(b), c && 'ما فعّلوا التطبيق، وبتنتظرهم لين يفعّلونه: ' + esc(c)].filter(Boolean).join('<br>');
+  $('ibBtn').textContent = on.length ? 'إرسال إلى ' + (on.length == ibPpl.length ? 'الكل' : on.length == 1 ? on[0].n : on.length + ' موظفين') : 'اختر الموظفين أول'; $('ibBtn').disabled = !on.length;
+}
+function drawSend() {
+  $('ibSend').innerHTML = '<div class="rf"><label style="margin-top:0">لمين الرسالة؟</label><div class="ppl" id="ibPpl"></div><div class="ib-note" id="ibNote"></div><label>الرسالة</label><textarea id="ibTxt" rows="5" maxlength="1000" placeholder="اكتب رسالتك هنا" oninput="ibText=this.value"></textarea><div class="rep-err" id="ibErr"></div><button class="btn pri" id="ibBtn" onclick="sendMsg()"></button></div><h4 class="ib-h">الرسائل المرسلة</h4>' + (ibSent.length ? ibSent.map(m => {
+    const r = m.to.filter(x => x.r), u = m.to.filter(x => !x.r);
+    return '<div class="nt"><span>' + esc(m.text) + '</span><small>' + when(m.at) + ' — ' + (u.length ? 'قراها ' + r.length + ' من ' + m.to.length : 'قراها الكل') + '</small>' + (r.length ? '<small class="rd">✓ قراها: ' + r.map(x => esc(x.n) + ' (' + when(x.r) + ')').join('، ') + '</small>' : '') + (u.length ? '<small class="nrd">لسا ما قراها: ' + u.map(x => esc(x.n)).join('، ') + '</small>' : '') + '</div>';
+  }).join('') : '<div class="empty">ما أرسلت رسائل للحين</div>');
+  $('ibTxt').value = ibText; paintPpl();
+}
+async function sendMsg() {
+  const to = ibPpl.filter(p => ibTo[p.n]).map(p => p.n), text = ibText.trim(), tok = admTok();
+  if (text.length < 2) { $('ibErr').textContent = 'اكتب الرسالة أول'; return; }
+  if (!tok) { ibLock('انتهت الجلسة. رسالتك محفوظة، أكّد ببصمتك وكمّل'); return; }
+  const key = to.join() + text; if (ibFor != key) { ibFor = key; ibMid = Date.now() + '-' + Math.random().toString(36).slice(2); }
+  $('ibBtn').disabled = true; $('ibBtn').textContent = 'جاري الإرسال...'; $('ibErr').textContent = '';
+  try {
+    const r = await postJSON({ action: 'sendMsg', token: tok, to, text, mid: ibMid });
+    if (!r.ok) { if (r.auth) { localStorage.removeItem('st_adm'); ibLock('انتهت الجلسة. رسالتك محفوظة، أكّد ببصمتك وكمّل'); return; } throw new Error(r.error); }
+    ibText = ''; ibTo = {}; ibFor = null; await loadSend(); const el = $('ibErr'); if (el) { el.style.color = '#166534'; el.textContent = '✅ انرسلت الرسالة' + (r.pushed && r.pushed.length ? '، ووصل تنبيه على جوال: ' + r.pushed.join('، ') : ''); }
+    loadInbox();
+  } catch (e) { $('ibErr').textContent = 'ما انرسلت: ' + (e && e.message || e); paintPpl(); }
+}
+setInterval(() => { if (!document.hidden) loadInbox(); }, 3 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadInbox(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'inbox') loadInbox(); });
 
 // ===== تقرير اليوم بعد الانصراف =====
 function pendingRep() { try { const p = JSON.parse(localStorage.getItem('st_rep') || 'null'); return p && Date.now() < p.exp ? p : null; } catch (e) { return null; } }
@@ -604,7 +723,7 @@ async function loadSolo(rt) {
     if (!r.ok) { if (r.bad) localStorage.removeItem('st_rt'); $('soloMsg').textContent = r.error || 'صار خطأ'; $('soloBtn').classList.add('hide'); return; }
     localStorage.setItem('st_rt', rt);
     solo = { rt, name: r.name, office: r.office, place: r.place, sent: r.sent, day: today() };
-    drawSolo();
+    drawSolo(); loadInbox();
   } catch (e) { $('soloMsg').textContent = 'ما فيه اتصال بالإنترنت، سكّر الصفحة وافتحها مرة ثانية'; }
 }
 function drawSolo() {
@@ -1007,6 +1126,7 @@ function showPunch(force) {
   if (localStorage.getItem('st_viewer') === '1' || store.name === 'المدير العام') { showViewer(); return; }
   $('noView').classList.add('hide'); $('regView').classList.add('hide'); $('punchView').classList.remove('hide');
   startGeo(); prefetch().then(() => { if (localStorage.getItem('st_admin') === '1' || store.name === 'ابراهيم') { enableAdmin(); if (new URLSearchParams(location.search).get('reports') === '1' && !isWide()) tab('a'); } }); renderLog(); refreshPend(); refreshNotif();
+  if (new URLSearchParams(location.search).get('inbox') === '1') openInbox(); else loadInbox();
 }
 
 // البداية
