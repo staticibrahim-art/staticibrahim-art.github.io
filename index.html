@@ -164,6 +164,16 @@ body:not(.rep-office) .of-only{display:none!important}
   body.admin .foot{grid-column:1/-1}
 }
 @media (max-width:420px){.kpis{grid-template-columns:repeat(2,1fr)}}
+/* A4 report sheet */
+body.reping:not(.admin) .main{max-width:860px;margin-top:-70px;padding:0 8px 24px}
+body.reping .clock,body.reping .inst-fab,body.reping:not(.admin) .foot,body.reping:not(.admin) .tabs{display:none!important}
+body.reping #repView{border-radius:10px;padding:22px 16px 26px;min-height:calc(100vh - 110px);box-sizing:border-box}
+body.reping .rep-h{font-size:24px}
+body.reping .rep-sub{font-size:16px;line-height:1.7}
+body.reping .rf label{font-size:17px;margin:18px 0 8px}
+body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:18px;line-height:1.9;padding:12px 14px;border-radius:8px}
+#rTasks{min-height:46vh}#rObs,#rPlan{min-height:130px}
+@media (min-width:700px){body.reping #repView{padding:48px 56px;min-height:1160px}#rTasks{min-height:520px}}
 </style>
 </head>
 <body>
@@ -556,6 +566,8 @@ function loadDraft() { try { const o = JSON.parse(localStorage.getItem('st_draft
 function clearRep() { repReady = null; repPhoto = ''; localStorage.removeItem('st_draft'); localStorage.removeItem('st_rep'); ['rSite', 'rTasks', 'rObs', 'rPlan', 'rPhoto'].forEach(id => $(id).value = ''); refreshPend(); }
 async function pickPhoto() { repPhoto = ''; const f = $('rPhoto').files[0]; if (!f) return; $('repBtn').disabled = true; try { repPhoto = await shrinkImg(f); } catch (x) { } $('repBtn').disabled = false; }
 $('repView').addEventListener('input', saveDraft);
+function growTa(t) { if (t.scrollHeight > t.clientHeight) t.style.height = (t.scrollHeight + 6) + 'px'; }
+['rTasks', 'rObs', 'rPlan'].forEach(id => $(id).addEventListener('input', () => growTa($(id))));
 loadNeed();
 // ===== تقرير بدون بصمة: موظف شغله ما يحتاج بصمة، يفتح رابطه ويكتب التقرير =====
 let solo = null;
@@ -594,6 +606,7 @@ function openRep() {
   if (solo) { $('repWho').textContent = 'اكتب اللي سويته اليوم وأرسله'; $('repBtn').textContent = 'إرسال التقرير ✅'; }
   $('repErr').textContent = '';
   document.body.classList.add('reping'); $('punchView').classList.add('hide'); $('repView').classList.remove('hide');
+  ['rTasks', 'rObs', 'rPlan'].forEach(id => { $(id).style.height = ''; growTa($(id)); });
   if (!document.body.classList.contains('admin') || !isWide()) window.scrollTo(0, 0);
 }
 function closeRep() { document.body.classList.remove('reping'); $('repView').classList.add('hide'); if (solo) { $('soloView').classList.remove('hide'); return; } $('punchView').classList.remove('hide'); refreshPend(); }
@@ -692,9 +705,9 @@ let curList = [], mapObj = null, mapLayer = null;
 // ===== ملف PDF بكل تقارير اليوم (يتجهز على الجهاز نفسه، والمدير يرسله بنفسه) =====
 let curJ = null, curJAt = 0;
 function pdfPages(j) {
-  const W = 1240, H = 1754, M = 90, F = 'Tahoma, "Segoe UI", Arial, sans-serif', pages = [];
+  const W = 1240, H = 1754, M = 48, S = 1.6, F = 'Tahoma, "Segoe UI", Arial, sans-serif', pages = [];
   let c, x, y;
-  const page = () => { c = document.createElement('canvas'); c.width = W; c.height = H; x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; pages.push(c); y = M; };
+  const page = () => { c = document.createElement('canvas'); c.width = W * S; c.height = H * S; x = c.getContext('2d'); x.scale(S, S); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; pages.push(c); y = M; };
   const need = h => { if (y + h > H - M) page(); };
   const wrap = (t, w) => {
     const out = [];
@@ -710,6 +723,7 @@ function pdfPages(j) {
     return out;
   };
   const text = (t, size, color, bold, ind) => {
+    size = Math.round(size * 1.22);
     const font = (bold ? 'bold ' : '') + size + 'px ' + F, lh = Math.round(size * 1.65); x.font = font;
     wrap(t, W - 2 * M - (ind || 0)).forEach(l => { need(lh); x.font = font; x.fillStyle = color; x.fillText(l, W - M - (ind || 0), y + size * 1.15); y += lh; });
   };
@@ -725,15 +739,15 @@ function pdfPages(j) {
   y += 24;
   if (!done.length) text('لم يُسلَّم أي تقرير حتى الآن.', 28, '#334155');
   done.forEach(e => {
-    need(230);
-    x.fillStyle = '#0f2a6b'; x.fillRect(M, y, W - 2 * M, 58);
-    x.fillStyle = '#fff'; x.font = 'bold 29px ' + F; x.fillText(e.name, W - M - 20, y + 39);
-    if (pct(e.pct)) { x.textAlign = 'left'; x.font = '25px ' + F; x.fillText('نسبة الإنجاز ' + pct(e.pct), M + 20, y + 38); x.textAlign = 'right'; }
-    y += 70;
+    need(270);
+    x.fillStyle = '#0f2a6b'; x.fillRect(M, y, W - 2 * M, 70);
+    x.fillStyle = '#fff'; x.font = 'bold 36px ' + F; x.fillText(e.name, W - M - 20, y + 47);
+    if (pct(e.pct)) { x.textAlign = 'left'; x.font = '30px ' + F; x.fillText('نسبة الإنجاز ' + pct(e.pct), M + 20, y + 46); x.textAlign = 'right'; }
+    y += 82;
     text(att(e), 24, '#64748b', false, 20);
     [['المهام المُنجَزة', e.tasks], ['مكان العمل', [e.place, e.site].filter(Boolean).join('، ')], ['العوائق والملاحظات', e.obs], ['خطة الغد', e.plan]].forEach(([k, v]) => {
       if (!String(v == null ? '' : v).trim()) return;
-      need(100); y += 8; text(k, 24, '#0f2a6b', true, 20); text(v, 26, '#1e293b', false, 20);
+      need(120); y += 8; text(k, 24, '#0f2a6b', true, 20); text(v, 26, '#1e293b', false, 20);
     });
     y += 34;
   });
@@ -741,7 +755,7 @@ function pdfPages(j) {
     need(160); text('موظفون لم يُسلِّموا التقرير', 32, '#0f2a6b', true); y += 6;
     miss.forEach(e => text(e.name + ': ' + att(e), 25, '#334155', false, 20));
   }
-  pages.forEach((p, i) => { const g = p.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '20px ' + F; g.fillText('صفحة ' + (i + 1) + ' من ' + pages.length, W / 2, H - 45); });
+  pages.forEach((p, i) => { const g = p.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '20px ' + F; g.fillText('صفحة ' + (i + 1) + ' من ' + pages.length, W / 2, H - 18); });
   return pages;
 }
 function pdfFile(j) {
