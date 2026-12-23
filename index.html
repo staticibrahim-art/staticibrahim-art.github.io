@@ -676,6 +676,7 @@ async function loadReport(d) {
   try {
     const j = await getJSON('?action=report&token=' + encodeURIComponent(tok) + '&date=' + curDate);
     if (!j.ok) { if (j.auth) localStorage.removeItem('st_adm'); admMsg(j.error || 'صار خطأ'); return; }
+    curJ = j; curJAt = Date.now();
     renderReport(j);
   } catch (e) { admMsg('ما فيه اتصال بالإنترنت'); }
   finally { admLoading = false; }
@@ -688,6 +689,98 @@ function cell(label, p, idx) {
 
 // ===== الخريطة داخل التطبيق =====
 let curList = [], mapObj = null, mapLayer = null;
+// ===== ملف PDF بكل تقارير اليوم (يتجهز على الجهاز نفسه، والمدير يرسله بنفسه) =====
+let curJ = null, curJAt = 0;
+function pdfPages(j) {
+  const W = 1240, H = 1754, M = 90, F = 'Tahoma, "Segoe UI", Arial, sans-serif', pages = [];
+  let c, x, y;
+  const page = () => { c = document.createElement('canvas'); c.width = W; c.height = H; x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; pages.push(c); y = M; };
+  const need = h => { if (y + h > H - M) page(); };
+  const wrap = (t, w) => {
+    const out = [];
+    String(t).split(/\r?\n/).forEach(p => {
+      let l = '';
+      p.trim().split(/\s+/).forEach(wd => {
+        while (x.measureText(wd).width > w) { let n = wd.length; while (n > 1 && x.measureText(wd.slice(0, n)).width > w) n--; if (l) { out.push(l); l = ''; } out.push(wd.slice(0, n)); wd = wd.slice(n); }
+        const t2 = l ? l + ' ' + wd : wd;
+        if (x.measureText(t2).width > w) { out.push(l); l = wd; } else l = t2;
+      });
+      if (l) out.push(l);
+    });
+    return out;
+  };
+  const text = (t, size, color, bold, ind) => {
+    const font = (bold ? 'bold ' : '') + size + 'px ' + F, lh = Math.round(size * 1.65); x.font = font;
+    wrap(t, W - 2 * M - (ind || 0)).forEach(l => { need(lh); x.font = font; x.fillStyle = color; x.fillText(l, W - M - (ind || 0), y + size * 1.15); y += lh; });
+  };
+  const pct = v => v === '' || v == null ? '' : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + '%';
+  const att = e => e.inT || e.outT
+    ? (e.inT ? 'وقت الحضور: ' + e.inT.time + (e.late > 0 ? ' (مدة التأخير بالدقائق: ' + e.late + ')' : '') : 'لم يُسجَّل الحضور') + '، ' + (e.outT ? 'وقت الانصراف: ' + e.outT.time : 'لم يُسجَّل الانصراف') + (Number(e.hours) ? '، ساعات العمل: ' + e.hours : '')
+    : e.off ? 'إجازة' : e.noPunch ? 'على رأس العمل (' + e.noPunch.replace(/\s*\(.*\)/, '') + ')، ولا يلزمه تسجيل البصمة' : chkOnly(e) ? 'أثبت وجوده ولم يُسجِّل الحضور' : e.notReg ? 'لم يُفعَّل حسابه في التطبيق بعد' : 'غائب';
+  const done = j.list.filter(e => e.report), miss = j.list.filter(e => !e.report && e.needRep !== false && !e.off);
+  page();
+  text('التقرير اليومي للموظفين', 44, '#0f2a6b', true);
+  text('التاريخ: ' + j.dayName + ' ' + j.date.split('-').reverse().join('/'), 27, '#334155');
+  text('عدد التقارير المُسلَّمة: ' + done.length + ' من أصل ' + (done.length + miss.length), 27, '#334155');
+  y += 24;
+  if (!done.length) text('لم يُسلَّم أي تقرير حتى الآن.', 28, '#334155');
+  done.forEach(e => {
+    need(230);
+    x.fillStyle = '#0f2a6b'; x.fillRect(M, y, W - 2 * M, 58);
+    x.fillStyle = '#fff'; x.font = 'bold 29px ' + F; x.fillText(e.name, W - M - 20, y + 39);
+    if (pct(e.pct)) { x.textAlign = 'left'; x.font = '25px ' + F; x.fillText('نسبة الإنجاز ' + pct(e.pct), M + 20, y + 38); x.textAlign = 'right'; }
+    y += 70;
+    text(att(e), 24, '#64748b', false, 20);
+    [['المهام المُنجَزة', e.tasks], ['مكان العمل', [e.place, e.site].filter(Boolean).join('، ')], ['العوائق والملاحظات', e.obs], ['خطة الغد', e.plan]].forEach(([k, v]) => {
+      if (!String(v == null ? '' : v).trim()) return;
+      need(100); y += 8; text(k, 24, '#0f2a6b', true, 20); text(v, 26, '#1e293b', false, 20);
+    });
+    y += 34;
+  });
+  if (miss.length) {
+    need(160); text('موظفون لم يُسلِّموا التقرير', 32, '#0f2a6b', true); y += 6;
+    miss.forEach(e => text(e.name + ': ' + att(e), 25, '#334155', false, 20));
+  }
+  pages.forEach((p, i) => { const g = p.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '20px ' + F; g.fillText('صفحة ' + (i + 1) + ' من ' + pages.length, W / 2, H - 45); });
+  return pages;
+}
+function pdfFile(j) {
+  const parts = [], off = [], pages = pdfPages(j); let len = 0;
+  const add = d => { const b = typeof d == 'string' ? enc(d) : d; parts.push(b); len += b.length; };
+  const obj = (n, d) => { off[n] = len; add(n + ' 0 obj\n' + d + '\nendobj\n'); };
+  add('%PDF-1.4\n');
+  obj(1, '<</Type/Catalog/Pages 2 0 R>>');
+  obj(2, '<</Type/Pages/Count ' + pages.length + '/Kids[' + pages.map((p, i) => (3 + i * 3) + ' 0 R').join(' ') + ']>>');
+  pages.forEach((p, i) => {
+    const n = 3 + i * 3, img = Uint8Array.from(atob(p.toDataURL('image/jpeg', 0.9).split(',')[1]), ch => ch.charCodeAt(0)), s = 'q 595 0 0 842 0 0 cm /I Do Q';
+    obj(n, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ' + (n + 2) + ' 0 R>>>>/Contents ' + (n + 1) + ' 0 R>>');
+    obj(n + 1, '<</Length ' + s.length + '>>\nstream\n' + s + '\nendstream');
+    off[n + 2] = len; add((n + 2) + ' 0 obj\n<</Type/XObject/Subtype/Image/Width ' + p.width + '/Height ' + p.height + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + img.length + '>>\nstream\n'); add(img); add('\nendstream\nendobj\n');
+  });
+  const xr = len;
+  add('xref\n0 ' + off.length + '\n0000000000 65535 f \n' + off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<</Size ' + off.length + '/Root 1 0 R>>\nstartxref\n' + xr + '\n%%EOF');
+  return new File(parts, 'التقرير اليومي ' + j.date + '.pdf', { type: 'application/pdf' });
+}
+const pdfShareOk = () => { try { return !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] }); } catch (e) { return false; } };
+function pdfMsg(t) { const m = $('pdfMsg'); if (m) m.textContent = t; }
+async function getPdf(share) {
+  try {
+    // بيانات أقدم من دقيقتين: نحدّث أول عشان الملف يطلع بآخر التقارير
+    if (!curJ || Date.now() - curJAt > 120000) {
+      const at = curJAt; pdfMsg('جاري تحديث التقارير...'); await loadReport(curDate);
+      if (curJAt == at) { pdfMsg('ما قدرت أحدّث التقارير، جرّب مرة ثانية'); return; }
+    }
+    const f = pdfFile(curJ);
+    if (share) {
+      try { await navigator.share({ files: [f] }); pdfMsg(''); }
+      catch (e) { pdfMsg(e && e.name == 'AbortError' ? '' : 'الملف جاهز، اضغط "شارك" مرة ثانية'); }
+      return;
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    pdfMsg('نزل الملف: ' + f.name);
+  } catch (e) { pdfMsg('ما طلع الملف: ' + (e && e.message || e)); }
+}
+
 const parseGps = u => { const m = String(u || '').match(/q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/); return m ? [Number(m[1]), Number(m[2])] : null; };
 function loadLeaflet() {
   if (window.L) return Promise.resolve();
@@ -783,6 +876,7 @@ function renderReport(j) {
     Object.keys(kLists).map(k => '<div class="nm-box' + (k == openNames ? '' : ' hide') + '" data-n="' + k + '">' + (kLists[k] || '<div class="empty">ما فيه أحد</div>') + '</div>').join('');
   h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + ' — ما سجلوا انصراف:' + s.noOut + (nChk ? ' — موجودين وما بصموا حضور:' + nChk : '') + (s.noPunch ? ' — نشطين بدون بصمة:' + s.noPunch : '') + (s.notReg ? ' — ما تفعّلوا على التطبيق للحين:' + s.notReg : '') + '</div>';
   curList = list;
+  h += '<div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn sec" style="margin:0;flex:1" onclick="getPdf(false)">📥 نزّل ملف التقارير PDF</button>' + (pdfShareOk() ? '<button class="btn sec" style="margin:0;flex:1" onclick="getPdf(true)">📤 شارك الملف</button>' : '') + '</div><div class="sub" id="pdfMsg" style="margin:0 0 10px"></div>';
   if (list.some(e => empPoints(e).length)) h += '<button class="btn sec" style="margin:0 0 12px" onclick="showMap(-1)">🗺️ خريطة مواقع كل الموظفين اليوم</button>';
   // سجل كل بصمات اليوم بالترتيب
   const tl = [];
