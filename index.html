@@ -235,6 +235,12 @@ button.nt{cursor:pointer}
 .rf .cf-sw{display:flex;align-items:center;gap:10px;margin:0;padding:10px 0;font:700 15px 'Tajawal';cursor:pointer}.rf .cf-sw input{width:22px;height:22px;flex:none;margin:0}
 .cf-h{margin:16px 0 8px;font-size:15px;color:#334155}
 .cf-r.off-lv{opacity:.7}
+/* زر الرجوع */
+.bk{border:0;background:#eef2f9;color:#0b1f4d;border-radius:12px;min-height:44px;padding:0 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;flex:none}
+.map-head{gap:8px;padding:8px 12px}.map-head b{flex:1;text-align:center;min-width:0}
+.map-head button.bk{width:auto;height:auto;border-radius:12px;font-size:15px}
+#repTop{margin:0 0 12px}#admBack{display:none}
+@media (max-width:999px){body.admin:not(.viewer) #admBack{display:block;margin:0 0 12px}}
 /* A4 report sheet */
 body.reping:not(.admin) .main{max-width:860px;margin-top:-70px;padding:0 8px 24px}
 body.reping .clock,body.reping .inst-fab,body.reping:not(.admin) .foot,body.reping:not(.admin) .tabs{display:none!important}
@@ -276,7 +282,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button><button onclick="cfTab(3)">🎵 النغمات</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 50</div>
+    <div class="ver">نسخة التطبيق 51</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -350,6 +356,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
 
   <!-- تقرير المهام بعد بصمة الانصراف -->
   <div class="card hide" id="repView">
+    <button type="button" class="bk" id="repTop" onclick="goBack()">→ رجوع</button>
     <h2 class="rep-h">📝 تقرير اليوم</h2>
     <p class="rep-sub" id="repWho">اكتب اللي سويته اليوم قبل لا تمشي</p>
     <div class="rf">
@@ -405,6 +412,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
 
   <!-- لوحة المدير -->
   <div class="card hide" id="adminView">
+    <button type="button" class="bk" id="admBack" onclick="goBack()">→ رجوع</button>
     <div class="adm-head">
       <h3>📊 تقارير الحضور</h3>
       <div class="dates">
@@ -983,6 +991,40 @@ async function rvSend(i, act) {
     me.focus = x.date; me.changed = !!me.name; await loadReps();
   } catch (e) { err.style.color = ''; err.textContent = 'ما انرسل: ' + (e && e.message || e); btns.forEach(b => b.disabled = false); }
 }
+// ===== الرجوع للخلف: زر الصفحة وزر رجوع الجوال يسوون نفس الشي، خطوة خطوة =====
+const shown = id => !$(id).classList.contains('hide'), isViewer = () => document.body.classList.contains('viewer');
+const NAV = [
+  [() => shown('instModal'), () => $('instModal').classList.add('hide')],
+  [() => shown('gmModal'), () => gmClose()],
+  [() => shown('pvModal'), () => closePv()],
+  [() => shown('mapModal'), () => closeMap()],
+  [() => shown('rvModal'), () => closeReps()],
+  [() => shown('ibModal'), () => closeInbox()],
+  [() => shown('cfModal') && cf && cf.edit, () => { cf.edit = null; cf.msg = ''; drawCf(); $('cfBody').scrollTop = 0; }],
+  [() => shown('cfModal'), () => closeCf()],
+  [() => shown('repView'), () => closeRep()],
+  [() => shown('adminView') && !isWide() && !isViewer(), () => { tab('p'); window.scrollTo(0, 0); }]
+];
+const navDepth = () => NAV.filter(x => x[0]()).length;
+function goBack() { const x = NAV.find(y => y[0]()); if (x) x[1](); return !!x; }
+// كل صفحة مفتوحة لها خطوة في سجل المتصفح، عشان زر رجوع الجوال ما يطلع من التطبيق
+let navHave = 0, navWait = 0, navT = 0;
+function navLater() { clearTimeout(navT); navT = setTimeout(navSync, 0); }
+function navSync() {
+  if (navWait) return;
+  const d = navDepth();
+  while (navHave < d) history.pushState({ d: ++navHave }, '');
+  if (navHave > d) { const n = d - navHave; navWait = setTimeout(() => { navWait = 0; navLater(); }, 800); history.go(n); }
+}
+window.addEventListener('popstate', e => {
+  navHave = (e.state && e.state.d) || 0;
+  if (navWait) { clearTimeout(navWait); navWait = 0; navLater(); return; }
+  for (let i = navDepth() - navHave; i > 0; i--) goBack();
+  navLater();
+});
+history.replaceState({ d: 0 }, '');
+document.querySelectorAll('.map-head').forEach(h => h.insertAdjacentHTML('afterbegin', '<button type="button" class="bk" onclick="goBack()">→ رجوع</button>'));
+{ const o = new MutationObserver(navLater); [...document.querySelectorAll('.map-modal'), $('repView'), $('adminView')].forEach(x => o.observe(x, { attributes: true, attributeFilter: ['class'] })); }
 // ===== الإعدادات والإجازات =====
 let cf = null;
 const LK = ['إجازة سنوية', 'إجازة مرضية', 'إجازة اضطرارية', 'إجازة أخرى'], WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -1038,7 +1080,7 @@ function drawCf() {
   else { const s = cf.sh, on = j.people.filter(p => s.to[p.name]).length;
     h = '<div class="rf"><label style="margin-top:0">لمين الدوام؟</label><div class="ppl"><button type="button" class="' + (on == j.people.length ? 'on' : '') + '" onclick="shPick(-1)">👥 الكل</button>' + j.people.map((p, i) => '<button type="button" class="' + (s.to[p.name] ? 'on' : '') + '" onclick="shPick(' + i + ')">' + esc(p.name) + '</button>').join('') + '</div><div class="cf-g"><div><label>بداية الدوام</label><input type="time" value="' + s.start + '" onchange="cf.sh.start=this.value"></div><div><label>نهاية الدوام</label><input type="time" value="' + s.end + '" onchange="cf.sh.end=this.value"></div></div><label class="cf-sw"><input type="checkbox"' + (s.offOn ? ' checked' : '') + ' onchange="cf.sh.offOn=this.checked;drawCf()">غيّر أيام الراحة بعد</label>' + (s.offOn ? offChips(s.off, 'shOff') : '') + '</div><div class="rep-err" id="shErr"></div><button class="btn pri" onclick="shSend()"' + (on ? '' : ' disabled') + '>' + (on ? 'احفظ الدوام لـ ' + (on == j.people.length ? 'الكل' : on == 1 ? 'موظف واحد' : on + ' موظفين') : 'اختر الموظفين أول') + '</button><div class="sub" style="margin-top:8px">التأخير ينحسب على الدوام الجديد من البصمة الجاية. البصمات اللي انسجلت ما تتغيّر.</div>';
   }
-  $('cfBody').innerHTML = msg + h;
+  $('cfBody').innerHTML = msg + h; navLater();
 }
 function empEdit(i) {
   const p = i < 0 ? { name: '', cat: cf.data.cats[0], dept: '', start: '09:00', end: '18:00', off: ['الجمعة'], email: '', punch: true, report: true } : cf.data.people[i];
