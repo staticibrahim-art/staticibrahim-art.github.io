@@ -211,6 +211,15 @@ button.nt{cursor:pointer}
 .rv-act .ok{background:#15803d;color:#fff}.rv-act .obj{background:#b91c1c;color:#fff}.rv-act .ask{background:#fde68a;color:#713f12}
 .rv-act button:disabled{opacity:.45}
 .lnk{display:inline-block;border:0;background:none;padding:8px 0;font:700 14px 'Tajawal';color:#1e3a8a;cursor:pointer}
+/* الإعدادات والإجازات */
+.cf-r{border:1px solid #e2e8f0;border-radius:14px;background:#fff;padding:13px 14px;margin-bottom:9px}
+.cf-r>b{font-size:16px}.cf-r p{margin:4px 0;font-size:14.5px;line-height:1.7;overflow-wrap:anywhere}.cf-r small{color:#64748b;font-size:12.5px}
+.cf-r .badges{margin:6px 0;justify-content:flex-start}
+.cf-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cf-ok{background:#ecfdf5;color:#166534;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700;font-size:14.5px;overflow-wrap:anywhere}
+.rf .cf-sw{display:flex;align-items:center;gap:10px;margin:0;padding:10px 0;font:700 15px 'Tajawal';cursor:pointer}.rf .cf-sw input{width:22px;height:22px;flex:none;margin:0}
+.cf-h{margin:16px 0 8px;font-size:15px;color:#334155}
+.cf-r.off-lv{opacity:.7}
 /* A4 report sheet */
 body.reping:not(.admin) .main{max-width:860px;margin-top:-70px;padding:0 8px 24px}
 body.reping .clock,body.reping .inst-fab,body.reping:not(.admin) .foot,body.reping:not(.admin) .tabs{display:none!important}
@@ -247,6 +256,13 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div class="ib-body" id="rvBody"></div>
   </div>
 </div>
+<div class="map-modal hide" id="cfModal">
+  <div class="map-card ib-card">
+    <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
+    <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button></div>
+    <div class="ib-body" id="cfBody"></div>
+  </div>
+</div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
   <div class="map-card pv-card">
     <div class="map-head"><b id="pvTitle">معاينة التقرير</b><button onclick="closePv()" aria-label="إغلاق">✕</button></div>
@@ -258,7 +274,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
 <div class="top">
   <div class="brand">
     <div class="logo"><svg viewBox="40 -1592 1360 1912" role="img" aria-label="STATIC"><path fill="#c69c60" d="M40-1592H1400V-1144H40zM40-1128 1400-976V-536L40-688zM40-520H1400V-80H40z"/><g fill="#fff"><path d="M298 38h226v55H298zM383 143h56v177h-56zM628 38h64l83 282h-61L660 133 604 320h-60zM795 38h227v55H795zM880 143h57v177h-57zM1067 38h58v59h-58zM1067 150h58v170h-58z"/><path fill="none" stroke="#fff" stroke-width="55" d="M245 65H122A55 55 0 0 0 122 175H194A58.5 58.5 0 0 1 194 292H66M1400 65H1324A113.5 113.5 0 0 0 1324 292H1400"/></g></svg><small>نظام الحضور والانصراف</small></div>
-    <div class="hd-l"><div class="who" id="who"></div><button class="bell hide" id="bell" onclick="openInbox()" aria-label="الإشعارات">🔔<i id="bellN" class="hide"></i></button></div>
+    <div class="hd-l"><div class="who" id="who"></div><button class="bell hide" id="cfBtn" onclick="openCf(true)" aria-label="الإعدادات">⚙️</button><button class="bell hide" id="bell" onclick="openInbox()" aria-label="الإشعارات">🔔<i id="bellN" class="hide"></i></button></div>
   </div>
   <div class="clock">
     <div class="time" id="time">--:--</div>
@@ -293,6 +309,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     </div>
     <button class="btn pri hide" id="pendRep" onclick="openRep()">📝 كمّل تقرير اليوم (مطلوب)</button>
     <button class="btn sec" id="myReps" onclick="openReps()">📂 تقاريري والردود</button>
+    <button class="btn sec" id="myLv" onclick="openCf(false)">🏖️ طلب إجازة</button>
     <div class="notif hide" id="notifBox"></div>
   </div>
 
@@ -302,6 +319,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <p id="soloMsg">جاري التحميل...</p>
     <button class="btn pri hide" id="soloBtn" onclick="openRep()">📝 اكتب تقرير اليوم</button>
     <button class="btn sec hide" id="soloReps" onclick="openReps()">📂 تقاريري والردود</button>
+    <button class="btn sec hide" id="soloLv" onclick="openCf(false)">🏖️ طلب إجازة</button>
   </div>
 
   <!-- تقرير المهام بعد بصمة الانصراف -->
@@ -668,7 +686,7 @@ function drawInbox() {
     return '<' + tg + ' class="nt' + (x.read ? '' : ' new') + '"' + (go == 'ref' ? ' onclick="ibRef(' + i + ')"' : go ? ' onclick="ibGo(\'' + go + '\',\'' + x.at.slice(0, 10) + '\')"' : '') + '><b>' + esc(x.title) + '</b><span>' + esc(x.body) + '</span><small>' + when(x.at) + '</small></' + tg + '>';
   }).join('');
 }
-function ibRef(i) { const [, day, n] = ib.list[i].ref.split('|'); closeInbox(); openReps(n || '', day); }
+function ibRef(i) { const [k, day, n] = ib.list[i].ref.split('|'); closeInbox(); if (k == 'l') { openCf(isBoss()); return; } openReps(n || '', day); }
 function ibGo(k, day) { closeInbox(); if (k == 'check') { checkMode = true; if (document.body.classList.contains('admin') && !isWide()) tab('p'); setType('check'); window.scrollTo(0, 0); return; } curDate = day; if (isWide()) openAdmin(); else tab('a'); }
 function openInbox(t) { ibOpen = true; $('ibModal').classList.remove('hide'); $('ibTabs').classList.toggle('hide', !isBoss()); ibTab(t || 1); loadInbox(); }
 function closeInbox() { ibOpen = false; $('ibModal').classList.add('hide'); }
@@ -748,6 +766,7 @@ function drawReps() {
   const chips = '<div class="rv-st"><span class="bd ok">📝 سلّم ' + s.sent + '</span>' + (s.missing ? '<span class="bd late">❌ ناقص ' + s.missing + '</span>' : '') + (s.ok ? '<span class="bd ok">✅ معتمد ' + s.ok + '</span>' : '') + (s.ask ? '<span class="bd no">❓ توضيح ' + s.ask + '</span>' : '') + (s.obj ? '<span class="bd late">⚠️ اعتراض ' + s.obj + '</span>' : '') + '</div>';
   $('rvBody').innerHTML = chips + (j.days.length ? j.days.map((x, i) => {
     const h = '<div><b>' + esc(x.day) + ' ' + dm(x.date) + '</b>';
+    if (x.state == 'leave') return '<div class="rv miss" style="background:#f0f9ff;border-color:#bae6fd">' + h + '<small>' + esc(x.why) + '</small></div><span class="bd">🏖️ إجازة</span></div>';
     if (x.state != 'sent') return '<div class="rv miss"' + (x.state == 'today' ? ' style="background:#f8fafc;border-color:#e2e8f0"' : '') + '>' + h + '<small>' + (x.state == 'today' ? 'للحين ما انرفع تقرير اليوم' : esc(x.why)) + '</small></div><span class="bd ' + (x.state == 'today' ? '' : 'late') + '">' + (x.state == 'today' ? '🕓 اليوم' : '❌ ناقص') + '</span></div>';
     const r = x.rep, last = x.thread[x.thread.length - 1], wait = last && (rv.name ? last.kind == 'رد' : last.kind == 'اعتراض' || last.kind == 'طلب توضيح');
     const bub = x.thread.map(t => { const emp = t.kind == 'رد'; return '<div class="bub ' + (emp ? 'me' : t.kind == 'اعتراض' ? 'obj' : t.kind == 'طلب توضيح' ? 'ask' : '') + '"><small><b>' + esc(t.from) + '</b> — ' + esc(t.kind) + ' — ' + when(t.at) + '</small><span>' + esc(t.text || (t.kind == 'اعتماد' ? '✅ تم اعتماد التقرير' : '')) + '</span></div>'; }).join('');
@@ -770,6 +789,105 @@ async function rvSend(i, act) {
     delete rvDraft[key]; delete rvMid[mk]; if (rv !== me) return;
     me.focus = x.date; me.changed = !!me.name; await loadReps();
   } catch (e) { err.style.color = ''; err.textContent = 'ما انرسل: ' + (e && e.message || e); btns.forEach(b => b.disabled = false); }
+}
+// ===== الإعدادات والإجازات =====
+let cf = null;
+const LK = ['إجازة سنوية', 'إجازة مرضية', 'إجازة اضطرارية', 'إجازة أخرى'], WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const LS = { 'بانتظار الموافقة': ['no', '🕓 بانتظار الموافقة'], 'مقبولة': ['ok', '✅ مقبولة'], 'مرفوضة': ['late', '❌ مرفوضة'], 'ملغية': ['', '🚫 ملغية'] };
+function openCf(boss, t) {
+  cf = { boss, tab: t || 0, data: null, edit: null, add: false, msg: '', lv: { name: '', kind: LK[0], from: today(), to: today(), reason: '' }, sh: { to: {}, start: '09:00', end: '18:00', offOn: false, off: ['الجمعة'] }, rep: {}, lt: 0 };
+  $('cfTitle').textContent = boss ? '⚙️ الإعدادات' : '🏖️ إجازاتي'; $('cfTabs').classList.toggle('hide', !boss); $('cfModal').classList.remove('hide'); cfTab(cf.tab);
+}
+function closeCf() { $('cfModal').classList.add('hide'); const ch = cf && cf.changed; cf = null; if (ch && curJ && document.body.classList.contains('admin')) loadReport(curDate); }
+function cfTab(n) { cf.tab = n; cf.edit = null; cf.msg = ''; [...$('cfTabs').children].forEach((b, i) => b.classList.toggle('on', i == n)); if (cf.data) drawCf(); else loadCf(); }
+async function cfLogin() { await adminLogin(); if (cf) loadCf(); }
+const cfLock = m => { $('cfBody').innerHTML = '<div class="adm-msg">' + esc(m) + '<br><button class="btn pri" style="margin-top:12px" onclick="cfLogin()">👆 افتح ببصمتك</button></div>'; };
+async function loadCf() {
+  const me = cf; let who = ibId();
+  if (me.boss) { const t = admTok(); if (!t) { cfLock('عشان تفتح الإعدادات، أكّد ببصمتك'); return; } who = { token: t }; }
+  if (!me.data) $('cfBody').innerHTML = '<div class="adm-msg">جاري التحميل...</div>';
+  try {
+    const j = await postJSON(Object.assign({ action: me.boss ? 'settings' : 'leaves' }, who)); if (cf !== me) return;
+    if (!j.ok) { if (j.auth) { localStorage.removeItem('st_adm'); cfLock(j.error); } else $('cfBody').innerHTML = '<div class="adm-msg">' + esc(j.error || 'صار خطأ') + '</div>'; return; }
+    me.data = j; drawCf();
+  } catch (e) { if (cf === me) { if (me.data) drawCf(); else $('cfBody').innerHTML = '<div class="adm-msg">ما فيه اتصال بالإنترنت</div>'; } }
+}
+const cfDay = d => new Date(d + 'T12:00:00Z').toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
+const lvSpan = l => (l.from == l.to ? cfDay(l.from) : 'من ' + cfDay(l.from) + ' إلى ' + cfDay(l.to)) + ' — ' + (l.days == 1 ? 'يوم واحد' : l.days == 2 ? 'يومين' : l.days <= 10 ? l.days + ' أيام' : l.days + ' يوم');
+const opts = (a, v) => a.map(x => '<option' + (x == v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+const offChips = (a, fn) => '<div class="ppl">' + WD.map(w => '<button type="button" class="' + (a.includes(w) ? 'on' : '') + '" onclick="' + fn + '(\'' + w + '\',this)">' + w + '</button>').join('') + '</div>';
+const flip = (a, w) => { const i = a.indexOf(w); if (i < 0) a.push(w); else a.splice(i, 1); };
+function lvForm() {
+  const v = cf.lv, s = k => ' onchange="cf.lv.' + k + '=this.value"';
+  return '<div class="rf">' + (cf.boss ? '<label style="margin-top:0">الموظف</label><select' + s('name') + '><option value="">اختر الموظف</option>' + opts(cf.data.people.map(p => p.name), v.name) + '</select>' : '') +
+    '<label>نوع الإجازة</label><select' + s('kind') + '>' + opts(LK, v.kind) + '</select><div class="cf-g"><div><label>من</label><input type="date" value="' + v.from + '" onchange="cf.lv.from=this.value;if(cf.lv.to<this.value){cf.lv.to=this.value;$(\'lvTo\').value=this.value}"></div><div><label>إلى</label><input type="date" id="lvTo" value="' + v.to + '"' + s('to') + '></div></div>' +
+    '<label>' + (cf.boss ? 'ملاحظة (اختياري)' : 'السبب') + '</label><textarea rows="2" maxlength="500" oninput="cf.lv.reason=this.value">' + esc(v.reason) + '</textarea></div><div class="rep-err" id="lvErr"></div><button class="btn pri" onclick="lvSend()">' + (cf.boss ? '✅ سجّل الإجازة' : '📤 أرسل الطلب للإدارة') + '</button>';
+}
+function lvCard(l) {
+  const t = LS[l.st] || ['', l.st], b = (c, a, x) => '<button class="' + c + '" onclick="lvAct(\'' + l.id + '\',\'' + a + '\')">' + x + '</button>', wait = l.st == 'بانتظار الموافقة';
+  let act = '';
+  if (cf.boss && wait) act = '<div class="rf"><textarea rows="1" maxlength="500" placeholder="رد أو سبب الرفض" oninput="cf.rep[\'' + l.id + '\']=this.value">' + esc(cf.rep[l.id] || '') + '</textarea></div><div class="rep-err" id="e' + l.id + '"></div><div class="rv-act">' + b('ok', 'ok', '✅ وافق') + b('obj', 'no', '❌ ارفض') + '</div>';
+  else if (cf.boss ? l.st == 'مقبولة' && l.to >= today() : wait) act = '<div class="rep-err" id="e' + l.id + '"></div><button class="lnk" onclick="lvAct(\'' + l.id + '\',\'cancel\',this)">🚫 ' + (cf.boss ? 'إلغاء الإجازة' : 'إلغاء الطلب') + '</button>';
+  return '<div class="cf-r' + (l.st == 'ملغية' ? ' off-lv' : '') + '"><b>' + esc(cf.boss ? l.name : l.kind) + '</b><div class="badges"><span class="bd ' + t[0] + '">' + esc(t[1]) + '</span>' + (cf.boss ? '<span class="bd">' + esc(l.kind) + '</span>' : '') + '</div><p>' + lvSpan(l) + '</p>' + (l.reason ? '<p><small>السبب:</small> ' + esc(l.reason) + '</p>' : '') + (l.reply ? '<p><small>رد الإدارة:</small> ' + esc(l.reply) + '</p>' : '') + '<small>انسجّل ' + when(l.at) + '</small>' + act + '</div>';
+}
+function drawCf() {
+  const j = cf.data, msg = cf.msg ? '<div class="cf-ok">' + cf.msg + '</div>' : ''; let h = '';
+  if (!cf.boss) h = lvForm() + '<h4 class="cf-h">طلباتي</h4>' + (j.list.length ? j.list.map(lvCard).join('') : '<div class="empty">ما عندك طلبات إجازة</div>');
+  else if (cf.tab == 0) {
+    const w = j.leaves.filter(l => l.st == 'بانتظار الموافقة'), a = j.leaves.filter(l => l.st == 'مقبولة' && l.to >= today()).sort((x, y) => x.from.localeCompare(y.from)), o = j.leaves.filter(l => !w.includes(l) && !a.includes(l));
+    h = '<h4 class="cf-h" style="margin-top:0">طلبات تنتظر ردك (' + w.length + ')</h4>' + (w.map(lvCard).join('') || '<div class="empty">ما فيه طلبات جديدة</div>') + '<h4 class="cf-h">إجازات مقبولة، الحالية والجاية (' + a.length + ')</h4>' + (a.map(lvCard).join('') || '<div class="empty">ما فيه إجازات</div>') +
+      '<details class="tl"' + (cf.add ? ' open' : '') + ' ontoggle="if(cf)cf.add=this.open"><summary>➕ سجّل إجازة لموظف</summary>' + lvForm() + '</details>' + (o.length ? '<details class="tl"><summary>السابقة والمرفوضة (' + o.length + ')</summary>' + o.map(lvCard).join('') + '</details>' : '');
+  } else if (cf.tab == 1) h = cf.edit ? empForm() : '<button class="btn pri" style="margin:0 0 12px" onclick="empEdit(-1)">➕ موظف جديد</button>' + j.people.map((p, i) => {
+    const S = { active: ['ok', '✅ مفعّل'], pending: ['no', '🕓 ما فعّل للحين'], solo: ['', '🔗 رابط تقرير'], none: ['late', 'بدون رابط'], free: ['', 'بدون تطبيق'] }[p.st];
+    return '<div class="cf-r"><b>' + esc(p.name) + '</b><div class="badges"><span class="bd ' + S[0] + '">' + S[1] + '</span><span class="bd">' + (p.punch ? '👆 يبصم' : 'بدون بصمة') + '</span><span class="bd">' + (p.report ? '📝 تقرير إجباري' : 'معفي من التقرير') + '</span></div><p>' + esc([p.cat, p.dept].filter(Boolean).join(' — ')) + '</p><small>الدوام ' + p.start + ' إلى ' + p.end + (p.off.length ? ' — الراحة: ' + p.off.join('، ') : '') + '</small><br><button class="lnk" onclick="empEdit(' + i + ')">✏️ تعديل</button>' + (p.link ? ' &nbsp; <button class="lnk" onclick="empCopy(' + i + ',this)">📋 انسخ ' + (p.st == 'solo' ? 'رابط التقرير' : 'رابط التفعيل') + '</button>' : '') + '</div>';
+  }).join('');
+  else { const s = cf.sh, on = j.people.filter(p => s.to[p.name]).length;
+    h = '<div class="rf"><label style="margin-top:0">لمين الدوام؟</label><div class="ppl"><button type="button" class="' + (on == j.people.length ? 'on' : '') + '" onclick="shPick(-1)">👥 الكل</button>' + j.people.map((p, i) => '<button type="button" class="' + (s.to[p.name] ? 'on' : '') + '" onclick="shPick(' + i + ')">' + esc(p.name) + '</button>').join('') + '</div><div class="cf-g"><div><label>بداية الدوام</label><input type="time" value="' + s.start + '" onchange="cf.sh.start=this.value"></div><div><label>نهاية الدوام</label><input type="time" value="' + s.end + '" onchange="cf.sh.end=this.value"></div></div><label class="cf-sw"><input type="checkbox"' + (s.offOn ? ' checked' : '') + ' onchange="cf.sh.offOn=this.checked;drawCf()">غيّر أيام الراحة بعد</label>' + (s.offOn ? offChips(s.off, 'shOff') : '') + '</div><div class="rep-err" id="shErr"></div><button class="btn pri" onclick="shSend()"' + (on ? '' : ' disabled') + '>' + (on ? 'احفظ الدوام لـ ' + (on == j.people.length ? 'الكل' : on == 1 ? 'موظف واحد' : on + ' موظفين') : 'اختر الموظفين أول') + '</button><div class="sub" style="margin-top:8px">التأخير ينحسب على الدوام الجديد من البصمة الجاية. البصمات اللي انسجلت ما تتغيّر.</div>';
+  }
+  $('cfBody').innerHTML = msg + h;
+}
+function empEdit(i) {
+  const p = i < 0 ? { name: '', cat: cf.data.cats[0], dept: '', start: '09:00', end: '18:00', off: ['الجمعة'], email: '', punch: true, report: true } : cf.data.people[i];
+  cf.msg = ''; cf.edit = Object.assign({}, p, { off: p.off.slice(), isNew: i < 0 }); drawCf(); $('cfBody').scrollTop = 0;
+}
+function empForm() {
+  const v = cf.edit, s = k => ' value="' + esc(v[k]) + '" oninput="cf.edit.' + k + '=this.value"', sw = (k, t) => '<label class="cf-sw"><input type="checkbox"' + (v[k] ? ' checked' : '') + ' onchange="cf.edit.' + k + '=this.checked">' + t + '</label>';
+  return '<div class="rf"><label style="margin-top:0">اسم الموظف</label><input maxlength="60"' + s('name') + (v.isNew ? '' : ' disabled') + '><label>نوع الدوام</label><select onchange="cf.edit.cat=this.value">' + (cf.data.cats.includes(v.cat) ? '' : '<option value="">اختر</option>') + opts(cf.data.cats, v.cat) + '</select><label>الشركة أو القسم</label><input maxlength="80"' + s('dept') + '><div class="cf-g"><div><label>بداية الدوام</label><input type="time"' + s('start') + '></div><div><label>نهاية الدوام</label><input type="time"' + s('end') + '></div></div><label>أيام الراحة</label>' + offChips(v.off, 'empOff') + '<label>الإيميل (اختياري)</label><input type="email" dir="ltr"' + s('email') + '>' + sw('punch', '👆 يبصم حضور وانصراف') + sw('report', '📝 التقرير اليومي إجباري') + '</div><div class="rep-err" id="emErr"></div><button class="btn pri" onclick="empSave()">' + (v.isNew ? '➕ أضف الموظف' : '💾 احفظ التعديل') + '</button><button class="btn sec" onclick="cf.edit=null;drawCf()">رجوع</button>';
+}
+const empOff = (w, b) => { flip(cf.edit.off, w); b.classList.toggle('on'); }, shOff = (w, b) => { flip(cf.sh.off, w); b.classList.toggle('on'); };
+function shPick(i) { const p = cf.data.people, t = cf.sh.to; if (i < 0) { const all = p.every(x => t[x.name]); p.forEach(x => t[x.name] = !all); } else t[p[i].name] = !t[p[i].name]; cf.msg = ''; drawCf(); }
+async function cfCopy(url, b) { try { await navigator.clipboard.writeText(url); const o = b.textContent; b.textContent = '✅ انتسخ، أرسله للموظف بالخاص'; setTimeout(() => { b.textContent = o; }, 3500); } catch (e) { prompt('انسخ الرابط:', url); } }
+const empCopy = (i, b) => cfCopy(cf.data.people[i].link, b);
+async function cfSend(d, errId, done) {
+  const me = cf, err = $(errId); err.style.color = '#475569'; err.textContent = 'جاري الحفظ...';
+  const btns = [...$('cfBody').querySelectorAll('button')].filter(b => !b.disabled); btns.forEach(b => b.disabled = true);
+  try {
+    let who = ibId(); if (me.boss) { if (!admTok()) await adminLogin(); if (!admTok()) throw new Error('أكّد ببصمتك أول'); who = { token: admTok() }; }
+    const key = JSON.stringify(d), mid = rvMid[key] = rvMid[key] || Date.now() + '-' + Math.random().toString(36).slice(2);
+    const r = await postJSON(Object.assign({ mid }, d, who));
+    if (!r.ok) { if (r.auth) { localStorage.removeItem('st_adm'); throw new Error('انتهت الجلسة، اضغط مرة ثانية وأكّد ببصمتك'); } throw new Error(r.error); }
+    delete rvMid[key]; if (cf !== me) return; me.changed = true; done(r); await loadCf(); if (cf === me) $('cfBody').scrollTop = 0;
+  } catch (e) { err.style.color = ''; err.textContent = 'ما انحفظ: ' + (e && e.message || e); btns.forEach(b => b.disabled = false); }
+}
+function lvSend() {
+  const v = cf.lv, bad = m => { $('lvErr').style.color = ''; $('lvErr').textContent = m; };
+  if (cf.boss && !v.name) return bad('اختر الموظف أول'); if (!v.from || !v.to) return bad('حدد التاريخ من وإلى'); if (v.to < v.from) return bad('تاريخ النهاية قبل البداية');
+  if (!cf.boss && v.reason.trim().length < 2) return bad('اكتب سبب الإجازة');
+  cfSend(Object.assign({ action: cf.boss ? 'leaveAdd' : 'leaveReq', kind: v.kind, from: v.from, to: v.to, reason: v.reason.trim() }, cf.boss ? { name: v.name } : {}), 'lvErr', () => { cf.msg = cf.boss ? '✅ انسجّلت إجازة ' + esc(v.name) : '✅ وصل طلبك للإدارة، وبيجيك الرد هنا'; cf.add = false; cf.lv = { name: '', kind: LK[0], from: today(), to: today(), reason: '' }; });
+}
+function lvAct(id, act, b) {
+  const text = (cf.rep[id] || '').trim(), err = $('e' + id);
+  if (act == 'no' && text.length < 2) { err.style.color = ''; err.textContent = 'اكتب سبب الرفض أول'; return; }
+  if (act == 'cancel' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'متأكد؟ اضغط مرة ثانية للإلغاء'; return; }
+  cfSend(cf.boss ? { action: 'leaveAct', id, act, text } : { action: 'leaveCancel', id }, 'e' + id, () => { delete cf.rep[id]; cf.msg = act == 'ok' ? '✅ انقبلت الإجازة، ووصل الرد للموظف' : act == 'no' ? 'انرفض الطلب، ووصل الرد للموظف' : cf.boss ? 'انلغت الإجازة' : 'انلغى الطلب'; });
+}
+function empSave() {
+  const v = cf.edit; if (v.name.trim().length < 3) { $('emErr').textContent = 'اكتب اسم الموظف'; return; }
+  cfSend({ action: 'saveEmp', isNew: v.isNew, name: v.name.trim(), cat: v.cat, dept: v.dept, start: v.start, end: v.end, off: v.off, email: v.email, punch: v.punch, report: v.report }, 'emErr', r => { cf.edit = null; cf.link = r.link; cf.msg = '✅ انحفظت بيانات ' + esc(r.name) + (r.link ? '<br><button class="lnk" onclick="cfCopy(cf.link,this)">📋 انسخ ' + (v.punch ? 'رابط التفعيل' : 'رابط التقرير') + ' وأرسله له بالخاص</button>' : ''); });
+}
+function shSend() {
+  const s = cf.sh, names = cf.data.people.filter(p => s.to[p.name]).map(p => p.name);
+  cfSend({ action: 'saveShift', names, start: s.start, end: s.end, off: s.offOn ? s.off : null }, 'shErr', r => { cf.msg = '✅ انحفظ الدوام من ' + s.start + ' إلى ' + s.end + ' (' + r.n + ')'; s.to = {}; });
 }
 setInterval(() => { if (!document.hidden) loadInbox(); }, 3 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadInbox(); });
@@ -813,7 +931,7 @@ function drawSolo() {
   $('soloH').textContent = solo.sent ? 'وصل تقريرك اليوم ✅' : 'أهلاً ' + solo.name + ' 👋';
   $('soloMsg').textContent = solo.sent ? 'أرسلته الساعة ' + solo.sent + '. مشكور، يعطيك العافية. إذا نسيت شي تقدر تعدّله لين نهاية اليوم.' : 'ما تحتاج بصمة. اكتب تقرير شغلك آخر كل يوم وأرسله من هنا.';
   $('soloBtn').textContent = solo.sent ? '✏️ عدّل تقرير اليوم' : '📝 اكتب تقرير اليوم';
-  $('soloBtn').classList.remove('hide'); $('soloReps').classList.remove('hide');
+  $('soloBtn').classList.remove('hide'); $('soloReps').classList.remove('hide'); $('soloLv').classList.remove('hide');
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && solo && solo.day != today() && !document.body.classList.contains('reping')) loadSolo(solo.rt); });
 // موظف المكتب: من غير أسئلة المكان/الموقع/الصورة، والتقرير إجباري
@@ -867,7 +985,7 @@ async function sendRep() {
 let curDate = today(), admLoading = false;
 const isWide = () => matchMedia('(min-width:1000px)').matches;
 function enableAdmin() {
-  document.body.classList.add('admin'); $('myReps').classList.add('hide'); paintDay();
+  document.body.classList.add('admin'); $('myReps').classList.add('hide'); $('myLv').classList.add('hide'); $('cfBtn').classList.remove('hide'); paintDay();
   if (isWide()) { $('adminView').classList.remove('hide'); openAdmin(); }
 }
 function tab(t) {
@@ -965,7 +1083,7 @@ function pdfPages(j) {
   const pct = v => v === '' || v == null ? '' : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + '%';
   const att = e => e.inT || e.outT
     ? (e.inT ? 'وقت الحضور: ' + e.inT.time + (e.late > 0 ? ' (مدة التأخير بالدقائق: ' + e.late + ')' : '') : 'لم يُسجَّل الحضور') + '، ' + (e.outT ? 'وقت الانصراف: ' + e.outT.time : 'لم يُسجَّل الانصراف') + (Number(e.hours) ? '، ساعات العمل: ' + e.hours : '')
-    : e.off ? 'إجازة' : e.noPunch ? 'على رأس العمل (' + e.noPunch.replace(/\s*\(.*\)/, '') + ')، ولا يلزمه تسجيل البصمة' : chkOnly(e) ? 'أثبت وجوده ولم يُسجِّل الحضور' : e.notReg ? 'لم يُفعَّل حسابه في التطبيق بعد' : 'غائب';
+    : e.off ? (e.leave || 'إجازة') : e.noPunch ? 'على رأس العمل (' + e.noPunch.replace(/\s*\(.*\)/, '') + ')، ولا يلزمه تسجيل البصمة' : chkOnly(e) ? 'أثبت وجوده ولم يُسجِّل الحضور' : e.notReg ? 'لم يُفعَّل حسابه في التطبيق بعد' : 'غائب';
   const done = j.list.filter(e => e.report), miss = j.list.filter(e => !e.report && e.needRep !== false && !e.off);
   page();
   // لوجو ستاتيك أعلى يسار الصفحة الأولى، بألوانه الأصلية
@@ -1137,7 +1255,7 @@ function renderReport(j) {
     late: grp('⏰ متأخرين', lateL, e => (e.inT ? e.inT.time + ' — ' : '') + 'متأخر ' + e.late + ' د'),
     abs: grp('❌ غايبين', list.filter(isAbs), () => 'ما بصم') +
       grp('ما تفعّلوا على التطبيق للحين', list.filter(e => !e.inT && !e.outT && !e.off && !e.noPunch && e.notReg && !chkOnly(e)), () => 'ما تفعّل') +
-      grp('🏖️ إجازة', list.filter(e => !e.inT && !e.outT && e.off), () => 'إجازة')
+      grp('🏖️ إجازة', list.filter(e => !e.inT && !e.outT && e.off), e => e.leave || 'راحة أسبوعية')
   };
   const kpi = (c, k, n, t) => '<button type="button" class="kpi ' + c + '" data-k="' + k + '" aria-expanded="false" onclick="showNames(\'' + k + '\')"><b>' + n + '</b><span>' + t + ' ▾</span></button>';
   let h = '<div class="kpis">' +
@@ -1170,7 +1288,7 @@ function renderReport(j) {
   h += '<div class="emps">' + list.map((e, i) => {
     const abs = !e.inT && !e.outT;
     let b = '';
-    if (abs) b += chkOnly(e) ? '<span class="bd late">🟠 موجود — ما بصم حضور</span>' : e.off ? '<span class="bd abs">إجازة</span>' : e.noPunch ? '<span class="bd ok">🟢 نشط — ' + esc(e.noPunch) + '</span><span class="bd">بدون بصمة</span>' : e.notReg ? '<span class="bd nreg">ما تفعّل للحين</span>' : '<span class="bd abs">غايب</span>';
+    if (abs) b += chkOnly(e) ? '<span class="bd late">🟠 موجود — ما بصم حضور</span>' : e.off ? '<span class="bd abs">🏖️ ' + esc(e.leave || 'إجازة') + '</span>' : e.noPunch ? '<span class="bd ok">🟢 نشط — ' + esc(e.noPunch) + '</span><span class="bd">بدون بصمة</span>' : e.notReg ? '<span class="bd nreg">ما تفعّل للحين</span>' : '<span class="bd abs">غايب</span>';
     if ((e.inT && e.inT.method == 'بصمة') || (e.outT && e.outT.method == 'بصمة')) b += '<span class="bd bfp">👆 بصمة</span>';
     if (e.late > 0) b += '<span class="bd late">متأخر ' + e.late + ' د</span>';
     else if (e.inT) b += '<span class="bd ok">على الوقت</span>';
