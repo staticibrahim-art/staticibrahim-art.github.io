@@ -176,9 +176,10 @@ body:not(.rep-office) .of-only{display:none!important}
 .gm h2{margin:0 0 6px;font-size:30px;line-height:1.4;color:#fff}.gm-done{margin:0 0 24px;font-size:15px;line-height:1.7;color:#dbeafe}
 .gm-z{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:20px 18px;animation:gmIn .7s .9s both}
 .gm-z small{color:#f3d9ae;font-weight:700;font-size:14px}.gm-z p{margin:10px 0 0;font-size:23px;line-height:2;font-weight:500}.gm-z span{display:block;color:#f3d9ae;font-size:14px;margin-top:6px}
-.gm-s{margin:22px 0;font-size:21px;line-height:1.9;font-weight:700;color:#fff;animation:gmIn .7s 1.6s both}.gm .btn{background:#fff;color:#0b1f4d}
+.gm-q{margin-top:18px;animation:gmIn .7s 1.3s both}.gm-q p{margin:0;font-size:19px;line-height:2}.gm-q small{display:block;color:#f3d9ae;font-size:13px;margin:4px 0 10px}.gm-q button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:99px;padding:0 20px;min-height:44px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.gm-s{margin:18px 0;font-size:21px;line-height:1.9;font-weight:700;color:#fff;animation:gmIn .7s 1.6s both}.gm .btn{background:#fff;color:#0b1f4d}
 @keyframes gmIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.gm-z,.gm-s{animation:none}}
+@media(prefers-reduced-motion:reduce){.gm-z,.gm-q,.gm-s{animation:none}}
 .ver{text-align:center;font-size:12px;color:#64748b;padding:6px}.upd{position:fixed;z-index:60;bottom:16px;left:16px;right:16px;max-width:420px;margin:auto;border:0;border-radius:14px;padding:14px;background:#c69c60;color:#0b1f4d;font:inherit;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .cf-del{margin-top:22px;padding-top:14px;border-top:1px solid #e2e8f0}.cf-del .btn{color:#b91c1c;background:#fef2f2}.cf-del .sub{margin-top:8px}
 .kpis.k3{grid-template-columns:repeat(3,1fr);margin:0 0 16px}
@@ -273,7 +274,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button><button onclick="cfTab(3)">🎵 النغمات</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 48</div>
+    <div class="ver">نسخة التطبيق 49</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -289,8 +290,9 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <h2 id="gmHi"></h2>
     <p class="gm-done" id="gmDone"></p>
     <div class="gm-z"><small>من أذكار الصباح</small><p id="gmZ"></p><span id="gmN"></span></div>
+    <div class="gm-q"><p>﴿إِنَّ ٱللَّهَ وَمَلَٰٓئِكَتَهُۥ يُصَلُّونَ عَلَى ٱلنَّبِىِّ ۚ يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ صَلُّوا۟ عَلَيْهِ وَسَلِّمُوا۟ تَسْلِيمًا﴾</p><small>الأحزاب 56 — بصوت القارئ مشاري العفاسي</small><button type="button" id="gmPlay" onclick="gmToggle()">🔊 شغّل الآية</button></div>
     <p class="gm-s">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ</p>
-    <button class="btn" onclick="$('gmModal').classList.add('hide')">بسم الله نبدأ يومنا</button>
+    <button class="btn" onclick="gmClose()">بسم الله نبدأ يومنا</button>
   </div>
 </div>
 <button class="upd hide" id="updBar" onclick="doUpdate()">🔄 فيه نسخة جديدة، اضغط للتحديث</button>
@@ -561,6 +563,7 @@ async function punch() {
     if (chOk()) showRes(true, 'الاتصال جاهز', 'اضغط على البصمة الحين'); else showRes(false, 'ما فيه اتصال', NET_BAD);
     return;
   }
+  if (type == 'in' && new Date().getHours() < 12) gmUnlock();
   busy = true; $('fp').className = 'fp busy ' + type; $('sub').textContent = 'حط إصبعك أو اكتب رمز القفل...';
   $('res').className = 'result';
   const ch = challenge; challenge = null;
@@ -612,10 +615,32 @@ const ADHKAR = [
 ];
 // الاسم الأول، مع مراعاة "عبد الله" و"أبو فلان"
 const firstName = n => { const w = String(n || '').trim().split(/\s+/); return /^(عبد|أبو|ابو|أم|ام)$/.test(w[0]) && w[1] ? w[0] + ' ' + w[1] : w[0]; };
+// آية الصلاة على النبي ﷺ (الأحزاب 56) بصوت مشاري العفاسي، تشتغل من رابط Al Quran Cloud
+const AYAH_URL = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/3589.mp3';
+let gmAu = null, gmOpen = false;
+// الجوال ما يسمح بالصوت إلا مع لمسة، فنفتحه بصوت صامت وقت الضغط على البصمة
+function gmUnlock() {
+  if (localStorage.getItem('st_gmq')) return;
+  const n = 800, b = new Uint8Array(44 + n).fill(128), d = new DataView(b.buffer), w = (p, t) => { for (let i = 0; i < t.length; i++) b[p + i] = t.charCodeAt(i); };
+  w(0, 'RIFF'); d.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, n, true);
+  gmAu = gmAu || new Audio(); gmAu.src = 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b)); gmAu.play().catch(() => { });
+}
+function gmBtn(on) { $('gmPlay').textContent = on ? '🔇 وقّف الصوت' : '🔊 شغّل الآية'; }
+async function gmStart() {
+  gmAu = gmAu || new Audio(); gmAu.onended = () => gmBtn(false); gmAu.onerror = () => gmBtn(false);
+  gmAu.src = AYAH_URL; gmBtn(true);
+  try { await gmAu.play(); if (!gmOpen || document.hidden) gmStop(); } catch (e) { gmBtn(false); }
+}
+function gmStop() { if (gmAu) gmAu.pause(); gmBtn(false); }
+// اللي يوقف الصوت ما يشتغل له تلقائي بعدها، إلى أن يشغّله بنفسه
+function gmToggle() { if (gmAu && !gmAu.paused) { localStorage.setItem('st_gmq', '1'); gmStop(); } else { localStorage.removeItem('st_gmq'); gmStart(); } }
+function gmClose() { gmOpen = false; gmStop(); $('gmModal').classList.add('hide'); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && gmOpen) gmStop(); });
 function showMorning(name, done, sub) {
   const z = ADHKAR[Math.floor(Date.parse(today() + 'T00:00:00Z') / 86400000) % ADHKAR.length];
   $('gmHi').textContent = 'صباح الخير يا ' + firstName(name) + ' ☀️'; $('gmDone').textContent = '✅ ' + done + (sub ? ' — ' + sub.replace(/^ — /, '') : '');
   $('gmZ').textContent = z[0]; $('gmN').textContent = z[1]; $('gmModal').classList.remove('hide');
+  gmOpen = true; gmBtn(false); if (!localStorage.getItem('st_gmq')) gmStart();
 }
 
 // التفعيل لأول مرة
