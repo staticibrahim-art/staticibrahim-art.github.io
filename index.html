@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.svg?2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png?2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg1:#0b1f4d;--bg2:#123a8c;--acc:#22d3ee;--in:#16a34a;--out:#e11d48;--card:#ffffff;--ink:#0f172a;--mute:#64748b}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -416,13 +416,28 @@ function tick() {
 }
 tick(); setInterval(tick, 1000);
 
-async function getJSON(q) { const r = await fetch(API + q); return r.json(); }
-async function postJSON(d) { const r = await fetch(API, { method: 'POST', body: JSON.stringify(d) }); return r.json(); }
+// كل طلب له مهلة، عشان التطبيق ما يعلّق إذا الشبكة ضعيفة أو انقطعت
+const NET_BAD = 'النت ضعيف أو مقطوع. تأكد من الواي فاي أو البيانات وجرّب مرة ثانية';
+async function net(url, opt, ms) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(url, Object.assign({ signal: c.signal }, opt)); return await r.json(); }
+  catch (e) { const x = new Error(e && e.name == 'SyntaxError' ? 'السيرفر ما رد زين، جرّب مرة ثانية بعد شوي' : NET_BAD); x.net = true; throw x; }
+  finally { clearTimeout(t); }
+}
+// القراءة تنعاد مرة لحالها، والتسجيل ما ينعاد لحاله عشان ما يتكرر
+async function getJSON(q) { try { return await net(API + q, {}, 15000); } catch (e) { await new Promise(r => setTimeout(r, 800)); return net(API + q, {}, 30000); } }
+async function postJSON(d) { const b = JSON.stringify(d); return net(API, { method: 'POST', body: b }, b.length > 50000 ? 90000 : 45000); }
 
 // تجهيز الطلب مقدماً (عشان البصمة تفتح على طول لما يضغط)
-async function prefetch() {
-  try { const j = await getJSON('?action=challenge'); if (j.ok) { challenge = j.challenge; chTime = Date.now(); } } catch (e) { }
+let preP = null;
+const chOk = () => !!challenge && Date.now() - chTime < 4 * 60 * 1000;
+function prefetch() {
+  if (!preP) preP = (async () => { try { const j = await getJSON('?action=challenge'); if (j.ok) { challenge = j.challenge; chTime = Date.now(); } } catch (e) { } finally { preP = null; } })();
+  return preP;
 }
+// رجع للتطبيق أو رجع النت: نجهّز الاتصال من جديد
+const wake = () => { if (!document.hidden && !busy && !chOk()) prefetch(); };
+document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake);
 setInterval(() => { if (!busy) prefetch(); }, 4 * 60 * 1000);
 
 // الموقع (إجباري قبل البصمة)
@@ -492,7 +507,13 @@ async function punch() {
   // التقرير أول، وبعده بصمة الانصراف
   const rep = type == 'out' ? readyRep() : null;
   if (type == 'out' && !rep && (pendingRep() || (repNeed && repNeed.need))) { openRep(); return; }
-  if (!challenge || Date.now() - chTime > 4 * 60 * 1000) { showRes(false, 'لحظة...', 'قاعد أجهّز الاتصال، اضغط مرة ثانية'); prefetch(); return; }
+  if (!chOk()) {
+    showRes(false, 'لحظة...', 'قاعد أجهّز الاتصال، انتظر شوي');
+    await prefetch();
+    if (busy) return;
+    if (chOk()) showRes(true, 'الاتصال جاهز', 'اضغط على البصمة الحين'); else showRes(false, 'ما فيه اتصال', NET_BAD);
+    return;
+  }
   busy = true; $('fp').className = 'fp busy ' + type; $('sub').textContent = 'حط إصبعك أو اكتب رمز القفل...';
   $('res').className = 'result';
   const ch = challenge; challenge = null;
@@ -519,6 +540,7 @@ async function punch() {
   } catch (e) {
     const m = String(e && e.message || e);
     if (e && e.name === 'NotAllowedError') showRes(false, 'انلغت العملية أو ما تعرّف عليك الجهاز', 'جرّب مرة ثانية. إذا البصمة ما تمشي، اختر "استخدام رمز PIN" أو "النقش" من نافذة البصمة واكتب رمز قفل جوالك');
+    else if (e && e.net) showRes(false, 'ما وصل رد من السيرفر', m + '. إذا بصمتك وصلت قبل، بيقول لك إنك مسجّل');
     else showRes(false, 'ما تسجّل', m);
     setType(type);
     if (rep) $('resS').textContent += ' — تقريرك محفوظ، اضغط على البصمة مرة ثانية عشان ينرسل مع الانصراف.';
@@ -998,8 +1020,11 @@ function openAdmin() {
 }
 async function adminLogin() {
   if (busy) return;
-  if (!challenge || Date.now() - chTime > 4 * 60 * 1000) { await prefetch(); }
-  if (!challenge) { admMsg('ما فيه اتصال، جرّب مرة ثانية'); return; }
+  if (!chOk()) {
+    const t0 = Date.now(); admMsg('جاري الاتصال...', false); await prefetch(); if (busy) return;
+    // إذا طوّل الاتصال، المتصفح يطلب ضغطة جديدة عشان يفتح البصمة
+    admMsg(chOk() ? 'الاتصال جاهز، اضغط الحين' : NET_BAD); if (!chOk() || Date.now() - t0 > 4000) return;
+  }
   busy = true; const ch = challenge; challenge = null;
   try {
     const opts = { challenge: enc(ch), rpId: location.hostname, userVerification: 'required', timeout: 60000 };
@@ -1038,13 +1063,14 @@ async function loadReport(d) {
   const tok = localStorage.getItem('st_adm');
   if (!tok) { admMsg('افتح التقارير ببصمتك'); return; }
   admLoading = true; admMsg('جاري التحميل...', false);
+  const slow = setTimeout(() => admMsg('النت بطيء، للحين أحاول...', false), 8000);
   try {
     const j = await getJSON('?action=report&token=' + encodeURIComponent(tok) + '&date=' + curDate);
     if (!j.ok) { if (j.auth) localStorage.removeItem('st_adm'); admMsg(j.error || 'صار خطأ'); return; }
     curJ = j; curJAt = Date.now();
     renderReport(j);
-  } catch (e) { admMsg('ما فيه اتصال بالإنترنت'); }
-  finally { admLoading = false; }
+  } catch (e) { admMsg(esc(e && e.net ? e.message : 'صار خطأ: ' + (e && e.message || e)) + '<br><button class="btn pri" style="margin-top:12px" onclick="loadReport(curDate)">🔄 حاول مرة ثانية</button>', false); }
+  finally { clearTimeout(slow); admLoading = false; }
 }
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function cell(label, p, idx) {
@@ -1328,13 +1354,13 @@ function showViewer() {
   document.body.classList.add('viewer'); paintDay();
   $('noView').classList.add('hide'); $('regView').classList.add('hide'); $('punchView').classList.add('hide');
   $('adminView').classList.remove('hide');
-  prefetch().then(() => { const tok = localStorage.getItem('st_adm'), exp = Number(localStorage.getItem('st_adm_exp') || 0); if (tok && Date.now() < exp) loadReport(curDate); else admMsg('افتح التقارير ببصمتك'); });
+  prefetch(); (() => { const tok = localStorage.getItem('st_adm'), exp = Number(localStorage.getItem('st_adm_exp') || 0); if (tok && Date.now() < exp) loadReport(curDate); else admMsg('افتح التقارير ببصمتك'); })();
   setInterval(() => { if (!document.hidden && localStorage.getItem('st_adm') && $('admBody').querySelector('.kpis')) loadReport(curDate); }, 5 * 60 * 1000);
 }
 function showPunch(force) {
   if (localStorage.getItem('st_viewer') === '1' || store.name === 'المدير العام') { showViewer(); return; }
   $('noView').classList.add('hide'); $('regView').classList.add('hide'); $('punchView').classList.remove('hide');
-  startGeo(); prefetch().then(() => { if (localStorage.getItem('st_admin') === '1' || store.name === 'ابراهيم') { enableAdmin(); if (new URLSearchParams(location.search).get('reports') === '1' && !isWide()) tab('a'); } }); renderLog(); refreshPend(); refreshNotif();
+  startGeo(); prefetch(); (() => { if (localStorage.getItem('st_admin') === '1' || store.name === 'ابراهيم') { enableAdmin(); if (new URLSearchParams(location.search).get('reports') === '1' && !isWide()) tab('a'); } })(); renderLog(); refreshPend(); refreshNotif();
   if (new URLSearchParams(location.search).get('inbox') === '1') openInbox(); else loadInbox();
 }
 
