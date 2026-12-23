@@ -194,6 +194,23 @@ button.nt{cursor:pointer}
 .ib-note{font-size:13px;line-height:1.7;color:#92400e;min-height:4px}
 .ib-h{font-size:16px;margin:22px 0 8px}
 .rd{color:#166534}.nrd{color:#b45309}
+/* تقارير الموظف والردود */
+.rv-st{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.rv{border:1px solid #e2e8f0;border-radius:14px;background:#fff;margin-bottom:9px}
+.rv summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;list-style:none;font-size:15px}
+.rv summary::-webkit-details-marker{display:none}
+.rv summary b{font-size:16px}.rv summary small{display:block;color:#64748b;font-size:12.5px}
+.rv.miss{background:#fff7f7;border-color:#fecaca;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rv.miss small{display:block;color:#64748b;font-size:12.5px}
+.rv-b{padding:0 14px 14px}.rv-b .det{margin:0}
+.bub{border-radius:14px;padding:9px 12px;margin-top:8px;font-size:15px;line-height:1.7;background:#eef2f9}
+.bub.me{background:#ecfdf5}.bub.obj{background:#fef2f2}.bub.ask{background:#fffbeb}
+.bub small{display:block;color:#475569;font-size:12.5px}.bub span{white-space:pre-wrap;overflow-wrap:anywhere}
+.rv-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.rv-act button{min-height:46px;border:0;border-radius:12px;font:800 15px 'Tajawal';cursor:pointer;background:#eef2f9;color:var(--bg1)}
+.rv-act .ok{background:#15803d;color:#fff}.rv-act .obj{background:#b91c1c;color:#fff}.rv-act .ask{background:#fde68a;color:#713f12}
+.rv-act button:disabled{opacity:.45}
+.lnk{display:inline-block;border:0;background:none;padding:8px 0;font:700 14px 'Tajawal';color:#1e3a8a;cursor:pointer}
 /* A4 report sheet */
 body.reping:not(.admin) .main{max-width:860px;margin-top:-70px;padding:0 8px 24px}
 body.reping .clock,body.reping .inst-fab,body.reping:not(.admin) .foot,body.reping:not(.admin) .tabs{display:none!important}
@@ -221,6 +238,13 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div class="ib-tabs hide" id="ibTabs"><button id="ibT1" class="on" onclick="ibTab(1)">الإشعارات</button><button id="ibT2" onclick="ibTab(2)">✍️ رسالة للموظفين</button></div>
     <div class="ib-body" id="ibList"></div>
     <div class="ib-body hide" id="ibSend"></div>
+  </div>
+</div>
+<div class="map-modal hide" id="rvModal" onclick="if(event.target===this)closeReps()">
+  <div class="map-card ib-card">
+    <div class="map-head"><b id="rvTitle"></b><button onclick="closeReps()" aria-label="إغلاق">✕</button></div>
+    <div class="ib-body" style="flex:none;padding-bottom:0"><div class="daynav" style="margin:0 0 10px"><button id="rvPrev" onclick="rvMonth(-1)">▶ السابق</button><div class="dayl" style="cursor:default"><b id="rvMon"></b></div><button id="rvNext" onclick="rvMonth(1)">التالي ◀</button></div></div>
+    <div class="ib-body" id="rvBody"></div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -268,6 +292,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
       <div id="logList"><div class="empty">ما سجلت شي اليوم</div></div>
     </div>
     <button class="btn pri hide" id="pendRep" onclick="openRep()">📝 كمّل تقرير اليوم (مطلوب)</button>
+    <button class="btn sec" id="myReps" onclick="openReps()">📂 تقاريري والردود</button>
     <div class="notif hide" id="notifBox"></div>
   </div>
 
@@ -276,6 +301,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <h2 id="soloH">تقرير اليوم</h2>
     <p id="soloMsg">جاري التحميل...</p>
     <button class="btn pri hide" id="soloBtn" onclick="openRep()">📝 اكتب تقرير اليوم</button>
+    <button class="btn sec hide" id="soloReps" onclick="openReps()">📂 تقاريري والردود</button>
   </div>
 
   <!-- تقرير المهام بعد بصمة الانصراف -->
@@ -637,11 +663,12 @@ async function markRead() {
   try { const r = await postJSON(Object.assign({ action: 'readNotes', ids }, ibId())); if (r.ok) { ib.list.forEach(x => { if (ids.includes(x.id)) x.read = true; }); ib.unread = Math.max(0, ib.unread - ids.length); paintBell(); } } catch (e) { }
 }
 function drawInbox() {
-  $('ibList').innerHTML = !ib ? '<div class="adm-msg">جاري التحميل...</div>' : !ib.list.length ? '<div class="adm-msg">ما عندك إشعارات للحين</div>' : ib.list.map(x => {
-    const go = x.type == 'check' && x.at.slice(0, 10) == today() ? 'check' : x.type == 'report' || x.type == 'remind' || (x.type == 'punch' && isBoss()) ? 'rep' : '', tg = go ? 'button' : 'div';
-    return '<' + tg + ' class="nt' + (x.read ? '' : ' new') + '"' + (go ? ' onclick="ibGo(\'' + go + '\',\'' + x.at.slice(0, 10) + '\')"' : '') + '><b>' + esc(x.title) + '</b><span>' + esc(x.body) + '</span><small>' + when(x.at) + '</small></' + tg + '>';
+  $('ibList').innerHTML = !ib ? '<div class="adm-msg">جاري التحميل...</div>' : !ib.list.length ? '<div class="adm-msg">ما عندك إشعارات للحين</div>' : ib.list.map((x, i) => {
+    const go = x.ref ? 'ref' : x.type == 'check' && x.at.slice(0, 10) == today() ? 'check' : x.type == 'report' || x.type == 'remind' || (x.type == 'punch' && isBoss()) ? 'rep' : '', tg = go ? 'button' : 'div';
+    return '<' + tg + ' class="nt' + (x.read ? '' : ' new') + '"' + (go == 'ref' ? ' onclick="ibRef(' + i + ')"' : go ? ' onclick="ibGo(\'' + go + '\',\'' + x.at.slice(0, 10) + '\')"' : '') + '><b>' + esc(x.title) + '</b><span>' + esc(x.body) + '</span><small>' + when(x.at) + '</small></' + tg + '>';
   }).join('');
 }
+function ibRef(i) { const [, day, n] = ib.list[i].ref.split('|'); closeInbox(); openReps(n || '', day); }
 function ibGo(k, day) { closeInbox(); if (k == 'check') { checkMode = true; if (document.body.classList.contains('admin') && !isWide()) tab('p'); setType('check'); window.scrollTo(0, 0); return; } curDate = day; if (isWide()) openAdmin(); else tab('a'); }
 function openInbox(t) { ibOpen = true; $('ibModal').classList.remove('hide'); $('ibTabs').classList.toggle('hide', !isBoss()); ibTab(t || 1); loadInbox(); }
 function closeInbox() { ibOpen = false; $('ibModal').classList.add('hide'); }
@@ -689,6 +716,61 @@ async function sendMsg() {
     loadInbox();
   } catch (e) { $('ibErr').textContent = 'ما انرسلت: ' + (e && e.message || e); paintPpl(); }
 }
+// ===== تقارير كل موظف والمراجعة والردود =====
+let rv = null, rvDraft = {}, rvMid = {}, rvSeq = 0;
+const AP = { 'معتمد': ['ok', '✅ معتمد'], 'مطلوب توضيح': ['no', '❓ مطلوب توضيح'], 'عليه اعتراض': ['late', '⚠️ عليه اعتراض'] };
+const apTag = a => { const t = AP[a] || ['', '🕓 قيد المراجعة']; return '<span class="bd ' + t[0] + '">' + t[1] + '</span>'; };
+const pct100 = v => v === '' || v == null ? '' : isNaN(Number(v)) ? String(v) : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + '%';
+function openReps(name, day) {
+  rv = { name: name || '', focus: day || '', month: (day || today()).slice(0, 7), data: null };
+  $('rvTitle').textContent = name ? '📂 تقارير ' + name : '📂 تقاريري والردود'; $('rvModal').classList.remove('hide'); loadReps();
+}
+function closeReps() { $('rvModal').classList.add('hide'); const ch = rv && rv.changed; rv = null; if (ch && curJ) loadReport(curDate); }
+function rvMonth(o) { const d = new Date(rv.month + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + o); rv.month = d.toISOString().slice(0, 7); rv.focus = ''; rv.data = null; loadReps(); }
+async function rvLogin() { await adminLogin(); if (rv) loadReps(); }
+const rvLock = m => { $('rvBody').innerHTML = '<div class="adm-msg">' + esc(m) + '<br><button class="btn pri" style="margin-top:12px" onclick="rvLogin()">👆 افتح ببصمتك</button></div>'; };
+function rvBar() {
+  $('rvMon').textContent = new Date(rv.month + '-15T12:00:00Z').toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  $('rvNext').disabled = rv.month >= today().slice(0, 7); $('rvPrev').disabled = !rv.data || rv.month <= rv.data.first;
+}
+async function loadReps() {
+  const me = rv, seq = ++rvSeq; rvBar(); let who = ibId();
+  if (me.name) { const t = admTok(); if (!t) { rvLock('عشان تشوف تقارير الموظف، أكّد ببصمتك'); return; } who = { token: t, name: me.name }; }
+  if (!me.data) $('rvBody').innerHTML = '<div class="adm-msg">جاري التحميل...</div>';
+  try {
+    const j = await postJSON(Object.assign({ action: 'empReports', month: me.month }, who)); if (rv !== me || seq != rvSeq) return;
+    if (!j.ok) { if (j.auth) { localStorage.removeItem('st_adm'); rvLock(j.error); } else $('rvBody').innerHTML = '<div class="adm-msg">' + esc(j.error || 'صار خطأ') + '</div>'; return; }
+    me.data = j; rvBar(); drawReps();
+  } catch (e) { if (rv === me) $('rvBody').innerHTML = '<div class="adm-msg">ما فيه اتصال بالإنترنت</div>'; }
+}
+function drawReps() {
+  const j = rv.data, s = j.stats, dm = d => Number(d.slice(8)) + '/' + Number(d.slice(5, 7)), row = (k, v) => v ? '<p><small>' + k + '</small>' + esc(v).replace(/\n/g, '<br>') + '</p>' : '';
+  const chips = '<div class="rv-st"><span class="bd ok">📝 سلّم ' + s.sent + '</span>' + (s.missing ? '<span class="bd late">❌ ناقص ' + s.missing + '</span>' : '') + (s.ok ? '<span class="bd ok">✅ معتمد ' + s.ok + '</span>' : '') + (s.ask ? '<span class="bd no">❓ توضيح ' + s.ask + '</span>' : '') + (s.obj ? '<span class="bd late">⚠️ اعتراض ' + s.obj + '</span>' : '') + '</div>';
+  $('rvBody').innerHTML = chips + (j.days.length ? j.days.map((x, i) => {
+    const h = '<div><b>' + esc(x.day) + ' ' + dm(x.date) + '</b>';
+    if (x.state != 'sent') return '<div class="rv miss"' + (x.state == 'today' ? ' style="background:#f8fafc;border-color:#e2e8f0"' : '') + '>' + h + '<small>' + (x.state == 'today' ? 'للحين ما انرفع تقرير اليوم' : esc(x.why)) + '</small></div><span class="bd ' + (x.state == 'today' ? '' : 'late') + '">' + (x.state == 'today' ? '🕓 اليوم' : '❌ ناقص') + '</span></div>';
+    const r = x.rep, last = x.thread[x.thread.length - 1], wait = last && (rv.name ? last.kind == 'رد' : last.kind == 'اعتراض' || last.kind == 'طلب توضيح');
+    const bub = x.thread.map(t => { const emp = t.kind == 'رد'; return '<div class="bub ' + (emp ? 'me' : t.kind == 'اعتراض' ? 'obj' : t.kind == 'طلب توضيح' ? 'ask' : '') + '"><small><b>' + esc(t.from) + '</b> — ' + esc(t.kind) + ' — ' + when(t.at) + '</small><span>' + esc(t.text || (t.kind == 'اعتماد' ? '✅ تم اعتماد التقرير' : '')) + '</span></div>'; }).join('');
+    const box = (ph, btns) => '<div class="rf"><textarea id="rvT' + i + '" rows="2" maxlength="1000" style="margin-top:10px" placeholder="' + ph + '" oninput="rvDraft[rvKey(' + i + ')]=this.value">' + esc(rvDraft[rvKey(i)] || '') + '</textarea></div><div class="rep-err" id="rvE' + i + '"></div><div class="rv-act" id="rvA' + i + '">' + btns + '</div>', b = (c, a, t) => '<button class="' + c + '" onclick="rvSend(' + i + ',\'' + a + '\')">' + t + '</button>';
+    const act = rv.name ? (j.boss ? box('اكتب ملاحظتك أو سبب الاعتراض', b('ok', 'ok', '✅ اعتمد') + b('obj', 'obj', '⚠️ اعترض') + b('ask', 'ask', '❓ اطلب توضيح') + b('', 'note', '💬 تعليق')) : '') : box('اكتب ردك أو اعتراضك على الملاحظة', '<button class="ok" style="grid-column:1/-1" onclick="rvSend(' + i + ',\'reply\')">↩️ إرسال الرد</button>');
+    return '<details class="rv" id="rv' + i + '"' + (rv.focus ? (rv.focus == x.date ? ' open' : '') : wait ? ' open' : '') + '><summary>' + h + '<small>' + r.time + (r.pct !== '' ? ' — إنجاز ' + esc(pct100(r.pct)) : '') + (x.thread.length ? ' — 💬 ' + x.thread.length : '') + '</small></div><div class="badges">' + (wait ? '<span class="bd chk">' + (rv.name ? '↩️ فيه رد' : 'ينتظر ردك') + '</span>' : '') + apTag(r.appr) + '</div></summary><div class="rv-b"><div class="det">' + row('المهام المنجزة', r.tasks) + row('مكان العمل', [r.place, r.site].filter(Boolean).join(' — ')) + row('العوائق', r.obs) + row('خطة بكرة', r.plan) + (/^https?:/.test(r.photo) ? '<p><a href="' + esc(r.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + '</div>' + bub + act + '</div></details>';
+  }).join('') : '<div class="empty">ما فيه تقارير في هذا الشهر</div>');
+  const k = j.days.findIndex(x => x.date == rv.focus); if (k > 0 && $('rv' + k)) $('rv' + k).scrollIntoView({ block: 'start' });
+}
+const rvKey = i => rv.name + '|' + rv.data.days[i].date;
+async function rvSend(i, act) {
+  const me = rv, x = me.data.days[i], key = rvKey(i), text = (rvDraft[key] || '').trim(), err = $('rvE' + i), btns = [...$('rvA' + i).children];
+  if (act != 'ok' && text.length < 2) { err.textContent = { obj: 'اكتب سبب الاعتراض أول', ask: 'اكتب وش التوضيح المطلوب', note: 'اكتب التعليق أول', reply: 'اكتب ردك أول' }[act]; $('rvT' + i).focus(); return; }
+  const mk = key + act + text, mid = rvMid[mk] = rvMid[mk] || Date.now() + '-' + Math.random().toString(36).slice(2);
+  let who = ibId(); if (me.name) { const t = admTok(); if (!t) { rvLock('انتهت الجلسة. كلامك محفوظ، أكّد ببصمتك وكمّل'); return; } who = { token: t, name: me.name, act }; }
+  btns.forEach(b => b.disabled = true); err.style.color = '#475569'; err.textContent = 'جاري الإرسال...';
+  try {
+    const r = await postJSON(Object.assign({ action: me.name ? 'review' : 'repReply', date: x.date, text, mid }, who));
+    if (!r.ok) { if (r.auth) { localStorage.removeItem('st_adm'); if (rv === me) rvLock('انتهت الجلسة. كلامك محفوظ، أكّد ببصمتك وكمّل'); return; } throw new Error(r.error); }
+    delete rvDraft[key]; delete rvMid[mk]; if (rv !== me) return;
+    me.focus = x.date; me.changed = !!me.name; await loadReps();
+  } catch (e) { err.style.color = ''; err.textContent = 'ما انرسل: ' + (e && e.message || e); btns.forEach(b => b.disabled = false); }
+}
 setInterval(() => { if (!document.hidden) loadInbox(); }, 3 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadInbox(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'inbox') loadInbox(); });
@@ -731,7 +813,7 @@ function drawSolo() {
   $('soloH').textContent = solo.sent ? 'وصل تقريرك اليوم ✅' : 'أهلاً ' + solo.name + ' 👋';
   $('soloMsg').textContent = solo.sent ? 'أرسلته الساعة ' + solo.sent + '. مشكور، يعطيك العافية. إذا نسيت شي تقدر تعدّله لين نهاية اليوم.' : 'ما تحتاج بصمة. اكتب تقرير شغلك آخر كل يوم وأرسله من هنا.';
   $('soloBtn').textContent = solo.sent ? '✏️ عدّل تقرير اليوم' : '📝 اكتب تقرير اليوم';
-  $('soloBtn').classList.remove('hide');
+  $('soloBtn').classList.remove('hide'); $('soloReps').classList.remove('hide');
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && solo && solo.day != today() && !document.body.classList.contains('reping')) loadSolo(solo.rt); });
 // موظف المكتب: من غير أسئلة المكان/الموقع/الصورة، والتقرير إجباري
@@ -785,7 +867,7 @@ async function sendRep() {
 let curDate = today(), admLoading = false;
 const isWide = () => matchMedia('(min-width:1000px)').matches;
 function enableAdmin() {
-  document.body.classList.add('admin'); paintDay();
+  document.body.classList.add('admin'); $('myReps').classList.add('hide'); paintDay();
   if (isWide()) { $('adminView').classList.remove('hide'); openAdmin(); }
 }
 function tab(t) {
@@ -1082,8 +1164,8 @@ function renderReport(j) {
   h += '<details class="tl" open><summary>📝 تقارير اليوم بالاسم (' + nRep + ' من ' + rq.length + ')</summary>' + rq.map(e => {
     const f = (k, v) => v ? '<p><small>' + k + '</small>' + esc(v).replace(/\n/g, '<br>') + '</p>' : '';
     const why = e.outT ? 'انصرف وما كتب التقرير' : e.inT || chkOnly(e) ? 'للحين ما بصم انصراف' : e.noPunch ? e.noPunch : e.notReg ? 'ما تفعّل على التطبيق للحين' : 'غايب';
-    return '<div class="rp-row"><div class="rp-h"><b>' + esc(e.name) + '</b>' + (e.report ? '<span class="bd ok">✅ سلّم ' + pctTxt(e.pct) + '</span>' : '<span class="bd no">❌ ما سلّم</span>') + '</div>' +
-      (e.report ? '<div class="det">' + f('المهام المنجزة', e.tasks) + f('مكان العمل', [e.place, e.site].filter(Boolean).join(' — ')) + f('العوائق', e.obs) + f('خطة بكرة', e.plan) + '</div>' : '<div class="addr">' + esc(why) + '</div>') + '</div>';
+    return '<div class="rp-row"><div class="rp-h"><b>' + esc(e.name) + '</b>' + (e.report ? '<span class="bd ok">✅ سلّم ' + pctTxt(e.pct) + '</span>' : '<span class="bd no">❌ ما سلّم</span>') + '</div>' + (e.report ? apTag(e.appr) + ' ' : '') +
+      (e.report ? '<div class="det">' + f('المهام المنجزة', e.tasks) + f('مكان العمل', [e.place, e.site].filter(Boolean).join(' — ')) + f('العوائق', e.obs) + f('خطة بكرة', e.plan) + '</div>' : '<div class="addr">' + esc(why) + '</div>') + '<button class="lnk" data-n="' + esc(e.name) + '" onclick="openReps(this.dataset.n,curDate)">📂 كل تقاريره' + (e.report && isBoss() ? ' والاعتماد والاعتراض' : ' والردود') + '</button></div>';
   }).join('') + '</details>';
   h += '<div class="emps">' + list.map((e, i) => {
     const abs = !e.inT && !e.outT;
