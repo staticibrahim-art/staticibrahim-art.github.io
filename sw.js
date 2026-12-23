@@ -10,9 +10,15 @@ const URLS = { check: './?check=1', remind: './?reports=1', report: './?reports=
 function show(n, silent) {
   const check = n.type == 'check';
   const o = { body: n.body, icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar', tag: check ? 'st-check' : n.id, data: { url: URLS[n.type] || './?inbox=1' } };
-  if (silent) o.silent = true;
+  if (silent) { o.silent = true; if (silent === 'tone') { o.renotify = true; o.requireInteraction = check || n.type == 'remind'; } }
   else { o.renotify = true; o.vibrate = check ? [500, 200, 500, 200, 900] : [300, 150, 300]; o.requireInteraction = check || n.type == 'remind'; }
   return self.registration.showNotification(n.title, o);
+}
+// التطبيق مفتوح قدامه؟ يرن بالنغمة اللي اختارها، ونسكّت صوت الجوال عشان ما يرن مرتين
+async function toned(type) {
+  const ws = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => c.visibilityState == 'visible');
+  if (!ws.length) return false;
+  return new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data === true); setTimeout(() => ok(false), 1000); ws[0].postMessage({ tone: type }, [c.port2]); });
 }
 async function onPush() {
   let j = null;
@@ -22,7 +28,7 @@ async function onPush() {
     j = await (await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'swMsg', ep: sub.endpoint }), signal: ctl.signal })).json();
   } catch (e) { }
   clearTimeout(t);
-  if (j && j.ok && j.list.length) for (const n of j.list) await show(n);
+  if (j && j.ok && j.list.length) { const t = await toned(j.list.some(n => n.type == 'check') ? 'check' : 'msg').catch(() => false); for (const n of j.list) await show(n, t ? 'tone' : false); }
   else if (j && j.ok && j.last) await show(j.last, true);
   else await show({ id: 'st-new', type: 'msg', title: '🔔 عندك تنبيه جديد', body: 'افتح التطبيق وشوفه' });
   try { if (j && j.ok && self.navigator.setAppBadge) await (j.unread ? self.navigator.setAppBadge(j.unread) : self.navigator.clearAppBadge()); } catch (e) { }

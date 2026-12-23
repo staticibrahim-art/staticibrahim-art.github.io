@@ -26,7 +26,7 @@ body{font-family:'Tajawal',system-ui,sans-serif;background:#eef2f9;color:var(--i
 .who{text-align:left;font-size:13px;opacity:.9}
 .who b{display:block;font-size:16px}
 .clock{position:relative;z-index:1;text-align:center;margin-top:26px}
-.time{font-size:58px;font-weight:800;letter-spacing:1px;direction:ltr;line-height:1}
+.time{font-size:58px;font-weight:800;letter-spacing:1px;line-height:1}.time small{font-size:.42em;letter-spacing:0}
 .date{font-size:15px;opacity:.8;margin-top:8px}
 .main{max-width:460px;margin:-66px auto 0;padding:0 16px 30px;position:relative;z-index:2}
 .card{background:var(--card);border-radius:24px;box-shadow:0 10px 30px rgba(15,23,42,.10);padding:20px}
@@ -151,7 +151,7 @@ body:not(.rep-office) .of-only{display:none!important}
 .tl summary{font-weight:800;color:#0f172a;cursor:pointer}
 .tl-row{display:flex;gap:12px;padding:10px 0 10px;border-top:1px solid #f1f5f9;font-size:14px;line-height:1.7}
 .tl summary+.tl-row{margin-top:10px}
-.tl-t{min-width:48px;font-size:16px;color:#0f172a}
+.tl-t{min-width:66px;white-space:nowrap;font-size:16px;color:#0f172a}
 .tl-k{display:inline-block;border-radius:999px;padding:0 9px;font-size:12px;font-weight:700;background:#dcfce7;color:#166534}
 .tl-row.out .tl-k{background:#ffe4e6;color:#9f1239}
 .tl-row.check .tl-k{background:#fef3c7;color:#92400e}
@@ -170,6 +170,7 @@ body:not(.rep-office) .of-only{display:none!important}
   body.admin .foot{grid-column:1/-1}
 }
 @media (max-width:420px){.kpis{grid-template-columns:repeat(2,1fr)}}
+#cfTabs{gap:4px}#cfTabs button{flex:1 1 auto;font-size:12.5px;padding:11px 2px;white-space:nowrap}
 .ver{text-align:center;font-size:12px;color:#64748b;padding:6px}.upd{position:fixed;z-index:60;bottom:16px;left:16px;right:16px;max-width:420px;margin:auto;border:0;border-radius:14px;padding:14px;background:#c69c60;color:#0b1f4d;font:inherit;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .cf-del{margin-top:22px;padding-top:14px;border-top:1px solid #e2e8f0}.cf-del .btn{color:#b91c1c;background:#fef2f2}.cf-del .sub{margin-top:8px}
 .kpis.k3{grid-template-columns:repeat(3,1fr);margin:0 0 16px}
@@ -262,9 +263,9 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
 <div class="map-modal hide" id="cfModal">
   <div class="map-card ib-card">
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
-    <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button></div>
+    <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button><button onclick="cfTab(3)">🎵 النغمات</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 46</div>
+    <div class="ver">نسخة التطبيق 47</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -402,6 +403,9 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
 </div>
 
 <script>
+// عرض الوقت بنظام 12 ساعة (الحسابات والترتيب تبقى على 24)
+function h12(t) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t == null ? '' : t)); return m ? ((+m[1] % 12) || 12) + ':' + m[2] + '\u00a0' + (+m[1] < 12 ? 'ص' : 'م') : t; }
+function rep12(j) { (j.list || []).forEach(e => [e.inT, e.outT].concat(e.punches || [], e.checks || []).forEach(p => { if (p && !p.k) { p.k = p.time; p.time = h12(p.time); } })); }
 const API = 'https://script.google.com/macros/s/AKfycbxy3kLHHc4xrnwvugDS_h3YhZ9-C7MfayOkUJBo-8Q8P7d-lM_Cn3wz0ddibJ6aB-E/exec';
 const $ = id => document.getElementById(id);
 const enc = s => new TextEncoder().encode(s);
@@ -415,7 +419,7 @@ let type = 'in', challenge = null, chTime = 0, pos = null, busy = false, regInfo
 // الساعة
 function tick() {
   const d = new Date();
-  $('time').textContent = d.toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' });
+  const [hh, ap] = h12(d.toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' })).split('\u00a0'); $('time').innerHTML = hh + ' <small>' + ap + '</small>';
   $('date').textContent = d.toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 tick(); setInterval(tick, 1000);
@@ -502,7 +506,7 @@ function logKey() { return 'st_log_' + today(); }
 function getLog() { try { return JSON.parse(localStorage.getItem(logKey()) || '[]'); } catch (e) { return []; } }
 function renderLog() {
   const l = getLog();
-  $('logList').innerHTML = l.length ? l.map(x => '<div class="row"><span class="tag ' + x.type + '">' + (x.type == 'in' ? 'حضور' : x.type == 'check' ? 'إثبات تواجد' : 'انصراف') + '</span><span>' + x.time + (x.late > 0 ? ' <small style="color:#dc2626">(متأخر ' + x.late + ' د)</small>' : '') + (x.hours ? ' <small style="color:#64748b">(' + x.hours + ' ساعة)</small>' : '') + '</span></div>').join('') : '<div class="empty">ما سجلت شي اليوم</div>';
+  $('logList').innerHTML = l.length ? l.map(x => '<div class="row"><span class="tag ' + x.type + '">' + (x.type == 'in' ? 'حضور' : x.type == 'check' ? 'إثبات تواجد' : 'انصراف') + '</span><span>' + h12(x.time) + (x.late > 0 ? ' <small style="color:#dc2626">(متأخر ' + x.late + ' د)</small>' : '') + (x.hours ? ' <small style="color:#64748b">(' + x.hours + ' ساعة)</small>' : '') + '</span></div>').join('') : '<div class="empty">ما سجلت شي اليوم</div>';
   const last = l.filter(x => x.type != 'check').pop();
   setType(checkMode ? 'check' : last && last.type == 'in' ? 'out' : 'in');
 }
@@ -556,11 +560,11 @@ async function punch() {
     localStorage.setItem('st_name', r.name); $('who').innerHTML = 'أهلاً<b>' + r.name + '</b>';
     if (r.admin) { localStorage.setItem('st_admin', '1'); enableAdmin(); if (localStorage.getItem('st_adm')) loadReport(curDate); }
     if (r.type == 'out') { if (r.repSaved) clearRep(); loadNeed(); }
-    if (r.repOnly) { showRes(true, 'تم إرسال تقرير اليوم ✅', 'انصرافك مسجّل من قبل الساعة ' + r.time); renderLog(); return; }
+    if (r.repOnly) { showRes(true, 'تم إرسال تقرير اليوم ✅', 'انصرافك مسجّل من قبل الساعة ' + h12(r.time)); renderLog(); return; }
     if (!r.dup) { const l = getLog(); l.push({ type: r.type, time: r.time, late: r.late, hours: r.hours }); localStorage.setItem(logKey(), JSON.stringify(l)); }
     const sub = r.dup ? 'أنت مسجّل قبل دقايق' : (r.type == 'in' ? (r.late > 0 ? 'متأخر ' + r.late + ' دقيقة' : 'على وقتك 👏') : (r.hours ? 'ساعات العمل: ' + r.hours : '')) + (p ? '' : ' — ⚠️ تسجّل بدون موقع');
-    if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + r.time + ' 📍', r.resp != null ? 'مشكور، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'تسجّل موقعك'); renderLog(); if (!getLog().some(x => x.type == 'in')) $('resS').textContent += ' — ⚠️ إذا ما سجلت حضور اليوم، اضغط على البصمة مرة ثانية الحين عشان تسجّله'; return; }
-    showRes(true, (r.type == 'in' ? 'تم تسجيل حضورك ' : 'تم تسجيل انصرافك ') + r.time, sub + (r.repSaved ? ' — وصل تقريرك ✅' : ''));
+    if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + h12(r.time) + ' 📍', r.resp != null ? 'مشكور، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'تسجّل موقعك'); renderLog(); if (!getLog().some(x => x.type == 'in')) $('resS').textContent += ' — ⚠️ إذا ما سجلت حضور اليوم، اضغط على البصمة مرة ثانية الحين عشان تسجّله'; return; }
+    showRes(true, (r.type == 'in' ? 'تم تسجيل حضورك ' : 'تم تسجيل انصرافك ') + h12(r.time), sub + (r.repSaved ? ' — وصل تقريرك ✅' : ''));
     renderLog();
     if (r.type == 'out' && r.reportToken) { localStorage.setItem('st_rep', JSON.stringify({ tok: r.reportToken, exp: Date.now() + 5.8 * 3600 * 1000, time: r.time, office: !!r.office, place: r.place || '' })); setTimeout(openRep, 900); }
   } catch (e) {
@@ -708,15 +712,60 @@ async function syncSub() {
   } catch (e) { }
 }
 
+// ===== نغمات التنبيه (تتولّد في الجهاز بدون ملفات صوت) =====
+// كل نغمة: [التردد، البداية بالثواني، المدة، شكل الموجة]
+const TONES = {
+  bell: ['🔔 جرس', [[1318, 0, .9, 'sine'], [2637, 0, .4, 'sine'], [1046, .28, 1.1, 'sine'], [2093, .28, .4, 'sine']]],
+  soft: ['🎐 هادية', [[523, 0, .7, 'sine'], [659, .18, .7, 'sine'], [784, .36, 1, 'sine']]],
+  marimba: ['🎶 مرحة', [[784, 0, .25, 'triangle'], [988, .13, .25, 'triangle'], [1175, .26, .25, 'triangle'], [1568, .39, .5, 'triangle']]],
+  knock: ['✌️ نقرتين', [[880, 0, .14, 'triangle'], [880, .2, .2, 'triangle']]],
+  alarm: ['🚨 قوية', [[988, 0, .2, 'square'], [740, .22, .2, 'square'], [988, .44, .2, 'square'], [740, .66, .2, 'square'], [988, .88, .35, 'square']]],
+  off: ['🔇 بدون', []]
+};
+// الإدارة تختارها من الإعدادات وتوصل مع الإشعارات: check لتنبيه اثبت حضورك، و all لباقي الإشعارات
+const toneId = type => { let o = {}; try { o = JSON.parse(localStorage.getItem('st_tone')) || {}; } catch (e) { } const k = type == 'check' ? 'check' : 'all'; return TONES[o[k]] ? o[k] : k == 'check' ? 'alarm' : 'bell'; };
+let tnCtx = null, tnSeen = null, tnAt = 0;
+async function tnReady() {
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+  if (!tnCtx) tnCtx = new C();
+  if (tnCtx.state != 'running') await Promise.race([tnCtx.resume().catch(() => { }), new Promise(r => setTimeout(r, 300))]);
+  return tnCtx.state == 'running';
+}
+// المتصفح ما يسمح بالصوت إلا بعد أول لمسة
+document.addEventListener('pointerdown', () => { tnReady(); }, { once: true });
+async function playTone(id) {
+  const notes = TONES[id][1]; if (!notes.length || !await tnReady()) return false;
+  const t0 = tnCtx.currentTime + .03; tnAt = Date.now();
+  for (const [f, at, len, w] of notes) {
+    const o = tnCtx.createOscillator(), g = tnCtx.createGain(); o.type = w; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t0 + at); g.gain.exponentialRampToValueAtTime(w == 'square' ? .18 : .35, t0 + at + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + len);
+    o.connect(g); g.connect(tnCtx.destination); o.start(t0 + at); o.stop(t0 + at + len + .05);
+  }
+  if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+  return true;
+}
+// نغمة للإشعار اللي يوصل والتطبيق مفتوح قدامك بس (أول تحميل ما يرن)
+function toneNew() {
+  const ids = ib.list.map(x => x.id), fresh = tnSeen ? ib.list.filter(x => !x.read && !tnSeen.includes(x.id)) : []; tnSeen = ids;
+  if (fresh.length && !document.hidden && Date.now() - tnAt > 15000) playTone(toneId(fresh.some(x => x.type == 'check') ? 'check' : 'msg'));
+}
+function toneForm() {
+  const v = cf.tn = cf.tn || Object.assign({ all: 'bell', check: 'alarm' }, cf.data.tones);
+  const row = (k, t) => '<label>' + t + '</label><div class="ppl">' + Object.keys(TONES).map(x => '<button type="button" class="' + (x == v[k] ? 'on' : '') + '" onclick="tnPick(\'' + k + '\',\'' + x + '\')">' + TONES[x][0] + '</button>').join('') + '</div>';
+  return '<div class="rf"><div class="sub" style="text-align:right">اضغط على النغمة تسمعها، وبعدها احفظ. تمشي على جوالات كل الموظفين.</div>' + row('all', 'الرسائل وباقي الإشعارات') + row('check', 'تنبيه "اثبت حضورك"') +
+    '</div><div class="rep-err" id="tnErr"></div><button class="btn pri" onclick="tnSave()">💾 احفظ النغمات</button><div class="sub" style="text-align:right;margin-top:12px">النغمة ترن والتطبيق مفتوح على الشاشة. والتطبيق مقفل، يرن صوت الإشعارات حق الجوال نفسه' + (isIOS ? '.' : '، وكل واحد يغيّره من إعدادات جواله ← التطبيقات ← حضور ستاتيك ← الإشعارات.') + '</div>';
+}
+async function tnPick(k, x) { cf.tn[k] = x; cf.msg = ''; drawCf(); if (x != 'off' && !await playTone(x) && $('tnErr')) $('tnErr').textContent = 'المتصفح ما شغّل الصوت، اضغط مرة ثانية'; }
+function tnSave() { const v = { all: cf.tn.all, check: cf.tn.check }; cfSend({ action: 'setTones', tones: v }, 'tnErr', () => { localStorage.setItem('st_tone', JSON.stringify(v)); cf.tn = null; cf.msg = '✅ انحفظت النغمات للكل'; }); }
 // ===== مركز الإشعارات =====
 let ib = null, ibOpen = false, ibTo = {}, ibPpl = null, ibSent = [], ibText = '', ibMid = '', ibFor = null;
 const isBoss = () => document.body.classList.contains('admin') && !document.body.classList.contains('viewer');
-const when = s => { const d = s.slice(0, 10), t = s.slice(11), y = new Date(Date.now() - 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }); return (d == today() ? 'اليوم' : d == y ? 'أمس' : d) + ' ' + t; };
+const when = s => { const d = s.slice(0, 10), t = h12(s.slice(11)), y = new Date(Date.now() - 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }); return (d == today() ? 'اليوم' : d == y ? 'أمس' : d) + ' ' + t; };
 function ibId() { return solo && solo.name ? { rt: solo.rt } : { credId: store.cred }; }
 async function loadInbox() {
   if (!store.cred && !(solo && solo.name) || document.body.classList.contains('viewer')) return;
   try { const j = await postJSON(Object.assign({ action: 'inbox' }, ibId())); if (!j.ok) return; ib = j; } catch (e) { if (ibOpen && !ib) $('ibList').innerHTML = '<div class="adm-msg">ما فيه اتصال بالإنترنت</div>'; return; }
-  $('bell').classList.remove('hide'); paintBell();
+  $('bell').classList.remove('hide'); paintBell(); if (ib.tones) localStorage.setItem('st_tone', JSON.stringify(ib.tones)); toneNew();
   if (ibOpen) { drawInbox(); markRead(); }
 }
 function paintBell() {
@@ -819,7 +868,7 @@ function drawReps() {
     const bub = x.thread.map(t => { const emp = t.kind == 'رد'; return '<div class="bub ' + (emp ? 'me' : t.kind == 'اعتراض' ? 'obj' : t.kind == 'طلب توضيح' ? 'ask' : '') + '"><small><b>' + esc(t.from) + '</b> — ' + esc(t.kind) + ' — ' + when(t.at) + '</small><span>' + esc(t.text || (t.kind == 'اعتماد' ? '✅ تم اعتماد التقرير' : '')) + '</span></div>'; }).join('');
     const box = (ph, btns) => '<div class="rf"><textarea id="rvT' + i + '" rows="2" maxlength="1000" style="margin-top:10px" placeholder="' + ph + '" oninput="rvDraft[rvKey(' + i + ')]=this.value">' + esc(rvDraft[rvKey(i)] || '') + '</textarea></div><div class="rep-err" id="rvE' + i + '"></div><div class="rv-act" id="rvA' + i + '">' + btns + '</div>', b = (c, a, t) => '<button class="' + c + '" onclick="rvSend(' + i + ',\'' + a + '\')">' + t + '</button>';
     const act = rv.name ? (j.boss ? box('اكتب ملاحظتك أو سبب الاعتراض', b('ok', 'ok', '✅ اعتمد') + b('obj', 'obj', '⚠️ اعترض') + b('ask', 'ask', '❓ اطلب توضيح') + b('', 'note', '💬 تعليق')) : '') : box('اكتب ردك أو اعتراضك على الملاحظة', '<button class="ok" style="grid-column:1/-1" onclick="rvSend(' + i + ',\'reply\')">↩️ إرسال الرد</button>');
-    return '<details class="rv" id="rv' + i + '"' + (rv.focus ? (rv.focus == x.date ? ' open' : '') : wait ? ' open' : '') + '><summary>' + h + '<small>' + r.time + (r.pct !== '' ? ' — إنجاز ' + esc(pct100(r.pct)) : '') + (x.thread.length ? ' — 💬 ' + x.thread.length : '') + '</small></div><div class="badges">' + (wait ? '<span class="bd chk">' + (rv.name ? '↩️ فيه رد' : 'ينتظر ردك') + '</span>' : '') + apTag(r.appr) + '</div></summary><div class="rv-b"><div class="det">' + row('المهام المنجزة', r.tasks) + row('مكان العمل', [r.place, r.site].filter(Boolean).join(' — ')) + row('العوائق', r.obs) + row('خطة بكرة', r.plan) + (/^https?:/.test(r.photo) ? '<p><a href="' + esc(r.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + '</div>' + bub + act + '</div></details>';
+    return '<details class="rv" id="rv' + i + '"' + (rv.focus ? (rv.focus == x.date ? ' open' : '') : wait ? ' open' : '') + '><summary>' + h + '<small>' + h12(r.time) + (r.pct !== '' ? ' — إنجاز ' + esc(pct100(r.pct)) : '') + (x.thread.length ? ' — 💬 ' + x.thread.length : '') + '</small></div><div class="badges">' + (wait ? '<span class="bd chk">' + (rv.name ? '↩️ فيه رد' : 'ينتظر ردك') + '</span>' : '') + apTag(r.appr) + '</div></summary><div class="rv-b"><div class="det">' + row('المهام المنجزة', r.tasks) + row('مكان العمل', [r.place, r.site].filter(Boolean).join(' — ')) + row('العوائق', r.obs) + row('خطة بكرة', r.plan) + (/^https?:/.test(r.photo) ? '<p><a href="' + esc(r.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + '</div>' + bub + act + '</div></details>';
   }).join('') : '<div class="empty">ما فيه تقارير في هذا الشهر</div>');
   const k = j.days.findIndex(x => x.date == rv.focus); if (k > 0 && $('rv' + k)) $('rv' + k).scrollIntoView({ block: 'start' });
 }
@@ -886,8 +935,9 @@ function drawCf() {
       '<details class="tl"' + (cf.add ? ' open' : '') + ' ontoggle="if(cf)cf.add=this.open"><summary>➕ سجّل إجازة لموظف</summary>' + lvForm() + '</details>' + (o.length ? '<details class="tl"><summary>السابقة والمرفوضة (' + o.length + ')</summary>' + o.map(lvCard).join('') + '</details>' : '');
   } else if (cf.tab == 1) h = cf.edit ? empForm() : '<button class="btn pri" style="margin:0 0 12px" onclick="empEdit(-1)">➕ موظف جديد</button>' + j.people.map((p, i) => {
     const S = { active: ['ok', '✅ مفعّل'], pending: ['no', '🕓 ما فعّل للحين'], solo: ['', '🔗 رابط تقرير'], none: ['late', 'بدون رابط'], free: ['', 'بدون تطبيق'] }[p.st];
-    return '<div class="cf-r"><b>' + esc(p.name) + '</b><div class="badges"><span class="bd ' + S[0] + '">' + S[1] + '</span><span class="bd">' + (p.punch ? '👆 يبصم' : 'بدون بصمة') + '</span><span class="bd">' + (p.report ? '📝 تقرير إجباري' : 'معفي من التقرير') + '</span></div><p>' + esc([p.cat, p.dept].filter(Boolean).join(' — ')) + '</p><small>الدوام ' + p.start + ' إلى ' + p.end + (p.off.length ? ' — الراحة: ' + p.off.join('، ') : '') + '</small><br><button class="lnk" onclick="empEdit(' + i + ')">✏️ تعديل</button>' + (p.link ? ' &nbsp; <button class="lnk" onclick="empCopy(' + i + ',this)">📋 انسخ ' + (p.st == 'solo' ? 'رابط التقرير' : 'رابط التفعيل') + '</button>' : '') + '</div>';
-  }).join('') + ((j.gone || []).length ? '<details class="tl"><summary>🗑️ المحذوفين (' + j.gone.length + ')</summary><div class="rep-err" id="gnErr"></div>' + j.gone.map((g, i) => '<div class="cf-r off-lv"><b>' + esc(g.name) + '</b><br><small>انحذف' + cfDay(g.at) + '</small><br><button class="lnk" onclick="empBack(' + i + ')">↩️ رجّعه</button></div>').join('') + '</details>' : '');
+    return '<div class="cf-r"><b>' + esc(p.name) + '</b><div class="badges"><span class="bd ' + S[0] + '">' + S[1] + '</span><span class="bd">' + (p.punch ? '👆 يبصم' : 'بدون بصمة') + '</span><span class="bd">' + (p.report ? '📝 تقرير إجباري' : 'معفي من التقرير') + '</span></div><p>' + esc([p.cat, p.dept].filter(Boolean).join(' — ')) + '</p><small>الدوام ' + h12(p.start) + ' إلى ' + h12(p.end) + (p.off.length ? ' — الراحة: ' + p.off.join('، ') : '') + '</small><br><button class="lnk" onclick="empEdit(' + i + ')">✏️ تعديل</button>' + (p.link ? ' &nbsp; <button class="lnk" onclick="empCopy(' + i + ',this)">📋 انسخ ' + (p.st == 'solo' ? 'رابط التقرير' : 'رابط التفعيل') + '</button>' : '') + '</div>';
+  }).join('') + ((j.gone || []).length ? '<details class="tl"><summary>🗑️ المحذوفين (' + j.gone.length + ')</summary><div class="rep-err" id="gnErr"></div>' + j.gone.map((g, i) => '<div class="cf-r off-lv"><b>' + esc(g.name) + '</b><br><small>انحذف ' + cfDay(g.at) + '</small><br><button class="lnk" onclick="empBack(' + i + ')">↩️ رجّعه</button></div>').join('') + '</details>' : '');
+  else if (cf.tab == 3) h = toneForm();
   else { const s = cf.sh, on = j.people.filter(p => s.to[p.name]).length;
     h = '<div class="rf"><label style="margin-top:0">لمين الدوام؟</label><div class="ppl"><button type="button" class="' + (on == j.people.length ? 'on' : '') + '" onclick="shPick(-1)">👥 الكل</button>' + j.people.map((p, i) => '<button type="button" class="' + (s.to[p.name] ? 'on' : '') + '" onclick="shPick(' + i + ')">' + esc(p.name) + '</button>').join('') + '</div><div class="cf-g"><div><label>بداية الدوام</label><input type="time" value="' + s.start + '" onchange="cf.sh.start=this.value"></div><div><label>نهاية الدوام</label><input type="time" value="' + s.end + '" onchange="cf.sh.end=this.value"></div></div><label class="cf-sw"><input type="checkbox"' + (s.offOn ? ' checked' : '') + ' onchange="cf.sh.offOn=this.checked;drawCf()">غيّر أيام الراحة بعد</label>' + (s.offOn ? offChips(s.off, 'shOff') : '') + '</div><div class="rep-err" id="shErr"></div><button class="btn pri" onclick="shSend()"' + (on ? '' : ' disabled') + '>' + (on ? 'احفظ الدوام لـ ' + (on == j.people.length ? 'الكل' : on == 1 ? 'موظف واحد' : on + ' موظفين') : 'اختر الموظفين أول') + '</button><div class="sub" style="margin-top:8px">التأخير ينحسب على الدوام الجديد من البصمة الجاية. البصمات اللي انسجلت ما تتغيّر.</div>';
   }
@@ -944,11 +994,11 @@ function empSave() {
 }
 function shSend() {
   const s = cf.sh, names = cf.data.people.filter(p => s.to[p.name]).map(p => p.name);
-  cfSend({ action: 'saveShift', names, start: s.start, end: s.end, off: s.offOn ? s.off : null }, 'shErr', r => { cf.msg = '✅ انحفظ الدوام من ' + s.start + ' إلى ' + s.end + ' (' + r.n + ')'; s.to = {}; });
+  cfSend({ action: 'saveShift', names, start: s.start, end: s.end, off: s.offOn ? s.off : null }, 'shErr', r => { cf.msg = '✅ انحفظ الدوام من ' + h12(s.start) + ' إلى ' + h12(s.end) + ' (' + r.n + ')'; s.to = {}; });
 }
 setInterval(() => { if (!document.hidden) loadInbox(); }, 3 * 60 * 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) loadInbox(); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'inbox') loadInbox(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tnSeen = null; loadInbox(); } });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', async e => { if (e.data === 'inbox') loadInbox(); else if (e.data && e.data.tone && e.ports[0]) e.ports[0].postMessage(!document.hidden && await playTone(toneId(e.data.tone))); });
 
 // ===== تقرير اليوم بعد الانصراف =====
 function pendingRep() { try { const p = JSON.parse(localStorage.getItem('st_rep') || 'null'); return p && Date.now() < p.exp ? p : null; } catch (e) { return null; } }
@@ -986,7 +1036,7 @@ async function loadSolo(rt) {
 function drawSolo() {
   $('who').textContent = 'أهلاً '; const b = document.createElement('b'); b.textContent = solo.name; $('who').appendChild(b);
   $('soloH').textContent = solo.sent ? 'وصل تقريرك اليوم ✅' : 'أهلاً ' + solo.name + ' 👋';
-  $('soloMsg').textContent = solo.sent ? 'أرسلته الساعة ' + solo.sent + '. مشكور، يعطيك العافية. إذا نسيت شي تقدر تعدّله لين نهاية اليوم.' : 'ما تحتاج بصمة. اكتب تقرير شغلك آخر كل يوم وأرسله من هنا.';
+  $('soloMsg').textContent = solo.sent ? 'أرسلته الساعة ' + h12(solo.sent) + '. مشكور، يعطيك العافية. إذا نسيت شي تقدر تعدّله لين نهاية اليوم.' : 'ما تحتاج بصمة. اكتب تقرير شغلك آخر كل يوم وأرسله من هنا.';
   $('soloBtn').textContent = solo.sent ? '✏️ عدّل تقرير اليوم' : '📝 اكتب تقرير اليوم';
   $('soloBtn').classList.remove('hide'); $('soloReps').classList.remove('hide');
 }
@@ -1000,7 +1050,7 @@ function openRep() {
   document.body.classList.toggle('rep-office', !!p.office);
   if (p.office) { $('rStatus').value = 'حاضر'; $('rPlace').value = p.place == 'عن بُعد' ? 'عن بُعد' : 'المكتب'; $('rSite').value = ''; }
   loadDraft();
-  $('repWho').textContent = old ? 'سجّلت انصراف ' + p.time + ' — اكتب اللي سويته اليوم (مطلوب)' : 'لازم تكتب التقرير أول، وبعده تبصم انصراف. بدون تقرير ما ينحسب انصرافك.';
+  $('repWho').textContent = old ? 'سجّلت انصراف ' + h12(p.time) + ' — اكتب اللي سويته اليوم (مطلوب)' : 'لازم تكتب التقرير أول، وبعده تبصم انصراف. بدون تقرير ما ينحسب انصرافك.';
   $('repBtn').textContent = old ? 'إرسال التقرير ✅' : 'إرسال التقرير وتسجيل الانصراف 👆';
   if (solo) { $('repWho').textContent = 'اكتب اللي سويته اليوم وأرسله'; $('repBtn').textContent = 'إرسال التقرير ✅'; }
   $('repErr').textContent = '';
@@ -1103,7 +1153,7 @@ async function loadReport(d) {
   try {
     const j = await getJSON('?action=report&token=' + encodeURIComponent(tok) + '&date=' + curDate);
     if (!j.ok) { if (j.auth) localStorage.removeItem('st_adm'); admMsg(j.error || 'صار خطأ'); return; }
-    curJ = j; curJAt = Date.now();
+    rep12(j); curJ = j; curJAt = Date.now();
     renderReport(j);
   } catch (e) { admMsg(esc(e && e.net ? e.message : 'صار خطأ: ' + (e && e.message || e)) + '<br><button class="btn pri" style="margin-top:12px" onclick="loadReport(curDate)">🔄 حاول مرة ثانية</button>', false); }
   finally { clearTimeout(slow); admLoading = false; }
@@ -1302,7 +1352,7 @@ function renderReport(j) {
   const list = j.list.slice().sort((a, b) => {
     const k = e => e.inT ? 0 : e.outT ? 1 : chkOnly(e) ? 1.2 : e.off ? 3 : e.noPunch ? 1.5 : e.notReg ? 4 : 2, ka = k(a), kb = k(b);
     if (ka != kb) return ka - kb;
-    return (a.inT ? a.inT.time : '').localeCompare(b.inT ? b.inT.time : '');
+    return (a.inT ? a.inT.k : '').localeCompare(b.inT ? b.inT.k : '');
   });
   // قوايم الأسماء اللي تفتح من الأرقام: كل موظف يطلع في مجموعة وحدة من الحاضرين أو الغايبين
   const isAbs = e => !e.inT && !e.outT && !e.off && !e.noPunch && !e.notReg && !chkOnly(e);
@@ -1342,7 +1392,7 @@ function renderReport(j) {
   // سجل كل بصمات اليوم بالترتيب
   const tl = [];
   list.forEach((e, i) => (e.punches || []).forEach(p => tl.push({ e, i, p })));
-  tl.sort((a, b) => a.p.time.localeCompare(b.p.time));
+  tl.sort((a, b) => a.p.k.localeCompare(b.p.k));
   h += '<details class="tl" open><summary>🕐 سجل بصمات اليوم من أوله لآخره (' + tl.length + ')</summary>' + (tl.length ? tl.map(({ e, i, p }) => {
     const c = p.kind == 'حضور' ? 'in' : p.kind == 'انصراف' ? 'out' : 'check';
     return '<div class="tl-row ' + c + '"><b class="tl-t">' + p.time + '</b><div><b>' + esc(e.name) + '</b> <span class="tl-k">' + p.kind + '</span>' + (p.method == 'نموذج' ? ' <small>(نموذج)</small>' : '') +
