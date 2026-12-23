@@ -170,6 +170,7 @@ body:not(.rep-office) .of-only{display:none!important}
   body.admin .foot{grid-column:1/-1}
 }
 @media (max-width:420px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.cf-del{margin-top:22px;padding-top:14px;border-top:1px solid #e2e8f0}.cf-del .btn{color:#b91c1c;background:#fef2f2}.cf-del .sub{margin-top:8px}
 .kpis.k3{grid-template-columns:repeat(3,1fr);margin:0 0 16px}
 .pv-card{max-width:860px;height:94vh}
 .pv-box{flex:1;min-height:0;overflow:auto;background:#94a3b8;padding:10px;touch-action:pan-x pan-y pinch-zoom}
@@ -855,13 +856,13 @@ function drawCf() {
   const j = cf.data, msg = cf.msg ? '<div class="cf-ok">' + cf.msg + '</div>' : ''; let h = '';
   if (!cf.boss) h = lvForm() + '<h4 class="cf-h">طلباتي</h4>' + (j.list.length ? j.list.map(lvCard).join('') : '<div class="empty">ما عندك طلبات إجازة</div>');
   else if (cf.tab == 0) {
-    const w = j.leaves.filter(l => l.st == 'بانتظار الموافقة'), a = j.leaves.filter(l => l.st == 'مقبولة' && l.to >= today()).sort((x, y) => x.from.localeCompare(y.from)), o = j.leaves.filter(l => !w.includes(l) && !a.includes(l));
+    const w = j.leaves.filter(l => l.st == 'بانتظار الموافقة'), a = j.leaves.filter(l => l.st == 'مقبولة' && l.to >= today() && j.people.some(p => p.name == l.name)).sort((x, y) => x.from.localeCompare(y.from)), o = j.leaves.filter(l => !w.includes(l) && !a.includes(l));
     h = (w.length ? '<h4 class="cf-h" style="margin-top:0">طلبات تنتظر ردك (' + w.length + ')</h4>' + w.map(lvCard).join('') : '') + '<h4 class="cf-h">إجازات مقبولة، الحالية والجاية (' + a.length + ')</h4>' + (a.map(lvCard).join('') || '<div class="empty">ما فيه إجازات</div>') +
       '<details class="tl"' + (cf.add ? ' open' : '') + ' ontoggle="if(cf)cf.add=this.open"><summary>➕ سجّل إجازة لموظف</summary>' + lvForm() + '</details>' + (o.length ? '<details class="tl"><summary>السابقة والمرفوضة (' + o.length + ')</summary>' + o.map(lvCard).join('') + '</details>' : '');
   } else if (cf.tab == 1) h = cf.edit ? empForm() : '<button class="btn pri" style="margin:0 0 12px" onclick="empEdit(-1)">➕ موظف جديد</button>' + j.people.map((p, i) => {
     const S = { active: ['ok', '✅ مفعّل'], pending: ['no', '🕓 ما فعّل للحين'], solo: ['', '🔗 رابط تقرير'], none: ['late', 'بدون رابط'], free: ['', 'بدون تطبيق'] }[p.st];
     return '<div class="cf-r"><b>' + esc(p.name) + '</b><div class="badges"><span class="bd ' + S[0] + '">' + S[1] + '</span><span class="bd">' + (p.punch ? '👆 يبصم' : 'بدون بصمة') + '</span><span class="bd">' + (p.report ? '📝 تقرير إجباري' : 'معفي من التقرير') + '</span></div><p>' + esc([p.cat, p.dept].filter(Boolean).join(' — ')) + '</p><small>الدوام ' + p.start + ' إلى ' + p.end + (p.off.length ? ' — الراحة: ' + p.off.join('، ') : '') + '</small><br><button class="lnk" onclick="empEdit(' + i + ')">✏️ تعديل</button>' + (p.link ? ' &nbsp; <button class="lnk" onclick="empCopy(' + i + ',this)">📋 انسخ ' + (p.st == 'solo' ? 'رابط التقرير' : 'رابط التفعيل') + '</button>' : '') + '</div>';
-  }).join('');
+  }).join('') + ((j.gone || []).length ? '<details class="tl"><summary>🗑️ المحذوفين (' + j.gone.length + ')</summary><div class="rep-err" id="gnErr"></div>' + j.gone.map((g, i) => '<div class="cf-r off-lv"><b>' + esc(g.name) + '</b><br><small>انحذف' + cfDay(g.at) + '</small><br><button class="lnk" onclick="empBack(' + i + ')">↩️ رجّعه</button></div>').join('') + '</details>' : '');
   else { const s = cf.sh, on = j.people.filter(p => s.to[p.name]).length;
     h = '<div class="rf"><label style="margin-top:0">لمين الدوام؟</label><div class="ppl"><button type="button" class="' + (on == j.people.length ? 'on' : '') + '" onclick="shPick(-1)">👥 الكل</button>' + j.people.map((p, i) => '<button type="button" class="' + (s.to[p.name] ? 'on' : '') + '" onclick="shPick(' + i + ')">' + esc(p.name) + '</button>').join('') + '</div><div class="cf-g"><div><label>بداية الدوام</label><input type="time" value="' + s.start + '" onchange="cf.sh.start=this.value"></div><div><label>نهاية الدوام</label><input type="time" value="' + s.end + '" onchange="cf.sh.end=this.value"></div></div><label class="cf-sw"><input type="checkbox"' + (s.offOn ? ' checked' : '') + ' onchange="cf.sh.offOn=this.checked;drawCf()">غيّر أيام الراحة بعد</label>' + (s.offOn ? offChips(s.off, 'shOff') : '') + '</div><div class="rep-err" id="shErr"></div><button class="btn pri" onclick="shSend()"' + (on ? '' : ' disabled') + '>' + (on ? 'احفظ الدوام لـ ' + (on == j.people.length ? 'الكل' : on == 1 ? 'موظف واحد' : on + ' موظفين') : 'اختر الموظفين أول') + '</button><div class="sub" style="margin-top:8px">التأخير ينحسب على الدوام الجديد من البصمة الجاية. البصمات اللي انسجلت ما تتغيّر.</div>';
   }
@@ -873,7 +874,17 @@ function empEdit(i) {
 }
 function empForm() {
   const v = cf.edit, s = k => ' value="' + esc(v[k]) + '" oninput="cf.edit.' + k + '=this.value"', sw = (k, t) => '<label class="cf-sw"><input type="checkbox"' + (v[k] ? ' checked' : '') + ' onchange="cf.edit.' + k + '=this.checked">' + t + '</label>';
-  return '<div class="rf"><label style="margin-top:0">اسم الموظف</label><input maxlength="60"' + s('name') + (v.isNew ? '' : ' disabled') + '><label>نوع الدوام</label><select onchange="cf.edit.cat=this.value">' + (cf.data.cats.includes(v.cat) ? '' : '<option value="">اختر</option>') + opts(cf.data.cats, v.cat) + '</select><label>الشركة أو القسم</label><input maxlength="80"' + s('dept') + '><div class="cf-g"><div><label>بداية الدوام</label><input type="time"' + s('start') + '></div><div><label>نهاية الدوام</label><input type="time"' + s('end') + '></div></div><label>أيام الراحة</label>' + offChips(v.off, 'empOff') + '<label>الإيميل (اختياري)</label><input type="email" dir="ltr"' + s('email') + '>' + sw('punch', '👆 يبصم حضور وانصراف') + sw('report', '📝 التقرير اليومي إجباري') + '</div><div class="rep-err" id="emErr"></div><button class="btn pri" onclick="empSave()">' + (v.isNew ? '➕ أضف الموظف' : '💾 احفظ التعديل') + '</button><button class="btn sec" onclick="cf.edit=null;drawCf()">رجوع</button>';
+  return '<div class="rf"><label style="margin-top:0">اسم الموظف</label><input maxlength="60"' + s('name') + (v.isNew ? '' : ' disabled') + '><label>نوع الدوام</label><select onchange="cf.edit.cat=this.value">' + (cf.data.cats.includes(v.cat) ? '' : '<option value="">اختر</option>') + opts(cf.data.cats, v.cat) + '</select><label>الشركة أو القسم</label><input maxlength="80"' + s('dept') + '><div class="cf-g"><div><label>بداية الدوام</label><input type="time"' + s('start') + '></div><div><label>نهاية الدوام</label><input type="time"' + s('end') + '></div></div><label>أيام الراحة</label>' + offChips(v.off, 'empOff') + '<label>الإيميل (اختياري)</label><input type="email" dir="ltr"' + s('email') + '>' + sw('punch', '👆 يبصم حضور وانصراف') + sw('report', '📝 التقرير اليومي إجباري') + '</div><div class="rep-err" id="emErr"></div><button class="btn pri" onclick="empSave()">' + (v.isNew ? '➕ أضف الموظف' : '💾 احفظ التعديل') + '</button><button class="btn sec" onclick="cf.edit=null;drawCf()">رجوع</button>' +
+    (v.isNew || v.name == 'ابراهيم' ? '' : '<div class="cf-del"><button class="btn sec" onclick="empDel(this)">🗑️ حذف الموظف</button><div class="sub">يختفي من القوايم وتتوقف بصمته وروابطه. بصماته وتقاريره القديمة تبقى محفوظة، وتقدر ترجّعه.</div></div>');
+}
+function empDel(b) {
+  const n = cf.edit.name;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '⚠️ متأكد؟ اضغط مرة ثانية لحذف ' + n; return; }
+  cfSend({ action: 'delEmp', name: n }, 'emErr', () => { cf.edit = null; delete cf.sh.to[n]; if (cf.lv.name == n) cf.lv.name = ''; cf.msg = '🗑️ انحذف ' + esc(n) + '. تقدر ترجّعه من "المحذوفين" تحت'; });
+}
+function empBack(i) {
+  const n = cf.data.gone[i].name;
+  cfSend({ action: 'backEmp', name: n }, 'gnErr', () => { cf.msg = '✅ رجع ' + esc(n) + ' ببصمته وروابطه القديمة'; });
 }
 const empOff = (w, b) => { flip(cf.edit.off, w); b.classList.toggle('on'); }, shOff = (w, b) => { flip(cf.sh.off, w); b.classList.toggle('on'); };
 function shPick(i) { const p = cf.data.people, t = cf.sh.to; if (i < 0) { const all = p.every(x => t[x.name]); p.forEach(x => t[x.name] = !all); } else t[p[i].name] = !t[p[i].name]; cf.msg = ''; drawCf(); }
