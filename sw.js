@@ -6,12 +6,12 @@ self.addEventListener('fetch', () => { });
 // التطبيق يسأل عن النسخة قبل ما يقول للسيرفر إن الجهاز جاهز للرسائل
 self.addEventListener('message', e => { if (e.data === 'ver' && e.ports[0]) e.ports[0].postMessage(2); });
 
-const URLS = { check: './?check=1', remind: './?reports=1', report: './?reports=1' };
+const URLS = { check: './?check=1', att: './?att=1', claim: './?reports=1', remind: './?reports=1', report: './?reports=1' };
 function show(n, silent) {
   const check = n.type == 'check';
   const o = { body: n.body, icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar', tag: check ? 'st-check' : n.id, data: { url: URLS[n.type] || './?inbox=1' } };
-  if (silent) { o.silent = true; if (silent === 'tone') { o.renotify = true; o.requireInteraction = check || n.type == 'remind'; } }
-  else { o.renotify = true; o.vibrate = check ? [500, 200, 500, 200, 900] : [300, 150, 300]; o.requireInteraction = check || n.type == 'remind'; }
+  if (silent) { o.silent = true; if (silent === 'tone') { o.renotify = true; o.requireInteraction = check || n.type == 'remind' || n.type == 'att'; } }
+  else { o.renotify = true; o.vibrate = check ? [500, 200, 500, 200, 900] : [300, 150, 300]; o.requireInteraction = check || n.type == 'remind' || n.type == 'att'; }
   return self.registration.showNotification(n.title, o);
 }
 // التطبيق مفتوح قدامه؟ يرن بالنغمة اللي اختارها، ونسكّت صوت الجوال عشان ما يرن مرتين

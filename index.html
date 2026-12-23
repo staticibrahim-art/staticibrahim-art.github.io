@@ -235,6 +235,18 @@ button.nt{cursor:pointer}
 .rf .cf-sw{display:flex;align-items:center;gap:10px;margin:0;padding:10px 0;font:700 15px 'Tajawal';cursor:pointer}.rf .cf-sw input{width:22px;height:22px;flex:none;margin:0}
 .cf-h{margin:16px 0 8px;font-size:15px;color:#334155}
 .cf-r.off-lv{opacity:.7}
+/* التذكير ومتابعته */
+#cfTabs{flex-wrap:wrap}#cfTabs button{flex:1 1 30%}
+.at-b{display:block;width:100%;text-align:right;border:1.5px solid #cbd5e1;border-radius:14px;background:#fff;padding:13px 14px;margin:0 0 9px;font:500 14px/1.6 'Tajawal';color:#475569;cursor:pointer}
+.at-b b{display:block;font-size:17px;color:#0f172a}.at-b.p{background:var(--bg1);border-color:var(--bg1);color:#dbeafe}.at-b.p b{color:#fff}
+.at-b:focus-visible{outline:3px solid #93c5fd}
+.at-t{font-size:18px;font-weight:800;color:#0f172a;margin:2px 0 4px;line-height:1.6}.at-s{color:#475569;font-size:14.5px;line-height:1.7;margin:0 0 12px}
+.at-p{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 14px}.at-p button{width:56px;height:52px;border:0;border-radius:14px;background:#eef2f9;color:var(--bg1);font:800 16px 'Tajawal';cursor:pointer}
+.at-p b{min-width:130px;text-align:center;font-size:30px;font-weight:800;color:#0f172a}
+.at-w{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.at-w button{min-height:56px;border:0;border-radius:14px;background:#eef2f9;color:var(--bg1);font:800 16px 'Tajawal';cursor:pointer}
+.at-box{margin:12px 0 0;border-color:#fdba74;background:#fff7ed}.at-box b{color:#9a3412;font-size:16px}
+.fl-c{border:1.5px solid #fdba74;background:#fff7ed;border-radius:14px;padding:12px 14px;margin:0 0 9px;font-size:14.5px;line-height:1.7}.fl-c b{font-size:16px}
+.fl-l{margin-top:8px;font-size:13px;line-height:1.7;color:#475569}
 /* البحث عن موظف */
 .fq{position:relative;margin:12px 0}
 .fq input{width:100%;box-sizing:border-box;min-height:48px;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 14px 10px 52px;font:inherit;font-size:16px;background:#fff;color:#0f172a;-webkit-appearance:none;appearance:none}
@@ -283,12 +295,18 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div class="ib-body" id="rvBody"></div>
   </div>
 </div>
+<div class="map-modal hide" id="atModal" onclick="if(event.target===this)closeAtt()">
+  <div class="map-card ib-card" style="height:auto">
+    <div class="map-head"><b id="atTitle">⏰ التذكير</b><button onclick="closeAtt()" aria-label="إغلاق">✕</button></div>
+    <div class="ib-body" id="atBody"></div>
+  </div>
+</div>
 <div class="map-modal hide" id="cfModal">
   <div class="map-card ib-card">
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
-    <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button><button onclick="cfTab(3)">🎵 النغمات</button></div>
+    <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button><button onclick="cfTab(3)">🎵 النغمات</button><button onclick="cfTab(4)">🔔 التذكير</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 52</div>
+    <div class="ver">نسخة التطبيق 53</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -330,10 +348,11 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
   <!-- شاشة البصمة -->
   <div class="card" id="punchView">
     <div class="seg">
-      <button id="bIn" class="in on" onclick="setType('in')">حضور</button>
-      <button id="bChk" class="check" onclick="setType('check')">📍 اثبت حضورك</button>
-      <button id="bOut" class="out" onclick="setType('out')">انصراف</button>
+      <button id="bIn" class="in on" onclick="attX=null;setType('in')">حضور</button>
+      <button id="bChk" class="check" onclick="attX=null;setType('check')">📍 اثبت حضورك</button>
+      <button id="bOut" class="out" onclick="attX=null;setType('out')">انصراف</button>
     </div>
+    <button type="button" class="at-b at-box hide" id="atBox" onclick="openAtt()"></button>
     <div class="fpwrap">
       <button class="fp in idle" id="fp" onclick="punch()" aria-label="بصمة">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11c0 3.5-1 6.5-2.8 9"/><path d="M8.5 5.2A7 7 0 0 1 19 11c0 1.4-.1 2.8-.4 4.1"/><path d="M5 9a7 7 0 0 1 1.4-2.6"/><path d="M5 13c0-1 .1-2 .3-3"/><path d="M15.5 11c0 3-.6 5.8-1.7 8.3"/><path d="M8.5 11a3.5 3.5 0 0 1 7 0"/><path d="M6.5 16.5c.5-1.6.8-3.5.8-5.5"/><path d="M18 18.5c.2-.6.4-1.3.5-2"/></svg>
@@ -554,6 +573,7 @@ function setType(t) {
   $('bIn').classList.toggle('on', t == 'in'); $('bOut').classList.toggle('on', t == 'out'); $('bChk').classList.toggle('on', t == 'check');
   $('fp').className = 'fp idle ' + t + (pos ? '' : ' nogeo');
   $('hint').textContent = t == 'in' ? 'اضغط وسجّل حضورك بالبصمة أو رمز القفل' : t == 'check' ? (getLog().some(x => x.type == 'in') ? '📍 اضغط وأثبت إنك في الدوام بالبصمة أو رمز القفل' : '⚠️ هذا إثبات تواجد بس، مو تسجيل حضور. إذا ما بصمت حضور اليوم اضغط "حضور" أول') : 'اضغط وسجّل انصرافك بالبصمة أو رمز القفل';
+  if (attOn(t)) $('hint').textContent = attX.still ? '💼 اضغط على البصمة وأثبت إنك لسه على راس العمل' : 'اضغط على البصمة، ونرسل للإدارة إنك ' + (t == 'in' ? 'وصلت ' : 'طلعت ') + h12(attX.claim);
 }
 
 function showRes(ok, title, sub) {
@@ -563,6 +583,9 @@ function showRes(ok, title, sub) {
   if (navigator.vibrate) navigator.vibrate(ok ? 80 : [60, 60, 60]);
 }
 
+// رد الموظف على التذكير، ينرسل مع البصمة نفسها
+let attX = null;
+const attOn = t => attX && attX.day == today() && attX.type == t;
 async function punch() {
   if (busy) return;
   if (!window.PublicKeyCredential) { showRes(false, 'هذا المتصفح ما يدعم البصمة', 'افتح الرابط من Chrome أو Safari'); return; }
@@ -572,7 +595,7 @@ async function punch() {
     return;
   }
   // التقرير أول، وبعده بصمة الانصراف
-  const rep = type == 'out' ? readyRep() : null;
+  const rep = type == 'out' ? readyRep() : null, xa = attOn(type) ? attX : null;
   if (type == 'out' && !rep && (pendingRep() || (repNeed && repNeed.need))) { openRep(); return; }
   if (!chOk()) {
     showRes(false, 'لحظة...', 'قاعد أجهّز الاتصال، انتظر شوي');
@@ -591,17 +614,17 @@ async function punch() {
     const a = await navigator.credentials.get({ publicKey: opts });
     $('sub').textContent = 'جاري التسجيل...';
     const p = pos && Date.now() - pos.t < 120000 ? pos : null;
-    const r = await postJSON({ action: 'punch', type, credId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature), lat: p ? p.lat : null, lng: p ? p.lng : null, acc: p ? p.acc : null, report: rep || undefined });
+    const r = await postJSON({ action: 'punch', type, credId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature), lat: p ? p.lat : null, lng: p ? p.lng : null, acc: p ? p.acc : null, report: rep || undefined, claim: xa && xa.claim || undefined, still: xa && xa.still || undefined });
     if (r.needReport) { setNeed(r); setType('out'); openRep(); $('repErr').textContent = 'انصرافك ما تسجّل للحين. اكتب التقرير أول.'; return; }
     if (!r.ok) throw new Error(r.error || 'صار خطأ');
     if (!store.cred) localStorage.setItem('st_cred', b64u(a.rawId));
     localStorage.setItem('st_name', r.name); $('who').innerHTML = 'أهلاً<b>' + r.name + '</b>';
     if (r.admin) { localStorage.setItem('st_admin', '1'); enableAdmin(); if (localStorage.getItem('st_adm')) loadReport(curDate); }
-    if (r.type == 'out') { if (r.repSaved) clearRep(); loadNeed(); }
+    if (r.type == 'out' && r.repSaved) clearRep(); if (xa) attX = null; loadNeed();
     if (r.repOnly) { showRes(true, 'تم إرسال تقرير اليوم ✅', 'انصرافك مسجّل من قبل الساعة ' + h12(r.time)); renderLog(); return; }
     if (!r.dup) { const l = getLog(); l.push({ type: r.type, time: r.time, late: r.late, hours: r.hours }); localStorage.setItem(logKey(), JSON.stringify(l)); }
-    const sub = r.dup ? 'أنت مسجّل قبل دقايق' : (r.type == 'in' ? (r.late > 0 ? 'متأخر ' + r.late + ' دقيقة' : 'على وقتك 👏') : (r.hours ? 'ساعات العمل: ' + r.hours : '')) + (p ? '' : ' — ⚠️ تسجّل بدون موقع');
-    if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + h12(r.time) + ' 📍', r.resp != null ? 'مشكور، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'تسجّل موقعك'); renderLog(); if (!getLog().some(x => x.type == 'in')) $('resS').textContent += ' — ⚠️ إذا ما سجلت حضور اليوم، اضغط على البصمة مرة ثانية الحين عشان تسجّله'; return; }
+    const sub = r.dup ? 'أنت مسجّل قبل دقايق' : (r.type == 'in' ? (r.late > 0 ? 'متأخر ' + r.late + ' دقيقة' : 'على وقتك 👏') : (r.hours ? 'ساعات العمل: ' + r.hours : '')) + (p ? '' : ' — ⚠️ تسجّل بدون موقع') + (!xa || !xa.claim || r.dup ? '' : r.claim ? ' — ووصل للإدارة إنك ' + (r.type == 'in' ? 'وصلت ' : 'طلعت ') + h12(xa.claim) : ' — الوقت اللي كتبته ما انقبل، كلّم الإدارة');
+    if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + h12(r.time) + ' 📍', xa ? 'الله يعطيك العافية، بنذكّرك بالانصراف بعد ساعة' : r.resp != null ? 'مشكور، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'تسجّل موقعك'); renderLog(); if (!getLog().some(x => x.type == 'in')) $('resS').textContent += xa ? '' : ' — ⚠️ إذا ما سجلت حضور اليوم، اضغط على البصمة مرة ثانية الحين عشان تسجّله'; return; }
     showRes(true, (r.type == 'in' ? 'تم تسجيل حضورك ' : 'تم تسجيل انصرافك ') + h12(r.time), sub + (r.repSaved ? ' — وصل تقريرك ✅' : ''));
     renderLog();
     if (r.type == 'in' && !r.dup && parseInt(r.time, 10) < 12) showMorning(r.name, 'تم تسجيل حضورك ' + h12(r.time), sub);
@@ -890,12 +913,12 @@ async function markRead() {
 }
 function drawInbox() {
   $('ibList').innerHTML = !ib ? '<div class="adm-msg">جاري التحميل...</div>' : !ib.list.length ? '<div class="adm-msg">ما عندك إشعارات للحين</div>' : ib.list.map((x, i) => {
-    const go = x.ref && (x.ref[0] != 'l' || isBoss()) ? 'ref' : x.type == 'check' && x.at.slice(0, 10) == today() ? 'check' : x.type == 'report' || x.type == 'remind' || (x.type == 'punch' && isBoss()) ? 'rep' : '', tg = go ? 'button' : 'div';
+    const go = x.ref && (x.ref[0] != 'l' || isBoss()) ? 'ref' : x.type == 'check' && x.at.slice(0, 10) == today() ? 'check' : x.type == 'att' && x.at.slice(0, 10) == today() ? 'att' : x.type == 'report' || x.type == 'remind' || (x.type == 'punch' && isBoss()) ? 'rep' : '', tg = go ? 'button' : 'div';
     return '<' + tg + ' class="nt' + (x.read ? '' : ' new') + '"' + (go == 'ref' ? ' onclick="ibRef(' + i + ')"' : go ? ' onclick="ibGo(\'' + go + '\',\'' + x.at.slice(0, 10) + '\')"' : '') + '><b>' + esc(x.title) + '</b><span>' + esc(x.body) + '</span><small>' + when(x.at) + '</small></' + tg + '>';
   }).join('');
 }
-function ibRef(i) { const [k, day, n] = ib.list[i].ref.split('|'); closeInbox(); if (k == 'l') { if (isBoss()) openCf(true); return; } openReps(n || '', day); }
-function ibGo(k, day) { closeInbox(); if (k == 'check') { checkMode = true; if (document.body.classList.contains('admin') && !isWide()) tab('p'); setType('check'); window.scrollTo(0, 0); return; } curDate = day; if (isWide()) openAdmin(); else tab('a'); }
+function ibRef(i) { const [k, day, n] = ib.list[i].ref.split('|'); closeInbox(); if (k == 'l') { if (isBoss()) openCf(true); return; } if (k == 'c') { ibGo('rep', day); return; } openReps(n || '', day); }
+function ibGo(k, day) { closeInbox(); if (k == 'att') { if (solo) openRep(); else openAtt(); return; } if (k == 'check') { checkMode = true; if (document.body.classList.contains('admin') && !isWide()) tab('p'); setType('check'); window.scrollTo(0, 0); return; } curDate = day; if (isWide()) openAdmin(); else tab('a'); }
 function openInbox(t) { ibOpen = true; $('ibModal').classList.remove('hide'); $('ibTabs').classList.toggle('hide', !isBoss()); ibTab(t || 1); loadInbox(); }
 function closeInbox() { ibOpen = false; $('ibModal').classList.add('hide'); }
 function ibTab(n) {
@@ -980,7 +1003,7 @@ function drawReps() {
     const bub = x.thread.map(t => { const emp = t.kind == 'رد'; return '<div class="bub ' + (emp ? 'me' : t.kind == 'اعتراض' ? 'obj' : t.kind == 'طلب توضيح' ? 'ask' : '') + '"><small><b>' + esc(t.from) + '</b> — ' + esc(t.kind) + ' — ' + when(t.at) + '</small><span>' + esc(t.text || (t.kind == 'اعتماد' ? '✅ تم اعتماد التقرير' : '')) + '</span></div>'; }).join('');
     const box = (ph, btns) => '<div class="rf"><textarea id="rvT' + i + '" rows="2" maxlength="1000" style="margin-top:10px" placeholder="' + ph + '" oninput="rvDraft[rvKey(' + i + ')]=this.value">' + esc(rvDraft[rvKey(i)] || '') + '</textarea></div><div class="rep-err" id="rvE' + i + '"></div><div class="rv-act" id="rvA' + i + '">' + btns + '</div>', b = (c, a, t) => '<button class="' + c + '" onclick="rvSend(' + i + ',\'' + a + '\')">' + t + '</button>';
     const act = rv.name ? (j.boss ? box('اكتب ملاحظتك أو سبب الاعتراض', b('ok', 'ok', '✅ اعتمد') + b('obj', 'obj', '⚠️ اعترض') + b('ask', 'ask', '❓ اطلب توضيح') + b('', 'note', '💬 تعليق')) : '') : box('اكتب ردك أو اعتراضك على الملاحظة', '<button class="ok" style="grid-column:1/-1" onclick="rvSend(' + i + ',\'reply\')">↩️ إرسال الرد</button>');
-    return '<details class="rv" id="rv' + i + '"' + (rv.focus ? (rv.focus == x.date ? ' open' : '') : wait ? ' open' : '') + '><summary>' + h + '<small>' + h12(r.time) + (r.pct !== '' ? ' — إنجاز ' + esc(pct100(r.pct)) : '') + (x.thread.length ? ' — 💬 ' + x.thread.length : '') + '</small></div><div class="badges">' + (wait ? '<span class="bd chk">' + (rv.name ? '↩️ فيه رد' : 'ينتظر ردك') + '</span>' : '') + apTag(r.appr) + '</div></summary><div class="rv-b"><div class="det">' + row('المهام المنجزة', r.tasks) + row('مكان العمل', [r.place, r.site].filter(Boolean).join(' — ')) + row('العوائق', r.obs) + row('خطة بكرة', r.plan) + (/^https?:/.test(r.photo) ? '<p><a href="' + esc(r.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + '</div>' + bub + act + '</div></details>';
+    return '<details class="rv" id="rv' + i + '"' + (rv.focus ? (rv.focus == x.date ? ' open' : '') : wait ? ' open' : '') + '><summary>' + h + '<small>' + h12(r.time) + (r.pct !== '' ? ' — إنجاز ' + esc(pct100(r.pct)) : '') + (x.thread.length ? ' — 💬 ' + x.thread.length : '') + '</small></div><div class="badges">' + (wait ? '<span class="bd chk">' + (rv.name ? '↩️ فيه رد' : 'ينتظر ردك') + '</span>' : '') + apTag(r.appr) + '</div></summary><div class="rv-b"><div class="det">' + row('المهام المنجزة', r.tasks) + row('مكان العمل', [r.place, r.site].filter(Boolean).join(' — ')) + row('العوائق', r.obs) + row('خطة بكرة', r.plan) + (/^https?:/.test(r.photo) ? '<p><a href="' + esc(r.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + (folLines(x.fol) ? '<div class="fl-l">' + folLines(x.fol) + '</div>' : '') + '</div>' + bub + act + '</div></details>';
   }).join('') : '<div class="empty">ما فيه تقارير في هذا الشهر</div>');
   const k = j.days.findIndex(x => x.date == rv.focus); if (k > 0 && $('rv' + k)) $('rv' + k).scrollIntoView({ block: 'start' });
 }
@@ -1007,6 +1030,8 @@ const NAV = [
   [() => shown('mapModal'), () => closeMap()],
   [() => shown('rvModal'), () => closeReps()],
   [() => shown('ibModal'), () => closeInbox()],
+  [() => shown('atModal') && !!atStep, () => { atStep = ''; drawAtt(); }],
+  [() => shown('atModal'), () => closeAtt()],
   [() => shown('cfModal') && cf && cf.edit, () => { cf.edit = null; cf.msg = ''; drawCf(); $('cfBody').scrollTop = 0; }],
   [() => shown('cfModal'), () => closeCf()],
   [() => shown('repView'), () => closeRep()],
@@ -1032,6 +1057,95 @@ window.addEventListener('popstate', e => {
 history.replaceState({ d: 0 }, '');
 document.querySelectorAll('.map-head').forEach(h => h.insertAdjacentHTML('afterbegin', '<button type="button" class="bk" onclick="goBack()">→ رجوع</button>'));
 { const o = new MutationObserver(navLater); [...document.querySelectorAll('.map-modal'), $('repView'), $('adminView')].forEach(x => o.observe(x, { attributes: true, attributeFilter: ['class'] })); }
+// ===== تذكير البصمة والتقرير: الموظف يرد من هنا =====
+let att = null, atStep = '', atT = 0, atErr = '', atBusy = false, atAt = 0;
+const nowMin = () => { const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' }).split(':'); return +h * 60 + +m; };
+const t2m = t => { const [h, m] = String(t).split(':'); return +h * 60 + +m; }, m2t = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+// وش الناقص على الموظف الحين؟
+function attCase() {
+  const a = att, n = nowMin(); if (!a || a.day != today() || a.off) return '';
+  if (a.punch && !a.st) return n >= t2m(a.start) && n < t2m(a.end) ? 'in' : '';
+  if (a.punch && a.st == 'in') return n >= t2m(a.end) ? 'out' : a.late > 0 && !a.claims.in ? 'late' : '';
+  return a.need && !a.rep && (a.punch || n >= t2m(a.end)) ? 'rep' : '';
+}
+function setAtt(a) { if (!a) return; att = a; atAt = Date.now(); drawAtBox(); if (shown('atModal') && !atStep) drawAtt(); }
+function drawAtBox() {
+  const k = attCase(), b = $('atBox'), a = att; b.classList.toggle('hide', !k || k == 'rep' && !!pendingRep()); if (!k) return;
+  b.innerHTML = { in: '<b>⏰ دوامك بدا ' + h12(a.start) + ' وما بصمت</b>' + (a.eta ? 'قلت إنك توصل ' + h12(a.eta) : 'وصلت؟ نسيت تبصم؟ في الطريق؟ اضغط هنا'), out: '<b>⏰ دوامك خلص ' + h12(a.end) + '</b>خلصت ولا لسه على راس العمل؟ اضغط هنا', rep: '<b>📝 باقي تقرير اليوم</b>اضغط هنا', late: '<b>✋ وصلت بدري ونسيت تبصم؟</b>انحسب عليك تأخير ' + a.late + ' دقيقة. اضغط واكتب متى وصلت' }[k];
+}
+function openAtt() { atStep = ''; atErr = ''; $('atModal').classList.remove('hide'); drawAtt(); if (!att || Date.now() - atAt > 20000) loadNeed(); }
+function closeAtt() { $('atModal').classList.add('hide'); atStep = ''; }
+function atRange() { const a = att, k = attCase(); return k == 'out' ? [a.lastIn ? t2m(a.lastIn) + 1 : 0, nowMin() - 1] : [Math.max(0, t2m(a.start) - 180), (k == 'late' ? t2m(a.lastIn) : nowMin()) - 1]; }
+function drawAtt() {
+  const a = att, k = attCase(), b = (c, fn, t, x) => '<button type="button" class="at-b ' + c + '" onclick="' + fn + '"' + (atBusy ? ' disabled' : '') + '><b>' + t + '</b>' + x + '</button>', err = '<div class="rep-err" id="atErr">' + esc(atErr) + '</div>';
+  let h;
+  if (!a) h = '<div class="adm-msg">جاري التحميل...</div>' + err;
+  else if (atStep == 'way') h = '<div class="at-t">كم باقي وتوصل؟</div><div class="at-s">ما بيجيك تذكير ثاني لين هالوقت، والإدارة تعرف إنك في الطريق.</div><div class="at-w">' + [[15, 'ربع ساعة'], [30, 'نص ساعة'], [60, 'ساعة']].map(x => '<button type="button" onclick="atWay(' + x[0] + ')"' + (atBusy ? ' disabled' : '') + '>' + x[1] + '</button>').join('') + '</div>' + err;
+  else if (atStep == 'forgot') h = '<div class="at-t">' + (k == 'out' ? 'متى طلعت؟' : 'متى وصلت؟') + '</div><div class="at-s">' + (k == 'late' ? 'بصمتك ' + h12(a.lastIn) + ' تبقى مثل ما هي.' : 'بصمتك تنسجل بوقتها الحقيقي الحين.') + ' والوقت اللي تكتبه يروح للإدارة، إذا اعتمدته انحسب لك.</div><div class="at-p"><button type="button" onclick="atMove(5)" aria-label="زوّد خمس دقايق">+5</button><b id="atClock" aria-live="polite">' + h12(m2t(atT)) + '</b><button type="button" onclick="atMove(-5)" aria-label="نقّص خمس دقايق">−5</button></div>' + err + '<button class="btn pri" onclick="atForgot()"' + (atBusy ? ' disabled' : '') + '>' + (k == 'late' ? '📤 أرسل الوقت للإدارة' : k == 'out' ? '👆 كمّل وابصم انصراف' : '👆 ابصم الحين وأرسل الوقت') + '</button>';
+  else if (k == 'in') h = '<div class="at-t">دوامك بدا ' + h12(a.start) + ' وللحين ما بصمت حضور</div><div class="at-s">' + (a.eta ? 'قلت إنك توصل ' + h12(a.eta) + '. وصلت؟' : 'وش وضعك الحين؟') + '</div>' + b('p', "atPunch('in')", '👆 وصلت، أبصم الحين', 'تنسجل بصمتك بوقتها') + b('', "atGo('forgot')", '✋ أنا على راس العمل ونسيت أبصم', 'تكتب متى وصلت، والإدارة تعتمد الوقت') + b('', "atGo('way')", '🚗 في الطريق', 'نذكّرك وقت ما توصل') + err;
+  else if (k == 'out') h = '<div class="at-t">دوامك خلص ' + h12(a.end) + ' وما بصمت انصراف</div><div class="at-s">خلصت ولا لسه؟</div>' + b('p', "atPunch('out')", '👆 خلصت، أبصم انصراف', a.need ? 'تكتب التقرير أول، وبعده البصمة' : 'تنسجل بصمتك بوقتها') + b('', 'atStill()', '💼 لسه على راس العمل', 'تبصم تثبت وجودك، ونذكّرك بعد ساعة') + b('', "atGo('forgot')", '✋ انصرفت ونسيت أبصم', 'تكتب متى طلعت، والإدارة تعتمد الوقت') + err;
+  else if (k == 'rep') h = '<div class="at-t">باقي تقرير اليوم</div><div class="at-s">ياخذ منك دقيقتين.</div>' + b('p', 'closeAtt();openRep()', '📝 أكتبه الحين', 'وينرسل للإدارة على طول') + b('', 'atLater()', '⏳ ذكّرني بعد نص ساعة', 'يوصلك تنبيه على الجوال') + err;
+  else if (k == 'late') h = '<div class="at-t">بصمت ' + h12(a.lastIn) + ' وانحسب تأخير ' + a.late + ' دقيقة</div><div class="at-s">إذا وصلت قبلها ونسيت تبصم، اكتب متى وصلت والإدارة تراجعه.</div>' + b('p', "atGo('forgot')", '✋ وصلت من قبل ونسيت أبصم', 'بصمتك تبقى بوقتها') + err;
+  else h = '<div class="at-t">كل شي تمام ✅</div><div class="at-s">' + (Object.values(a.claims).some(c => c.st == 'ينتظر الاعتماد') ? 'الوقت اللي كتبته عند الإدارة، ينتظر الاعتماد.' : 'ما عليك شي ناقص الحين.') + '</div>' + err;
+  $('atBody').innerHTML = h; navLater();
+}
+function atGo(s) { atStep = s; atErr = ''; if (s == 'forgot') { const [lo, hi] = atRange(), w = t2m(attCase() == 'out' ? att.end : att.start); atT = Math.max(lo, Math.min(hi, w)); } drawAtt(); }
+function atMove(d) { const [lo, hi] = atRange(); atT = Math.max(lo, Math.min(hi, atT + d)); $('atClock').textContent = h12(m2t(atT)); }
+function atPunch(t, x) { attX = x ? Object.assign({ day: today(), type: t }, x) : null; closeAtt(); if (document.body.classList.contains('admin') && !isWide()) tab('p'); setType(t); window.scrollTo(0, 0); punch(); }
+const atStill = () => atPunch('check', { still: true });
+function atForgot() { if (attCase() == 'late') atSend({ act: 'claim', claim: m2t(atT) }, () => { atStep = ''; }); else atPunch(attCase(), { claim: m2t(atT) }); }
+const atWay = m => atSend({ act: 'way', min: m }, r => { closeAtt(); showRes(true, 'توصل بالسلامة 🚗', 'بنذكّرك تبصم ' + h12((r.att || att).eta || m2t(nowMin() + m))); });
+const atLater = () => atSend({ act: 'later' }, r => { closeAtt(); showRes(true, 'تمام، بنذكّرك ' + h12(r.at || m2t(nowMin() + 30)), 'لا تنسى تقرير اليوم'); });
+async function atSend(d, done) {
+  if (atBusy) return; atBusy = true; atErr = 'جاري الإرسال...'; drawAtt();
+  const key = 'att' + today() + JSON.stringify(d), mid = rvMid[key] = rvMid[key] || Date.now() + '-' + Math.random().toString(36).slice(2);
+  try { const r = await postJSON(Object.assign({ action: 'attAct', credId: store.cred, mid }, d)); if (!r.ok) throw new Error(r.error); delete rvMid[key]; atErr = ''; atBusy = false; done(r); setAtt(r.att); if (shown('atModal')) drawAtt(); }
+  catch (e) { atBusy = false; atErr = 'ما انرسل: ' + (e && e.message || e); drawAtt(); }
+}
+setInterval(drawAtBox, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - atAt > 120000) loadNeed(); });
+// ===== متابعة التذكير في تقرير الإدارة =====
+const FW = 'ينتظر الاعتماد';
+function folSay(x) {
+  const i = x.kind == 'حضور', t = h12;
+  if (x.ev == 'تنبيه') return i ? '🔔 وصله تذكير إنه ما بصم حضور' : x.kind == 'انصراف' ? '🔔 وصله تذكير إنه ما بصم انصراف' : '🔔 وصله تذكير بالتقرير';
+  if (x.ev == 'ما رد') return i ? '❌ ما رد على تذكير الحضور' : x.kind == 'انصراف' ? '❌ ما رد على تذكير الانصراف' : '❌ ما رد على تذكير التقرير';
+  if (x.ev == 'في الطريق') return '🚗 في الطريق، قال يوصل ' + t(x.claim);
+  if (x.ev == 'على راس العمل') return '💼 لسه على راس العمل، أثبت بالبصمة';
+  if (x.ev == 'نسي') return '✋ نسي يبصم ' + x.kind + ': بصم ' + t(x.punch) + '، ويقول ' + (i ? 'وصل ' : 'طلع ') + t(x.claim) + (x.st == 'معتمد' ? ' — ✅ معتمد' : x.st == FW ? ' — 🕓 ينتظر الاعتماد' : ' — ما انعتمد');
+  return '';
+}
+const folLines = l => (l || []).filter(x => x.ev != 'تنبيه').map(x => '<div>' + h12(x.t) + ' — ' + esc(folSay(x)) + '</div>').join('');
+function folBox(list) {
+  const all = []; list.forEach(e => (e.fol || []).forEach(x => all.push({ n: e.name, x }))); if (!all.length) return '';
+  const w = all.filter(o => o.x.ev == 'نسي' && o.x.st == FW); all.sort((a, b) => a.x.t.localeCompare(b.x.t));
+  return (w.length ? '<h4 class="cf-h">✋ أوقات تنتظر ' + (isBoss() ? 'اعتمادك' : 'الاعتماد') + ' (' + w.length + ')</h4>' + w.map(o => '<div class="fl-c"><b>' + esc(o.n) + '</b><br>بصم ' + o.x.kind + ' ' + h12(o.x.punch) + '، ويقول ' + (o.x.kind == 'حضور' ? 'وصل ' : 'طلع ') + h12(o.x.claim) + ' ونسي يبصم' + (isBoss() ? '<div class="rep-err" id="f' + o.x.id + '"></div><div class="rv-act"><button class="ok" onclick="folSend(\'' + o.x.id + '\',\'ok\',this)">✅ أعتمد ' + h12(o.x.claim) + '</button><button onclick="folSend(\'' + o.x.id + '\',\'no\',this)">ما أعتمده</button></div>' : '') + '</div>').join('') : '') +
+    '<details class="tl"' + (w.length ? '' : ' open') + '><summary>🔔 متابعة التذكير (' + all.length + ')</summary>' + all.map(o => '<div class="tl-row check"><b class="tl-t">' + h12(o.x.t) + '</b><div><b>' + esc(o.n) + '</b><div>' + esc(folSay(o.x)) + '</div></div></div>').join('') + '</details>';
+}
+async function folSend(id, act, b) {
+  const err = $('f' + id), bs = [...b.parentNode.children], tok = admTok(); if (!tok) { err.textContent = 'انتهت الجلسة، افتح التقارير ببصمتك مرة ثانية'; return; }
+  bs.forEach(x => x.disabled = true); err.style.color = '#475569'; err.textContent = 'جاري الحفظ...';
+  try { const r = await postJSON({ action: 'folAct', token: tok, id, act }); if (!r.ok) throw new Error(r.error); await loadReport(curDate); }
+  catch (e) { err.style.color = ''; err.textContent = 'ما انحفظ: ' + (e && e.message || e); bs.forEach(x => x.disabled = false); }
+}
+// نفس المتابعة في ملف التقرير، بالفصحى
+function folPdf(e) {
+  const f = t => String(t).replace(/\s*ص$/, ' صباحًا').replace(/\s*م$/, ' مساءً'), l = e.fol || [], has = (ev, k) => l.some(x => x.ev == ev && x.kind == k), out = [];
+  if (e.inT && has('تنبيه', 'حضور') && !has('نسي', 'حضور')) out.push('سجّل حضوره بالبصمة الساعة ' + f(e.inT.time) + ' بعد تنبيهه.');
+  l.forEach(x => { if (x.txt && !(x.ev == 'ما رد' && (x.kind == 'حضور' ? e.inT : x.kind == 'انصراف' ? e.outT : e.report))) out.push(x.txt); });
+  if (e.outT && has('تنبيه', 'انصراف') && !has('نسي', 'انصراف')) out.push('سجّل انصرافه بالبصمة الساعة ' + f(e.outT.time) + ' بعد تنبيهه.');
+  return out.join(' ');
+}
+// إعدادات التذكير
+function remForm() {
+  const v = cf.rm = cf.rm || Object.assign({}, cf.data.remind), sw = (k, t) => '<label class="cf-sw"><input type="checkbox"' + (v[k] ? ' checked' : '') + ' onchange="cf.rm.' + k + '=this.checked;drawCf()">' + t + '</label>', u = n => n == 60 ? 'ساعة' : n + (n > 10 ? ' دقيقة' : ' دقايق'),
+    sel = (k, t, a, f) => '<label>' + t + '</label><select onchange="cf.rm.' + k + '=+this.value">' + (a.includes(v[k]) ? a : a.concat(v[k]).sort((x, y) => x - y)).map(n => '<option value="' + n + '"' + (n == v[k] ? ' selected' : '') + '>' + f(n) + '</option>').join('') + '</select>', M = [5, 10, 15, 20, 30, 45, 60];
+  return '<div class="rf"><div class="sub" style="text-align:right">يوصل للموظف على جواله إذا نسي يبصم أو يرسل تقريره. اللي في إجازة أو راحة ما يوصله، والمعفي من التقرير ما يوصله تذكير التقرير.</div>' +
+    sw('in', '☀️ تذكير بصمة الحضور') + (v.in ? sel('inMin', 'بعد بداية الدوام بـ', M, u) : '') + sw('out', '🌙 تذكير بصمة الانصراف') + (v.out ? sel('outMin', 'بعد نهاية الدوام بـ', M, u) : '') + sw('rep', '📝 تذكير التقرير بعد الدوام') +
+    sel('times', 'كم مرة نذكّره؟', [1, 2, 3, 4], n => n == 1 ? 'مرة وحدة' : n == 2 ? 'مرتين' : n + ' مرات') + sel('gap', 'بين كل تذكير والثاني', [10, 15, 20, 30, 45, 60], u) + sw('tell', '📣 بلّغني إذا ما رد') +
+    '</div><div class="rep-err" id="rmErr"></div><button class="btn pri" onclick="remSave()">💾 احفظ التذكير</button>';
+}
+function remSave() { const v = Object.assign({}, cf.rm); cfSend({ action: 'setRemind', remind: v }, 'rmErr', () => { cf.rm = null; cf.msg = '✅ انحفظت إعدادات التذكير'; }); }
 // ===== الإعدادات والإجازات =====
 let cf = null;
 const LK = ['إجازة سنوية', 'إجازة مرضية', 'إجازة اضطرارية', 'إجازة أخرى'], WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -1084,6 +1198,7 @@ function drawCf() {
     return '<div class="cf-r" data-n="' + esc(p.name) + '"><b>' + esc(p.name) + '</b><div class="badges"><span class="bd ' + S[0] + '">' + S[1] + '</span><span class="bd">' + (p.punch ? '👆 يبصم' : 'بدون بصمة') + '</span><span class="bd">' + (p.report ? '📝 تقرير إجباري' : 'معفي من التقرير') + '</span></div><p>' + esc([p.cat, p.dept].filter(Boolean).join(' — ')) + '</p><small>الدوام ' + h12(p.start) + ' إلى ' + h12(p.end) + (p.off.length ? ' — الراحة: ' + p.off.join('، ') : '') + '</small><br><button class="lnk" onclick="empEdit(' + i + ')">✏️ تعديل</button>' + (p.link ? ' &nbsp; <button class="lnk" onclick="empCopy(' + i + ',this)">📋 انسخ ' + (p.st == 'solo' ? 'رابط التقرير' : 'رابط التفعيل') + '</button>' : '') + '</div>';
   }).join('') + ((j.gone || []).length ? '<details class="tl"><summary>🗑️ المحذوفين (' + j.gone.length + ')</summary><div class="rep-err" id="gnErr"></div>' + j.gone.map((g, i) => '<div class="cf-r off-lv"><b>' + esc(g.name) + '</b><br><small>انحذف ' + cfDay(g.at) + '</small><br><button class="lnk" onclick="empBack(' + i + ')">↩️ رجّعه</button></div>').join('') + '</details>' : '');
   else if (cf.tab == 3) h = toneForm();
+  else if (cf.tab == 4) h = remForm();
   else { const s = cf.sh, on = j.people.filter(p => s.to[p.name]).length;
     h = '<div class="rf"><label style="margin-top:0">لمين الدوام؟</label><div class="ppl"><button type="button" class="' + (on == j.people.length ? 'on' : '') + '" onclick="shPick(-1)">👥 الكل</button>' + j.people.map((p, i) => '<button type="button" class="' + (s.to[p.name] ? 'on' : '') + '" onclick="shPick(' + i + ')">' + esc(p.name) + '</button>').join('') + '</div><div class="cf-g"><div><label>بداية الدوام</label><input type="time" value="' + s.start + '" onchange="cf.sh.start=this.value"></div><div><label>نهاية الدوام</label><input type="time" value="' + s.end + '" onchange="cf.sh.end=this.value"></div></div><label class="cf-sw"><input type="checkbox"' + (s.offOn ? ' checked' : '') + ' onchange="cf.sh.offOn=this.checked;drawCf()">غيّر أيام الراحة بعد</label>' + (s.offOn ? offChips(s.off, 'shOff') : '') + '</div><div class="rep-err" id="shErr"></div><button class="btn pri" onclick="shSend()"' + (on ? '' : ' disabled') + '>' + (on ? 'احفظ الدوام لـ ' + (on == j.people.length ? 'الكل' : on == 1 ? 'موظف واحد' : on + ' موظفين') : 'اختر الموظفين أول') + '</button><div class="sub" style="margin-top:8px">التأخير ينحسب على الدوام الجديد من البصمة الجاية. البصمات اللي انسجلت ما تتغيّر.</div>';
   }
@@ -1153,7 +1268,7 @@ function refreshPend() { const p = pendingRep(); $('pendRep').classList.toggle('
 let repNeed = null, repReady = null, repPhoto = '';
 try { const n = JSON.parse(localStorage.getItem('st_need') || 'null'); if (n && n.day == today()) repNeed = n; } catch (e) { }
 function setNeed(r) { repNeed = { need: !!(r.need || r.needReport), office: !!r.office, place: r.place || '', day: today() }; localStorage.setItem('st_need', JSON.stringify(repNeed)); }
-async function loadNeed() { if (!store.cred) return; try { const r = await postJSON({ action: 'repInfo', credId: store.cred }); if (r.ok) setNeed(r); } catch (e) { } }
+async function loadNeed() { if (!store.cred) return; try { const r = await postJSON({ action: 'repInfo', credId: store.cred }); if (r.ok) { setNeed(r); setAtt(r.att); } } catch (e) { } }
 function readyRep() { return repReady && repReady.day == today() ? repReady.data : null; }
 const DR = ['rStatus', 'rPlace', 'rSite', 'rTasks', 'rPct', 'rObs', 'rPlan'];
 function saveDraft() { const o = { day: today() }; DR.forEach(id => o[id] = $(id).value); localStorage.setItem('st_draft', JSON.stringify(o)); }
@@ -1163,7 +1278,7 @@ async function pickPhoto() { repPhoto = ''; const f = $('rPhoto').files[0]; if (
 $('repView').addEventListener('input', saveDraft);
 function growTa(t) { if (t.scrollHeight > t.clientHeight) t.style.height = (t.scrollHeight + 6) + 'px'; }
 ['rTasks', 'rObs', 'rPlan'].forEach(id => $(id).addEventListener('input', () => growTa($(id))));
-loadNeed();
+setTimeout(loadNeed, 0);
 // ===== تقرير بدون بصمة: موظف شغله ما يحتاج بصمة، يفتح رابطه ويكتب التقرير =====
 let solo = null;
 async function loadSolo(rt) {
@@ -1363,6 +1478,7 @@ function pdfPages(j) {
     if (pct(e.pct)) { x.textAlign = 'left'; x.font = '30px ' + F; x.fillText('نسبة الإنجاز ' + pct(e.pct), M + 20, y + 46); x.textAlign = 'right'; }
     y += 82;
     text(att(e), 24, '#64748b', false, 20);
+    if (folPdf(e)) text(folPdf(e), 24, '#64748b', false, 20);
     [['المهام المُنجَزة', e.tasks], ['مكان العمل', [e.place, e.site].filter(Boolean).join('، ')], ['العوائق والملاحظات', e.obs], ['خطة الغد', e.plan]].forEach(([k, v]) => {
       if (!String(v == null ? '' : v).trim()) return;
       need(120); y += 8; text(k, 24, '#0f2a6b', true, 20); text(v, 26, '#1e293b', false, 20);
@@ -1371,7 +1487,13 @@ function pdfPages(j) {
   });
   if (miss.length) {
     need(160); text('موظفون لم يُسلِّموا التقرير', 32, '#0f2a6b', true); y += 6;
-    miss.forEach(e => text(e.name + ': ' + att(e), 25, '#334155', false, 20));
+    miss.forEach(e => text(e.name + ': ' + att(e) + (folPdf(e) ? '. ' + folPdf(e) : ''), 25, '#334155', false, 20));
+    y += 24;
+  }
+  const rest = j.list.filter(e => !done.includes(e) && !miss.includes(e) && folPdf(e));
+  if (rest.length) {
+    need(160); text('متابعة الحضور والانصراف', 32, '#0f2a6b', true); y += 6;
+    rest.forEach(e => text(e.name + ': ' + folPdf(e), 25, '#334155', false, 20));
   }
   pages.forEach((p, i) => { const g = p.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '20px ' + F; g.fillText('صفحة ' + (i + 1) + ' من ' + pages.length, W / 2, H - 18); });
   return pages;
@@ -1542,7 +1664,7 @@ function renderReport(j) {
     '<div class="kpi b"><b>' + s.hours + '</b><span>ساعات العمل</span></div></div>' +
     '<div class="kpis k3">' + kpi('g', 'fin', inL.length, 'بصموا حضور') + kpi('r', 'nout', noOutL.length, 'ما سجلوا انصراف') + kpi('o', 'nrep', noRepL.length, 'ما سلّموا التقرير') + '</div>' +
     '<div class="sub" style="margin:-8px 0 12px">اضغط على الرقم تشوف الأسماء</div>' +
-    Object.keys(kLists).map(k => '<div class="nm-box' + (k == openNames ? '' : ' hide') + '" data-n="' + k + '">' + (kLists[k] || '<div class="empty">ما فيه أحد</div>') + '</div>').join('');
+    Object.keys(kLists).map(k => '<div class="nm-box' + (k == openNames ? '' : ' hide') + '" data-n="' + k + '">' + (kLists[k] || '<div class="empty">ما فيه أحد</div>') + '</div>').join('') + folBox(j.list);
   h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + (nChk ? ' — موجودين وما بصموا حضور:' + nChk : '') + (s.noPunch ? ' — نشطين بدون بصمة:' + s.noPunch : '') + (s.notReg ? ' — ما تفعّلوا على التطبيق للحين:' + s.notReg : '') + '</div>';
   curList = list;
   h += '<button class="btn" style="margin:0 0 8px" onclick="getPdf(\'view\')">👁️ عاين التقرير قبل الإرسال</button><div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn sec" style="margin:0;flex:1" onclick="getPdf(false)">📥 نزّل ملف التقارير PDF</button>' + (pdfShareOk() ? '<button class="btn sec" style="margin:0;flex:1" onclick="getPdf(true)">📤 شارك الملف</button>' : '') + '</div><div class="sub" id="pdfMsg" style="margin:0 0 10px"></div>';
@@ -1588,7 +1710,7 @@ function renderReport(j) {
         (e.photo && /^https?:/.test(e.photo) ? '<p><a href="' + esc(e.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + '</details>';
     }
     return '<div data-n="' + esc(e.name) + '" class="emp' + (abs && !e.noPunch && !chkOnly(e) ? (e.notReg && !e.off ? ' nreg' : ' abs') : '') + '"><div class="emp-top"><b>' + esc(e.name) + '</b><div class="badges">' + b + '</div></div>' +
-      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT, i) + cell('انصراف', e.outT, i) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + allP + chks + mapBtn + det + (e.needRep === false ? '' : '<button class="lnk emp-all" data-n="' + esc(e.name) + '" onclick="openReps(this.dataset.n,curDate)">📂 كل تقاريره والردود</button>') + '</div>';
+      (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT, i) + cell('انصراف', e.outT, i) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + allP + chks + (folLines(e.fol) ? '<div class="fl-l">' + folLines(e.fol) + '</div>' : '') + mapBtn + det + (e.needRep === false ? '' : '<button class="lnk emp-all" data-n="' + esc(e.name) + '" onclick="openReps(this.dataset.n,curDate)">📂 كل تقاريره والردود</button>') + '</div>';
   }).join('') + '</div>';
   h += '<a class="btn sec" href="' + esc(j.sheet) + '" target="_blank" rel="noopener">📄 فتح الشيت الكامل</a>';
   $('admBody').innerHTML = h; markNames(); $('qBox').classList.toggle('hide', !isBoss()); findEmp();
@@ -1606,6 +1728,7 @@ function showPunch(force) {
   $('noView').classList.add('hide'); $('regView').classList.add('hide'); $('punchView').classList.remove('hide');
   startGeo(); prefetch(); (() => { if (localStorage.getItem('st_admin') === '1' || store.name === 'ابراهيم') { enableAdmin(); if (new URLSearchParams(location.search).get('reports') === '1' && !isWide()) tab('a'); } })(); renderLog(); refreshPend(); refreshNotif();
   if (new URLSearchParams(location.search).get('inbox') === '1') openInbox(); else loadInbox();
+  if (new URLSearchParams(location.search).get('att') === '1') openAtt();
 }
 
 // البداية
