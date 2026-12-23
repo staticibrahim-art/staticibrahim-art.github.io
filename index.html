@@ -985,7 +985,7 @@ function showViewer() {
 function showPunch(force) {
   if (localStorage.getItem('st_viewer') === '1' || store.name === 'المدير العام') { showViewer(); return; }
   $('noView').classList.add('hide'); $('regView').classList.add('hide'); $('punchView').classList.remove('hide');
-  startGeo(); prefetch().then(() => { if (localStorage.getItem('st_admin') === '1' || store.name === 'ابراهيم') enableAdmin(); }); renderLog(); refreshPend(); refreshNotif();
+  startGeo(); prefetch().then(() => { if (localStorage.getItem('st_admin') === '1' || store.name === 'ابراهيم') { enableAdmin(); if (new URLSearchParams(location.search).get('reports') === '1' && !isWide()) tab('a'); } }); renderLog(); refreshPend(); refreshNotif();
 }
 
 // البداية
