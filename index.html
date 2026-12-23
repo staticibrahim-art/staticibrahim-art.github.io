@@ -170,6 +170,7 @@ body:not(.rep-office) .of-only{display:none!important}
   body.admin .foot{grid-column:1/-1}
 }
 @media (max-width:420px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpis.k3{grid-template-columns:repeat(3,1fr);margin:0 0 16px}
 .pv-card{max-width:860px;height:94vh}
 .pv-box{flex:1;min-height:0;overflow:auto;background:#94a3b8;padding:10px;touch-action:pan-x pan-y pinch-zoom}
 .pv-box img{display:block;width:100%;margin:0 auto 10px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:zoom-in}
@@ -877,7 +878,7 @@ function lvAct(id, act, b) {
   const text = (cf.rep[id] || '').trim(), err = $('e' + id);
   if (act == 'no' && text.length < 2) { err.style.color = ''; err.textContent = 'اكتب سبب الرفض أول'; return; }
   if (act == 'cancel' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'متأكد؟ اضغط مرة ثانية للإلغاء'; return; }
-  cfSend(cf.boss ? { action: 'leaveAct', id, act, text } : { action: 'leaveCancel', id }, 'e' + id, () => { delete cf.rep[id]; cf.msg = act == 'ok' ? '✅ انقبلت الإجازة، ووصل الرد للموظف' : act == 'no' ? 'انرفض الطلب، ووصل الرد للموظف' : cf.boss ? 'انلغت الإجازة' : 'انلغى الطلب'; });
+  cfSend(cf.boss ? { action: 'leaveAct', id, act, text } : { action: 'leaveCancel', id }, 'e' + id, () => { delete cf.rep[id]; cf.msg = act == 'ok' ? '✅ انقبلت الإجازة' : act == 'no' ? 'انرفض الطلب' : cf.boss ? 'انلغت الإجازة' : 'انلغى الطلب'; });
 }
 function empSave() {
   const v = cf.edit; if (v.name.trim().length < 3) { $('emErr').textContent = 'اكتب اسم الموظف'; return; }
@@ -1245,7 +1246,16 @@ function renderReport(j) {
   const isAbs = e => !e.inT && !e.outT && !e.off && !e.noPunch && !e.notReg && !chkOnly(e);
   const grp = (t, arr, note) => arr.length ? '<h4>' + t + ' (' + arr.length + ')</h4>' + arr.map(e => '<div class="nm-row"><b>' + esc(e.name) + '</b><span>' + esc(note(e)) + '</span></div>').join('') : '';
   const lateL = list.filter(e => e.late > 0);
+  // قوايم المتابعة: بصموا حضور، ما سجلوا انصراف، ما سلّموا التقرير
+  const inL = list.filter(e => e.inT), noOutL = list.filter(e => !e.outT && (e.inT || chkOnly(e))), noRepL = list.filter(e => e.needRep !== false && !e.off && !e.report);
+  const wasIn = e => e.inT ? 'حضر ' + e.inT.time : 'إثبات تواجد ' + e.checks[0].time, isHere = e => e.inT || chkOnly(e);
   const kLists = {
+    fin: grp('👆 بصموا حضور', inL, e => e.inT.time + (e.late > 0 ? ' — متأخر ' + e.late + ' د' : '')),
+    nout: grp('🚪 ما سجلوا انصراف وما سلّموا التقرير', noOutL.filter(e => noRepL.includes(e)), wasIn) +
+      grp('🚪 ما سجلوا انصراف', noOutL.filter(e => !noRepL.includes(e)), e => wasIn(e) + (e.report ? ' — سلّم التقرير' : ' — معفي من التقرير')),
+    nrep: grp('📝 انصرفوا وما سلّموا التقرير', noRepL.filter(e => e.outT), e => 'انصرف ' + e.outT.time) +
+      grp('📝 حضروا وللحين ما انصرفوا', noRepL.filter(e => !e.outT && isHere(e)), wasIn) +
+      grp('📝 الباقين', noRepL.filter(e => !e.outT && !isHere(e)), e => e.noPunch || (e.notReg ? 'ما تفعّل على التطبيق للحين' : 'غايب')),
     in: grp('✅ حضروا', list.filter(e => e.inT), e => e.inT.time + (e.late > 0 ? ' — متأخر ' + e.late + ' د' : '') + (e.outT ? ' — انصرف ' + e.outT.time : '')) +
       grp('انصراف بدون حضور', list.filter(e => !e.inT && e.outT), e => 'انصرف ' + e.outT.time) +
       grp('🟠 موجودين وما بصموا حضور', list.filter(chkOnly), e => 'إثبات تواجد ' + e.checks[0].time) +
@@ -1260,9 +1270,10 @@ function renderReport(j) {
     kpi('g', 'in', s.present + '<small style="font-size:13px;color:#94a3b8">/' + s.expected + '</small>', 'حضروا') +
     kpi('o', 'late', s.late, 'متأخرين') + kpi('r', 'abs', nAbs, 'غايبين') +
     '<div class="kpi b"><b>' + s.hours + '</b><span>ساعات العمل</span></div></div>' +
+    '<div class="kpis k3">' + kpi('g', 'fin', inL.length, 'بصموا حضور') + kpi('r', 'nout', noOutL.length, 'ما سجلوا انصراف') + kpi('o', 'nrep', noRepL.length, 'ما سلّموا التقرير') + '</div>' +
     '<div class="sub" style="margin:-8px 0 12px">اضغط على الرقم تشوف الأسماء</div>' +
     Object.keys(kLists).map(k => '<div class="nm-box' + (k == openNames ? '' : ' hide') + '" data-n="' + k + '">' + (kLists[k] || '<div class="empty">ما فيه أحد</div>') + '</div>').join('');
-  h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + ' — ما سجلوا انصراف:' + s.noOut + (nChk ? ' — موجودين وما بصموا حضور:' + nChk : '') + (s.noPunch ? ' — نشطين بدون بصمة:' + s.noPunch : '') + (s.notReg ? ' — ما تفعّلوا على التطبيق للحين:' + s.notReg : '') + '</div>';
+  h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + (nChk ? ' — موجودين وما بصموا حضور:' + nChk : '') + (s.noPunch ? ' — نشطين بدون بصمة:' + s.noPunch : '') + (s.notReg ? ' — ما تفعّلوا على التطبيق للحين:' + s.notReg : '') + '</div>';
   curList = list;
   h += '<button class="btn" style="margin:0 0 8px" onclick="getPdf(\'view\')">👁️ عاين التقرير قبل الإرسال</button><div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn sec" style="margin:0;flex:1" onclick="getPdf(false)">📥 نزّل ملف التقارير PDF</button>' + (pdfShareOk() ? '<button class="btn sec" style="margin:0;flex:1" onclick="getPdf(true)">📤 شارك الملف</button>' : '') + '</div><div class="sub" id="pdfMsg" style="margin:0 0 10px"></div>';
   if (list.some(e => empPoints(e).length)) h += '<button class="btn sec" style="margin:0 0 12px" onclick="showMap(-1)">🗺️ خريطة مواقع كل الموظفين اليوم</button>';
