@@ -164,6 +164,11 @@ body:not(.rep-office) .of-only{display:none!important}
   body.admin .foot{grid-column:1/-1}
 }
 @media (max-width:420px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.pv-card{max-width:860px;height:94vh}
+.pv-box{flex:1;min-height:0;overflow:auto;background:#94a3b8;padding:10px;touch-action:pan-x pan-y pinch-zoom}
+.pv-box img{display:block;width:100%;margin:0 auto 10px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:zoom-in}
+.pv-box.zoom img{width:200%;max-width:none;cursor:zoom-out}
+.pv-act{display:flex;gap:8px;padding:8px 14px 14px}.pv-act .btn{margin:0;flex:1}
 /* A4 report sheet */
 body.reping:not(.admin) .main{max-width:860px;margin-top:-70px;padding:0 8px 24px}
 body.reping .clock,body.reping .inst-fab,body.reping:not(.admin) .foot,body.reping:not(.admin) .tabs{display:none!important}
@@ -183,6 +188,14 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div class="map-head"><b>📲 ثبّت التطبيق على جهازك</b><button onclick="$('instModal').classList.add('hide')" aria-label="إغلاق">✕</button></div>
     <ol id="instList" class="inst-list"></ol>
     <div class="map-leg" style="color:#64748b">بعد التثبيت افتح التطبيق دايم من الأيقونة، مو من الرابط.</div>
+  </div>
+</div>
+<div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
+  <div class="map-card pv-card">
+    <div class="map-head"><b id="pvTitle">معاينة التقرير</b><button onclick="closePv()" aria-label="إغلاق">✕</button></div>
+    <div id="pvBox" class="pv-box"></div>
+    <div class="sub" id="pvMsg" style="padding:6px 14px 0;min-height:20px"></div>
+    <div class="pv-act"><button class="btn sec" onclick="savePdf(pvFile)">📥 نزّل الملف</button><button class="btn sec" id="pvShare" onclick="sharePdf(pvFile)">📤 شارك الملف</button></div>
   </div>
 </div>
 <div class="top">
@@ -759,25 +772,47 @@ function pdfPages(j) {
   return pages;
 }
 function pdfFile(j) {
-  const parts = [], off = [], pages = pdfPages(j); let len = 0;
+  const parts = [], off = [], pages = pdfPages(j), urls = []; let len = 0;
   const add = d => { const b = typeof d == 'string' ? enc(d) : d; parts.push(b); len += b.length; };
   const obj = (n, d) => { off[n] = len; add(n + ' 0 obj\n' + d + '\nendobj\n'); };
   add('%PDF-1.4\n');
   obj(1, '<</Type/Catalog/Pages 2 0 R>>');
   obj(2, '<</Type/Pages/Count ' + pages.length + '/Kids[' + pages.map((p, i) => (3 + i * 3) + ' 0 R').join(' ') + ']>>');
   pages.forEach((p, i) => {
-    const n = 3 + i * 3, img = Uint8Array.from(atob(p.toDataURL('image/jpeg', 0.9).split(',')[1]), ch => ch.charCodeAt(0)), s = 'q 595 0 0 842 0 0 cm /I Do Q';
+    const n = 3 + i * 3; urls.push(p.toDataURL('image/jpeg', 0.9));
+    const img = Uint8Array.from(atob(urls[i].split(',')[1]), ch => ch.charCodeAt(0)), s = 'q 595 0 0 842 0 0 cm /I Do Q';
     obj(n, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ' + (n + 2) + ' 0 R>>>>/Contents ' + (n + 1) + ' 0 R>>');
     obj(n + 1, '<</Length ' + s.length + '>>\nstream\n' + s + '\nendstream');
     off[n + 2] = len; add((n + 2) + ' 0 obj\n<</Type/XObject/Subtype/Image/Width ' + p.width + '/Height ' + p.height + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + img.length + '>>\nstream\n'); add(img); add('\nendstream\nendobj\n');
   });
   const xr = len;
   add('xref\n0 ' + off.length + '\n0000000000 65535 f \n' + off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<</Size ' + off.length + '/Root 1 0 R>>\nstartxref\n' + xr + '\n%%EOF');
-  return new File(parts, 'التقرير اليومي ' + j.date + '.pdf', { type: 'application/pdf' });
+  const out = new File(parts, 'التقرير اليومي ' + j.date + '.pdf', { type: 'application/pdf' }); out.pages = urls;
+  return out;
 }
 const pdfShareOk = () => { try { return !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] }); } catch (e) { return false; } };
-function pdfMsg(t) { const m = $('pdfMsg'); if (m) m.textContent = t; }
-async function getPdf(share) {
+function pdfMsg(t) { ['pdfMsg', 'pvMsg'].forEach(id => { const m = $(id); if (m) m.textContent = t; }); }
+let pvFile = null;
+function savePdf(f) {
+  if (!f) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  pdfMsg('نزل الملف: ' + f.name);
+}
+async function sharePdf(f) {
+  if (!f) return;
+  try { await navigator.share({ files: [f] }); pdfMsg(''); }
+  catch (e) { pdfMsg(e && e.name == 'AbortError' ? '' : 'الملف جاهز، اضغط "شارك" مرة ثانية'); }
+}
+function closePv() { $('pvModal').classList.add('hide'); $('pvBox').innerHTML = ''; pvFile = null; pdfMsg(''); }
+// المعاينة تعرض نفس صفحات الملف اللي بينزل أو ينرسل بالضبط
+function openPv(f) {
+  pvFile = f; const b = $('pvBox'); b.innerHTML = ''; b.classList.remove('zoom');
+  f.pages.forEach((u, i) => { const m = new Image(); m.src = u; m.alt = 'صفحة ' + (i + 1); m.onclick = () => b.classList.toggle('zoom'); b.appendChild(m); });
+  $('pvTitle').textContent = 'معاينة التقرير (' + (f.pages.length == 1 ? 'صفحة واحدة' : 'عدد الصفحات ' + f.pages.length) + ')';
+  $('pvShare').classList.toggle('hide', !pdfShareOk());
+  pdfMsg(''); $('pvModal').classList.remove('hide'); b.scrollTop = 0;
+}
+async function getPdf(mode) {
   try {
     // بيانات أقدم من دقيقتين: نحدّث أول عشان الملف يطلع بآخر التقارير
     if (!curJ || Date.now() - curJAt > 120000) {
@@ -785,13 +820,7 @@ async function getPdf(share) {
       if (curJAt == at) { pdfMsg('ما قدرت أحدّث التقارير، جرّب مرة ثانية'); return; }
     }
     const f = pdfFile(curJ);
-    if (share) {
-      try { await navigator.share({ files: [f] }); pdfMsg(''); }
-      catch (e) { pdfMsg(e && e.name == 'AbortError' ? '' : 'الملف جاهز، اضغط "شارك" مرة ثانية'); }
-      return;
-    }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    pdfMsg('نزل الملف: ' + f.name);
+    if (mode == 'view') openPv(f); else if (mode) await sharePdf(f); else savePdf(f);
   } catch (e) { pdfMsg('ما طلع الملف: ' + (e && e.message || e)); }
 }
 
@@ -890,7 +919,7 @@ function renderReport(j) {
     Object.keys(kLists).map(k => '<div class="nm-box' + (k == openNames ? '' : ' hide') + '" data-n="' + k + '">' + (kLists[k] || '<div class="empty">ما فيه أحد</div>') + '</div>').join('');
   h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + ' — ما سجلوا انصراف:' + s.noOut + (nChk ? ' — موجودين وما بصموا حضور:' + nChk : '') + (s.noPunch ? ' — نشطين بدون بصمة:' + s.noPunch : '') + (s.notReg ? ' — ما تفعّلوا على التطبيق للحين:' + s.notReg : '') + '</div>';
   curList = list;
-  h += '<div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn sec" style="margin:0;flex:1" onclick="getPdf(false)">📥 نزّل ملف التقارير PDF</button>' + (pdfShareOk() ? '<button class="btn sec" style="margin:0;flex:1" onclick="getPdf(true)">📤 شارك الملف</button>' : '') + '</div><div class="sub" id="pdfMsg" style="margin:0 0 10px"></div>';
+  h += '<button class="btn" style="margin:0 0 8px" onclick="getPdf(\'view\')">👁️ عاين التقرير قبل الإرسال</button><div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn sec" style="margin:0;flex:1" onclick="getPdf(false)">📥 نزّل ملف التقارير PDF</button>' + (pdfShareOk() ? '<button class="btn sec" style="margin:0;flex:1" onclick="getPdf(true)">📤 شارك الملف</button>' : '') + '</div><div class="sub" id="pdfMsg" style="margin:0 0 10px"></div>';
   if (list.some(e => empPoints(e).length)) h += '<button class="btn sec" style="margin:0 0 12px" onclick="showMap(-1)">🗺️ خريطة مواقع كل الموظفين اليوم</button>';
   // سجل كل بصمات اليوم بالترتيب
   const tl = [];
