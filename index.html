@@ -171,6 +171,14 @@ body:not(.rep-office) .of-only{display:none!important}
 }
 @media (max-width:420px){.kpis{grid-template-columns:repeat(2,1fr)}}
 #cfTabs{gap:4px}#cfTabs button{flex:1 1 auto;font-size:12.5px;padding:11px 2px;white-space:nowrap}
+#gmModal{padding:0;background:linear-gradient(170deg,#0b1f4d,#123a8c 60%,#c69c60)}
+.gm{width:100%;max-width:460px;max-height:100%;overflow:auto;padding:28px 22px;text-align:center;color:#fff}
+.gm h2{margin:0 0 6px;font-size:30px;line-height:1.4;color:#fff}.gm-done{margin:0 0 24px;font-size:15px;line-height:1.7;color:#dbeafe}
+.gm-z{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:20px 18px;animation:gmIn .7s .9s both}
+.gm-z small{color:#f3d9ae;font-weight:700;font-size:14px}.gm-z p{margin:10px 0 0;font-size:23px;line-height:2;font-weight:500}.gm-z span{display:block;color:#f3d9ae;font-size:14px;margin-top:6px}
+.gm-s{margin:22px 0;font-size:21px;line-height:1.9;font-weight:700;color:#fff;animation:gmIn .7s 1.6s both}.gm .btn{background:#fff;color:#0b1f4d}
+@keyframes gmIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gm-z,.gm-s{animation:none}}
 .ver{text-align:center;font-size:12px;color:#64748b;padding:6px}.upd{position:fixed;z-index:60;bottom:16px;left:16px;right:16px;max-width:420px;margin:auto;border:0;border-radius:14px;padding:14px;background:#c69c60;color:#0b1f4d;font:inherit;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .cf-del{margin-top:22px;padding-top:14px;border-top:1px solid #e2e8f0}.cf-del .btn{color:#b91c1c;background:#fef2f2}.cf-del .sub{margin-top:8px}
 .kpis.k3{grid-template-columns:repeat(3,1fr);margin:0 0 16px}
@@ -265,7 +273,7 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button><button onclick="cfTab(3)">🎵 النغمات</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 47</div>
+    <div class="ver">نسخة التطبيق 48</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -274,6 +282,15 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
     <div id="pvBox" class="pv-box"></div>
     <div class="sub" id="pvMsg" style="padding:6px 14px 0;min-height:20px"></div>
     <div class="pv-act"><button class="btn sec" onclick="savePdf(pvFile)">📥 نزّل الملف</button><button class="btn sec" id="pvShare" onclick="sharePdf(pvFile)">📤 شارك الملف</button></div>
+  </div>
+</div>
+<div class="map-modal hide" id="gmModal">
+  <div class="gm" role="dialog" aria-modal="true" aria-labelledby="gmHi">
+    <h2 id="gmHi"></h2>
+    <p class="gm-done" id="gmDone"></p>
+    <div class="gm-z"><small>من أذكار الصباح</small><p id="gmZ"></p><span id="gmN"></span></div>
+    <p class="gm-s">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ</p>
+    <button class="btn" onclick="$('gmModal').classList.add('hide')">بسم الله نبدأ يومنا</button>
   </div>
 </div>
 <button class="upd hide" id="updBar" onclick="doUpdate()">🔄 فيه نسخة جديدة، اضغط للتحديث</button>
@@ -566,6 +583,7 @@ async function punch() {
     if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + h12(r.time) + ' 📍', r.resp != null ? 'مشكور، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'تسجّل موقعك'); renderLog(); if (!getLog().some(x => x.type == 'in')) $('resS').textContent += ' — ⚠️ إذا ما سجلت حضور اليوم، اضغط على البصمة مرة ثانية الحين عشان تسجّله'; return; }
     showRes(true, (r.type == 'in' ? 'تم تسجيل حضورك ' : 'تم تسجيل انصرافك ') + h12(r.time), sub + (r.repSaved ? ' — وصل تقريرك ✅' : ''));
     renderLog();
+    if (r.type == 'in' && !r.dup && parseInt(r.time, 10) < 12) showMorning(r.name, 'تم تسجيل حضورك ' + h12(r.time), sub);
     if (r.type == 'out' && r.reportToken) { localStorage.setItem('st_rep', JSON.stringify({ tok: r.reportToken, exp: Date.now() + 5.8 * 3600 * 1000, time: r.time, office: !!r.office, place: r.place || '' })); setTimeout(openRep, 900); }
   } catch (e) {
     const m = String(e && e.message || e);
@@ -577,6 +595,27 @@ async function punch() {
   } finally {
     busy = false; $('sub').textContent = ''; if (!$('fp').classList.contains('idle')) $('fp').className = 'fp idle ' + type; prefetch();
   }
+}
+
+// ===== صباح الخير بعد بصمة الحضور (قبل الظهر): ذكر يتغيّر كل يوم =====
+const ADHKAR = [
+  ['أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', ''],
+  ['بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ', 'ثلاث مرات'],
+  ['اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ', ''],
+  ['رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا', 'ثلاث مرات'],
+  ['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ', 'ثلاث مرات'],
+  ['يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ', ''],
+  ['اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا', ''],
+  ['حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ', 'سبع مرات'],
+  ['اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ', ''],
+  ['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', 'مئة مرة']
+];
+// الاسم الأول، مع مراعاة "عبد الله" و"أبو فلان"
+const firstName = n => { const w = String(n || '').trim().split(/\s+/); return /^(عبد|أبو|ابو|أم|ام)$/.test(w[0]) && w[1] ? w[0] + ' ' + w[1] : w[0]; };
+function showMorning(name, done, sub) {
+  const z = ADHKAR[Math.floor(Date.parse(today() + 'T00:00:00Z') / 86400000) % ADHKAR.length];
+  $('gmHi').textContent = 'صباح الخير يا ' + firstName(name) + ' ☀️'; $('gmDone').textContent = '✅ ' + done + (sub ? ' — ' + sub.replace(/^ — /, '') : '');
+  $('gmZ').textContent = z[0]; $('gmN').textContent = z[1]; $('gmModal').classList.remove('hide');
 }
 
 // التفعيل لأول مرة
@@ -714,7 +753,10 @@ async function syncSub() {
 
 // ===== نغمات التنبيه (تتولّد في الجهاز بدون ملفات صوت) =====
 // كل نغمة: [التردد، البداية بالثواني، المدة، شكل الموجة]
+// الرقم الخامس قوة الصوت. long هي نغمة "زجاج صافي" الأساسية (الاسم الداخلي محفوظ على السيرفر)، و true معناها بصدى خفيف
+const glass = [[1, .4, 1], [2, .09, .5], [3.01, .05, .22], [5.4, .02, .08]].map(([m, g, d]) => [1397 * m, 0, 5 * d, 'sine', g]);
 const TONES = {
+  long: ['✨ زجاج صافي', glass, true],
   bell: ['🔔 جرس', [[1318, 0, .9, 'sine'], [2637, 0, .4, 'sine'], [1046, .28, 1.1, 'sine'], [2093, .28, .4, 'sine']]],
   soft: ['🎐 هادية', [[523, 0, .7, 'sine'], [659, .18, .7, 'sine'], [784, .36, 1, 'sine']]],
   marimba: ['🎶 مرحة', [[784, 0, .25, 'triangle'], [988, .13, .25, 'triangle'], [1175, .26, .25, 'triangle'], [1568, .39, .5, 'triangle']]],
@@ -723,8 +765,8 @@ const TONES = {
   off: ['🔇 بدون', []]
 };
 // الإدارة تختارها من الإعدادات وتوصل مع الإشعارات: check لتنبيه اثبت حضورك، و all لباقي الإشعارات
-const toneId = type => { let o = {}; try { o = JSON.parse(localStorage.getItem('st_tone')) || {}; } catch (e) { } const k = type == 'check' ? 'check' : 'all'; return TONES[o[k]] ? o[k] : k == 'check' ? 'alarm' : 'bell'; };
-let tnCtx = null, tnSeen = null, tnAt = 0;
+const toneId = type => { let o = {}; try { o = JSON.parse(localStorage.getItem('st_tone')) || {}; } catch (e) { } const k = type == 'check' ? 'check' : 'all'; return TONES[o[k]] ? o[k] : k == 'check' ? 'alarm' : 'long'; };
+let tnCtx = null, tnWet = null, tnSeen = null, tnAt = 0;
 async function tnReady() {
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
   if (!tnCtx) tnCtx = new C();
@@ -733,13 +775,19 @@ async function tnReady() {
 }
 // المتصفح ما يسمح بالصوت إلا بعد أول لمسة
 document.addEventListener('pointerdown', () => { tnReady(); }, { once: true });
+function tnEcho() {
+  if (tnWet && tnWet.context === tnCtx) return tnWet;
+  const n = Math.round(tnCtx.sampleRate * 2.5), b = tnCtx.createBuffer(2, n, tnCtx.sampleRate), v = tnCtx.createConvolver();
+  for (let h = 0; h < 2; h++) { const d = b.getChannelData(h); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+  tnWet = tnCtx.createGain(); tnWet.gain.value = .22; v.buffer = b; tnWet.connect(v); v.connect(tnCtx.destination); return tnWet;
+}
 async function playTone(id) {
   const notes = TONES[id][1]; if (!notes.length || !await tnReady()) return false;
   const t0 = tnCtx.currentTime + .03; tnAt = Date.now();
-  for (const [f, at, len, w] of notes) {
+  for (const [f, at, len, w, v] of notes) {
     const o = tnCtx.createOscillator(), g = tnCtx.createGain(); o.type = w; o.frequency.value = f;
-    g.gain.setValueAtTime(.0001, t0 + at); g.gain.exponentialRampToValueAtTime(w == 'square' ? .18 : .35, t0 + at + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + len);
-    o.connect(g); g.connect(tnCtx.destination); o.start(t0 + at); o.stop(t0 + at + len + .05);
+    g.gain.setValueAtTime(.0001, t0 + at); g.gain.exponentialRampToValueAtTime(v || (w == 'square' ? .18 : .35), t0 + at + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + len);
+    o.connect(g); g.connect(tnCtx.destination); if (TONES[id][2]) g.connect(tnEcho()); o.start(t0 + at); o.stop(t0 + at + len + .05);
   }
   if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
   return true;
@@ -750,7 +798,7 @@ function toneNew() {
   if (fresh.length && !document.hidden && Date.now() - tnAt > 15000) playTone(toneId(fresh.some(x => x.type == 'check') ? 'check' : 'msg'));
 }
 function toneForm() {
-  const v = cf.tn = cf.tn || Object.assign({ all: 'bell', check: 'alarm' }, cf.data.tones);
+  const v = cf.tn = cf.tn || Object.assign({ all: 'long', check: 'alarm' }, cf.data.tones);
   const row = (k, t) => '<label>' + t + '</label><div class="ppl">' + Object.keys(TONES).map(x => '<button type="button" class="' + (x == v[k] ? 'on' : '') + '" onclick="tnPick(\'' + k + '\',\'' + x + '\')">' + TONES[x][0] + '</button>').join('') + '</div>';
   return '<div class="rf"><div class="sub" style="text-align:right">اضغط على النغمة تسمعها، وبعدها احفظ. تمشي على جوالات كل الموظفين.</div>' + row('all', 'الرسائل وباقي الإشعارات') + row('check', 'تنبيه "اثبت حضورك"') +
     '</div><div class="rep-err" id="tnErr"></div><button class="btn pri" onclick="tnSave()">💾 احفظ النغمات</button><div class="sub" style="text-align:right;margin-top:12px">النغمة ترن والتطبيق مفتوح على الشاشة. والتطبيق مقفل، يرن صوت الإشعارات حق الجوال نفسه' + (isIOS ? '.' : '، وكل واحد يغيّره من إعدادات جواله ← التطبيقات ← حضور ستاتيك ← الإشعارات.') + '</div>';
