@@ -90,6 +90,12 @@ body.admin .tabs{display:flex}
 .adm-head h3{font-size:19px}
 .dates{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .dates button,.dates input{border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:7px 10px;font:700 13px 'Tajawal';color:var(--bg1);cursor:pointer}
+.daynav{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+.daynav button{flex:0 0 auto;min-height:52px;border:0;border-radius:12px;padding:0 14px;background:var(--bg1);color:#fff;font:700 15px 'Tajawal';cursor:pointer}
+.daynav button:disabled{opacity:.3;cursor:default}
+.dayl{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:var(--bg1);cursor:pointer}
+.dayl b{font-size:16px}.dayl small{font-size:12.5px;color:#475569}
+.dayl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .dates button.on{background:var(--bg1);color:#fff;border-color:var(--bg1)}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
 .kpi{background:#f8fafc;border-radius:16px;padding:12px 8px;text-align:center}
@@ -307,9 +313,13 @@ body.reping .rf input,body.reping .rf select,body.reping .rf textarea{font-size:
       <div class="dates">
         <button id="dT" class="on" onclick="pickDate(0)">اليوم</button>
         <button id="dY" onclick="pickDate(-1)">أمس</button>
-        <input type="date" id="dPick" onchange="loadReport(this.value)">
         <button onclick="loadReport(curDate)" title="تحديث">🔄</button>
       </div>
+    </div>
+    <div class="daynav">
+      <button id="dPrev" onclick="stepDay(-1)">▶ السابق</button>
+      <label class="dayl"><b id="dName"></b><small id="dFull"></small><input type="date" id="dPick" aria-label="اختر التاريخ" onclick="try{this.showPicker()}catch(e){}" onchange="loadReport(this.value)"></label>
+      <button id="dNext" onclick="stepDay(1)">التالي ◀</button>
     </div>
     <div id="admBody"><div class="adm-msg">افتح التقارير ببصمتك<br><button class="btn pri" style="margin-top:12px" onclick="adminLogin()">👆 فتح التقارير</button></div></div>
   </div>
@@ -656,12 +666,12 @@ async function sendRep() {
 let curDate = today(), admLoading = false;
 const isWide = () => matchMedia('(min-width:1000px)').matches;
 function enableAdmin() {
-  document.body.classList.add('admin');
+  document.body.classList.add('admin'); paintDay();
   if (isWide()) { $('adminView').classList.remove('hide'); openAdmin(); }
 }
 function tab(t) {
   $('tP').classList.toggle('on', t == 'p'); $('tA').classList.toggle('on', t == 'a');
-  $('punchView').classList.toggle('hide', t != 'p'); $('adminView').classList.toggle('hide', t != 'a');
+  $('punchView').classList.toggle('hide', t != 'p'); $('adminView').classList.toggle('hide', t != 'a'); paintDay();
   if (t == 'a') openAdmin();
 }
 function openAdmin() {
@@ -691,11 +701,22 @@ function pickDate(off) {
   const d = new Date(Date.now() + off * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
   loadReport(d);
 }
+function stepDay(off) {
+  const d = new Date(curDate + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + off);
+  const n = d.toISOString().slice(0, 10);
+  if (n <= today()) loadReport(n);
+}
+function paintDay() {
+  const d = new Date(curDate + 'T12:00:00Z'), t = today();
+  $('dName').textContent = (curDate == t ? 'اليوم — ' : '') + d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', timeZone: 'UTC' });
+  $('dFull').textContent = '📅 ' + d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  $('dPick').max = t; $('dNext').disabled = curDate >= t;
+}
 async function loadReport(d) {
   if (admLoading) return;
   curDate = d || today();
   const y = new Date(Date.now() - 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
-  $('dT').classList.toggle('on', curDate == today()); $('dY').classList.toggle('on', curDate == y); $('dPick').value = curDate;
+  $('dT').classList.toggle('on', curDate == today()); $('dY').classList.toggle('on', curDate == y); $('dPick').value = curDate; paintDay();
   const tok = localStorage.getItem('st_adm');
   if (!tok) { admMsg('افتح التقارير ببصمتك'); return; }
   admLoading = true; admMsg('جاري التحميل...', false);
@@ -976,7 +997,7 @@ function renderReport(j) {
 }
 
 function showViewer() {
-  document.body.classList.add('viewer');
+  document.body.classList.add('viewer'); paintDay();
   $('noView').classList.add('hide'); $('regView').classList.add('hide'); $('punchView').classList.add('hide');
   $('adminView').classList.remove('hide');
   prefetch().then(() => { const tok = localStorage.getItem('st_adm'), exp = Number(localStorage.getItem('st_adm_exp') || 0); if (tok && Date.now() < exp) loadReport(curDate); else admMsg('افتح التقارير ببصمتك'); });
