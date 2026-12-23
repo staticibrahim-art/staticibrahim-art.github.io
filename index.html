@@ -746,6 +746,13 @@ function pdfPages(j) {
     : e.off ? 'إجازة' : e.noPunch ? 'على رأس العمل (' + e.noPunch.replace(/\s*\(.*\)/, '') + ')، ولا يلزمه تسجيل البصمة' : chkOnly(e) ? 'أثبت وجوده ولم يُسجِّل الحضور' : e.notReg ? 'لم يُفعَّل حسابه في التطبيق بعد' : 'غائب';
   const done = j.list.filter(e => e.report), miss = j.list.filter(e => !e.report && e.needRep !== false && !e.off);
   page();
+  // لوجو ستاتيك أعلى يسار الصفحة الأولى، بألوانه الأصلية
+  x.save(); x.translate(M, M); x.scale(172 / 1912, 172 / 1912); x.translate(-40, 1592);
+  x.fillStyle = '#c69c60'; x.fill(new Path2D('M40-1592H1400V-1144H40zM40-1128 1400-976V-536L40-688zM40-520H1400V-80H40z'));
+  x.fillStyle = x.strokeStyle = '#10202f'; x.lineWidth = 55;
+  x.fill(new Path2D('M298 38h226v55H298zM383 143h56v177h-56zM628 38h64l83 282h-61L660 133 604 320h-60zM795 38h227v55H795zM880 143h57v177h-57zM1067 38h58v59h-58zM1067 150h58v170h-58z'));
+  x.stroke(new Path2D('M245 65H122A55 55 0 0 0 122 175H194A58.5 58.5 0 0 1 194 292H66M1400 65H1324A113.5 113.5 0 0 0 1324 292H1400'));
+  x.restore();
   text('التقرير اليومي للموظفين', 44, '#0f2a6b', true);
   text('التاريخ: ' + j.dayName + ' ' + j.date.split('-').reverse().join('/'), 27, '#334155');
   text('عدد التقارير المُسلَّمة: ' + done.length + ' من أصل ' + (done.length + miss.length), 27, '#334155');
