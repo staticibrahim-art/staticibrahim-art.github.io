@@ -161,6 +161,7 @@ body:not(.rep-office) .of-only{display:none!important}
 .rp-row{padding:10px 0;border-top:1px solid #e8e2d3;font-size:14px;line-height:1.7}
 .rp-h{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .tl summary+.rp-row{margin-top:10px}
+.locs{margin-top:10px}.locs h5{margin:0 0 4px;font-size:13px;font-weight:600}.locs .tl-row{padding:8px 0}.locs .tl-row:first-of-type{border-top:0}
 .maplink{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:#7a5520;text-decoration:none}
 .adm-msg{text-align:center;color:var(--mute);padding:24px 8px;line-height:1.9}
 @media (min-width:1000px){
@@ -475,7 +476,7 @@ body:not(.home) .card.reg h2{font-size:23px;font-weight:600}
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button><button onclick="cfTab(3)">🎵 النغمات</button><button onclick="cfTab(4)">🔔 التذكير</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 54</div>
+    <div class="ver">نسخة التطبيق 58</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -484,6 +485,17 @@ body:not(.home) .card.reg h2{font-size:23px;font-weight:600}
     <div id="pvBox" class="pv-box"></div>
     <div class="sub" id="pvMsg" style="padding:6px 14px 0;min-height:20px"></div>
     <div class="pv-act"><button class="btn sec" onclick="savePdf(pvFile)">📥 نزّل الملف</button><button class="btn sec" id="pvShare" onclick="sharePdf(pvFile)">📤 شارك الملف</button></div>
+  </div>
+</div>
+<div class="map-modal hide" id="plModal" role="dialog" aria-modal="true" aria-labelledby="plT" onclick="if(event.target===this)plClose()">
+  <div class="map-card ib-card" style="max-width:520px;height:auto;min-height:0">
+    <div class="ib-body" style="padding:26px 18px 22px;text-align:center;flex:none">
+      <div style="font-size:44px;line-height:1" aria-hidden="true">📍</div>
+      <div class="at-t" id="plT" style="margin-top:12px">أنت في مكان العمل الحين؟</div>
+      <div class="at-s">لازم تبصم من مكان عملك الفعلي: المكتب أو موقع المشروع، مو من أي مكان ثاني. موقعك ينحفظ مع البصمة ويظهر للإدارة.</div>
+      <button type="button" class="btn pri" id="plYes" onclick="plGo()">👆 إي، أنا في مكان العمل</button>
+      <button type="button" class="btn sec" style="margin-top:8px" onclick="plClose()">لا، أبصم لما أوصل</button>
+    </div>
   </div>
 </div>
 <div class="map-modal hide" id="gmModal">
@@ -610,7 +622,7 @@ body:not(.home) .card.reg h2{font-size:23px;font-weight:600}
     <button type="button" class="op" onclick="openCf(true,4)"><span>التذكير<small>الحضور والانصراف والتقرير</small></span></button>
     <button type="button" class="op" onclick="openInbox(2)"><span>رسالة للموظفين<small>توصلهم على الجوال، وتشوف مين قراها</small></span></button>
     <button type="button" class="op" onclick="openCf(true,3)"><span>النغمات<small>للرسائل وتنبيه اثبت حضورك</small></span></button>
-    <div class="ver">نسخة التطبيق 54</div>
+    <div class="ver">نسخة التطبيق 58</div>
   </div>
   <div class="card dk hide" id="adminView">
     <div class="adm-head">
@@ -765,6 +777,9 @@ function showRes(ok, title, sub) {
 
 // رد الموظف على التذكير، ينرسل مع البصمة نفسها
 let attX = null;
+let plAt = { t: '', at: 0 };
+function plClose() { $('plModal').classList.add('hide'); }
+function plGo() { plAt = { t: type, at: Date.now() }; plClose(); punch(); }
 const attOn = t => attX && attX.day == today() && attX.type == t;
 async function punch() {
   if (busy) return;
@@ -777,6 +792,8 @@ async function punch() {
   // التقرير أول، وبعده بصمة الانصراف
   const rep = type == 'out' ? readyRep() : null, xa = attOn(type) ? attX : null;
   if (type == 'out' && !rep && (pendingRep() || (repNeed && repNeed.need))) { openRep(); return; }
+  // تأكيد مكان العمل قبل كل بصمة، ما عدا اللي انصرف من قبل ونسي يبصم
+  if (!(type == 'out' && xa && xa.claim) && !(plAt.t == type && Date.now() - plAt.at < 120000)) { $('plModal').classList.remove('hide'); $('plYes').focus(); return; }
   if (!chOk()) {
     showRes(false, 'لحظة...', 'قاعد أجهّز الاتصال، انتظر شوي');
     await prefetch();
@@ -802,7 +819,7 @@ async function punch() {
     if (r.admin) { localStorage.setItem('st_admin', '1'); enableAdmin(); if (localStorage.getItem('st_adm')) loadReport(curDate); }
     if (r.type == 'out' && r.repSaved) clearRep(); if (xa) attX = null; loadNeed();
     if (r.repOnly) { showRes(true, 'تم إرسال تقرير اليوم ✅', 'انصرافك مسجّل من قبل الساعة ' + h12(r.time)); renderLog(); return; }
-    punchAt = Date.now(); winFx();
+    plAt.t = ''; punchAt = Date.now(); winFx();
     if (!r.dup) { const l = getLog(); l.push({ type: r.type, time: r.time, late: r.late, hours: r.hours }); localStorage.setItem(logKey(), JSON.stringify(l)); }
     const sub = r.dup ? 'أنت مسجّل قبل دقايق' : (r.type == 'in' ? (r.late > 0 ? 'متأخر ' + r.late + ' دقيقة' : 'على وقتك 👏') : (r.hours ? 'ساعات العمل: ' + r.hours : '')) + (p ? '' : ' — ⚠️ تسجّل بدون موقع') + (!xa || !xa.claim || r.dup ? '' : r.claim ? ' — ووصل للإدارة إنك ' + (r.type == 'in' ? 'وصلت ' : 'طلعت ') + h12(xa.claim) : ' — الوقت اللي كتبته ما انقبل، كلّم الإدارة');
     if (r.type == 'check') { checkMode = false; showRes(true, 'تم إثبات تواجدك ' + h12(r.time) + ' 📍', xa ? 'الله يعطيك العافية، بنذكّرك بالانصراف بعد ساعة' : r.resp != null ? 'مشكور، رديت على التنبيه بعد ' + r.resp + ' دقيقة' : 'تسجّل موقعك'); renderLog(); if (!getLog().some(x => x.type == 'in')) $('resS').textContent += xa ? '' : ' — ⚠️ إذا ما سجلت حضور اليوم، اضغط على البصمة مرة ثانية الحين عشان تسجّله'; return; }
@@ -1069,7 +1086,22 @@ function toneForm() {
   const v = cf.tn = cf.tn || Object.assign({ all: 'long', check: 'alarm' }, cf.data.tones);
   const row = (k, t) => '<label>' + t + '</label><div class="ppl">' + Object.keys(TONES).map(x => '<button type="button" class="' + (x == v[k] ? 'on' : '') + '" onclick="tnPick(\'' + k + '\',\'' + x + '\')">' + TONES[x][0] + '</button>').join('') + '</div>';
   return '<div class="rf"><div class="sub" style="text-align:right">اضغط على النغمة تسمعها، وبعدها احفظ. تمشي على جوالات كل الموظفين.</div>' + row('all', 'الرسائل وباقي الإشعارات') + row('check', 'تنبيه "اثبت حضورك"') +
-    '</div><div class="rep-err" id="tnErr"></div><button class="btn pri" onclick="tnSave()">💾 احفظ النغمات</button><div class="sub" style="text-align:right;margin-top:12px">النغمة ترن والتطبيق مفتوح على الشاشة. والتطبيق مقفل، يرن صوت الإشعارات حق الجوال نفسه' + (isIOS ? '.' : '، وكل واحد يغيّره من إعدادات جواله ← التطبيقات ← حضور ستاتيك ← الإشعارات.') + '</div>';
+    '</div><div class="rep-err" id="tnErr"></div><button class="btn pri" onclick="tnSave()">💾 احفظ النغمات</button><div class="sub" style="text-align:right;margin-top:12px">النغمة ترن والتطبيق مفتوح على الشاشة، على صوت الوسائط. وصوت إشعارات الجوال نفسه يرن دايم، والتطبيق مفتوح أو مقفل' + (isIOS ? '.' : '، وكل واحد يغيّره من إعدادات جواله ← التطبيقات ← حضور ستاتيك ← الإشعارات.') + '</div>' +
+    '<button type="button" class="btn sec" id="tsBtn" style="margin-top:12px" onclick="tnTest()">🔔 جرّب صوت الإشعار على هذا الجهاز</button><div class="sub" id="tsMsg" role="status" style="text-align:right;margin-top:8px"></div>';
+}
+// إشعار تجربة على نفس الجهاز بس، بعد 5 ثواني عشان يلحق يقفل الشاشة
+async function tnTest() {
+  const m = t => { if ($('tsMsg')) $('tsMsg').textContent = t; };
+  if (!await pushReady()) { m('التنبيهات مو مفعّلة على هذا الجهاز. فعّلها من شاشة "يومي" أول.'); return; }
+  $('tsBtn').disabled = true; m('بيوصلك إشعار بعد 5 ثواني. اطلع من التطبيق أو اقفل الشاشة واسمع.');
+  setTimeout(async () => {
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification('🔔 تجربة صوت الإشعار', { body: 'إذا سمعت الصوت فكل شي تمام', icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar', tag: 'st-test-' + Date.now(), renotify: true, silent: false, vibrate: [300, 150, 300], data: { url: './?inbox=1' } });
+      m('وصل الإشعار. إذا ما سمعت صوت: ارفع صوت الإشعارات من جوالك، وتأكد إنه مو على الصامت أو "عدم الإزعاج". وبعدها من إعدادات الجوال ← التطبيقات ← حضور ستاتيك (أو Chrome) ← الإشعارات، خلها "تنبيه" مو "صامت".');
+    } catch (e) { m('ما طلع الإشعار: ' + (e && e.message || e)); }
+    if ($('tsBtn')) $('tsBtn').disabled = false;
+  }, 5000);
 }
 async function tnPick(k, x) { cf.tn[k] = x; cf.msg = ''; drawCf(); if (x != 'off' && !await playTone(x) && $('tnErr')) $('tnErr').textContent = 'المتصفح ما شغّل الصوت، اضغط مرة ثانية'; }
 function tnSave() { const v = { all: cf.tn.all, check: cf.tn.check }; cfSend({ action: 'setTones', tones: v }, 'tnErr', () => { localStorage.setItem('st_tone', JSON.stringify(v)); cf.tn = null; cf.msg = '✅ انحفظت النغمات للكل'; }); }
@@ -1173,18 +1205,29 @@ async function loadReps() {
     me.data = j; rvBar(); drawReps();
   } catch (e) { if (rv === me) $('rvBody').innerHTML = '<div class="adm-msg">ما فيه اتصال بالإنترنت</div>'; }
 }
+async function rvLoc(b, d) {
+  const me = rv, t = admTok(); if (!t) { rvLock('انتهت الجلسة، أكّد ببصمتك'); return; }
+  b.disabled = true; b.textContent = 'جاري التحميل...';
+  try {
+    const j = await getJSON('?action=report&token=' + encodeURIComponent(t) + '&date=' + d); if (rv !== me) return;
+    if (!j.ok) { if (j.auth) { localStorage.removeItem('st_adm'); rvLock(j.error); return; } throw new Error(j.error); }
+    rep12(j); const e = j.list.find(x => x.name == me.name);
+    b.outerHTML = e && locHtml(e) || '<div class="addr">ما فيه بصمات في هذا اليوم</div>';
+  } catch (e) { b.disabled = false; b.textContent = 'ما تحمّلت المواقع، حاول مرة ثانية'; }
+}
 function drawReps() {
+  const locBtn = x => rv.name ? '<button type="button" class="lnk" onclick="rvLoc(this,\'' + x.date + '\')">📍 مواقع بصماته</button>' : '';
   const j = rv.data, s = j.stats, dm = d => Number(d.slice(8)) + '/' + Number(d.slice(5, 7)), row = (k, v) => v ? '<p><small>' + k + '</small>' + esc(v).replace(/\n/g, '<br>') + '</p>' : '';
   const chips = '<div class="rv-st"><span class="bd ok">📝 سلّم ' + s.sent + '</span>' + (s.missing ? '<span class="bd late">❌ ناقص ' + s.missing + '</span>' : '') + (s.ok ? '<span class="bd ok">✅ معتمد ' + s.ok + '</span>' : '') + (s.ask ? '<span class="bd no">❓ توضيح ' + s.ask + '</span>' : '') + (s.obj ? '<span class="bd late">⚠️ اعتراض ' + s.obj + '</span>' : '') + '</div>';
   $('rvBody').innerHTML = chips + (j.days.length ? j.days.map((x, i) => {
     const h = '<div><b>' + esc(x.day) + ' ' + dm(x.date) + '</b>';
     if (x.state == 'leave') return '<div class="rv miss" style="background:#f0f9ff;border-color:#bae6fd">' + h + '<small>' + esc(x.why) + '</small></div><span class="bd">🏖️ إجازة</span></div>';
-    if (x.state != 'sent') return '<div class="rv miss"' + (x.state == 'today' ? ' style="background:#f8fafc;border-color:#e2e8f0"' : '') + '>' + h + '<small>' + (x.state == 'today' ? 'للحين ما انرفع تقرير اليوم' : esc(x.why)) + '</small></div><span class="bd ' + (x.state == 'today' ? '' : 'late') + '">' + (x.state == 'today' ? '🕓 اليوم' : '❌ ناقص') + '</span></div>';
+    if (x.state != 'sent') return '<div class="rv miss"' + (x.state == 'today' ? ' style="background:#f8fafc;border-color:#e2e8f0"' : '') + '>' + h + '<small>' + (x.state == 'today' ? 'للحين ما انرفع تقرير اليوم' : esc(x.why)) + '</small>' + locBtn(x) + '</div><span class="bd ' + (x.state == 'today' ? '' : 'late') + '">' + (x.state == 'today' ? '🕓 اليوم' : '❌ ناقص') + '</span></div>';
     const r = x.rep, last = x.thread[x.thread.length - 1], wait = last && (rv.name ? last.kind == 'رد' : last.kind == 'اعتراض' || last.kind == 'طلب توضيح');
     const bub = x.thread.map(t => { const emp = t.kind == 'رد'; return '<div class="bub ' + (emp ? 'me' : t.kind == 'اعتراض' ? 'obj' : t.kind == 'طلب توضيح' ? 'ask' : '') + '"><small><b>' + esc(t.from) + '</b> — ' + esc(t.kind) + ' — ' + when(t.at) + '</small><span>' + esc(t.text || (t.kind == 'اعتماد' ? '✅ تم اعتماد التقرير' : '')) + '</span></div>'; }).join('');
     const box = (ph, btns) => '<div class="rf"><textarea id="rvT' + i + '" rows="2" maxlength="1000" style="margin-top:10px" placeholder="' + ph + '" oninput="rvDraft[rvKey(' + i + ')]=this.value">' + esc(rvDraft[rvKey(i)] || '') + '</textarea></div><div class="rep-err" id="rvE' + i + '"></div><div class="rv-act" id="rvA' + i + '">' + btns + '</div>', b = (c, a, t) => '<button class="' + c + '" onclick="rvSend(' + i + ',\'' + a + '\')">' + t + '</button>';
     const act = rv.name ? (j.boss ? box('اكتب ملاحظتك أو سبب الاعتراض', b('ok', 'ok', '✅ اعتمد') + b('obj', 'obj', '⚠️ اعترض') + b('ask', 'ask', '❓ اطلب توضيح') + b('', 'note', '💬 تعليق')) : '') : box('اكتب ردك أو اعتراضك على الملاحظة', '<button class="ok" style="grid-column:1/-1" onclick="rvSend(' + i + ',\'reply\')">↩️ إرسال الرد</button>');
-    return '<details class="rv" id="rv' + i + '"' + (rv.focus ? (rv.focus == x.date ? ' open' : '') : wait ? ' open' : '') + '><summary>' + h + '<small>' + h12(r.time) + (r.pct !== '' ? ' — إنجاز ' + esc(pct100(r.pct)) : '') + (x.thread.length ? ' — 💬 ' + x.thread.length : '') + '</small></div><div class="badges">' + (wait ? '<span class="bd chk">' + (rv.name ? '↩️ فيه رد' : 'ينتظر ردك') + '</span>' : '') + apTag(r.appr) + '</div></summary><div class="rv-b"><div class="det">' + row('المهام المنجزة', r.tasks) + row('مكان العمل', [r.place, r.site].filter(Boolean).join(' — ')) + row('العوائق', r.obs) + row('خطة بكرة', r.plan) + (/^https?:/.test(r.photo) ? '<p><a href="' + esc(r.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + (folLines(x.fol) ? '<div class="fl-l">' + folLines(x.fol) + '</div>' : '') + '</div>' + bub + act + '</div></details>';
+    return '<details class="rv" id="rv' + i + '"' + (rv.focus ? (rv.focus == x.date ? ' open' : '') : wait ? ' open' : '') + '><summary>' + h + '<small>' + h12(r.time) + (r.pct !== '' ? ' — إنجاز ' + esc(pct100(r.pct)) : '') + (x.thread.length ? ' — 💬 ' + x.thread.length : '') + '</small></div><div class="badges">' + (wait ? '<span class="bd chk">' + (rv.name ? '↩️ فيه رد' : 'ينتظر ردك') + '</span>' : '') + apTag(r.appr) + '</div></summary><div class="rv-b"><div class="det">' + row('المهام المنجزة', r.tasks) + row('مكان العمل', [r.place, r.site].filter(Boolean).join(' — ')) + row('العوائق', r.obs) + row('خطة بكرة', r.plan) + (/^https?:/.test(r.photo) ? '<p><a href="' + esc(r.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + (folLines(x.fol) ? '<div class="fl-l">' + folLines(x.fol) + '</div>' : '') + locBtn(x) + '</div>' + bub + act + '</div></details>';
   }).join('') : '<div class="empty">ما فيه تقارير في هذا الشهر</div>');
   const k = j.days.findIndex(x => x.date == rv.focus); if (k > 0 && $('rv' + k)) $('rv' + k).scrollIntoView({ block: 'start' });
 }
@@ -1207,6 +1250,7 @@ const shown = id => !$(id).classList.contains('hide'), isViewer = () => document
 const NAV = [
   [() => shown('instModal'), () => $('instModal').classList.add('hide')],
   [() => shown('gmModal'), () => gmClose()],
+  [() => shown('plModal'), () => plClose()],
   [() => shown('pvModal'), () => closePv()],
   [() => shown('mapModal'), () => closeMap()],
   [() => shown('rvModal'), () => closeReps()],
@@ -1618,7 +1662,7 @@ let curJ = null, curJAt = 0;
 function pdfPages(j) {
   const W = 1240, H = 1754, M = 48, S = 1.6, F = 'Tahoma, "Segoe UI", Arial, sans-serif', pages = [];
   let c, x, y;
-  const page = () => { c = document.createElement('canvas'); c.width = W * S; c.height = H * S; x = c.getContext('2d'); x.scale(S, S); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; pages.push(c); y = M; };
+  const page = () => { c = document.createElement('canvas'); c.width = W * S; c.height = H * S; x = c.getContext('2d'); x.scale(S, S); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; c.links = []; pages.push(c); y = M; };
   const need = h => { if (y + h > H - M) page(); };
   const wrap = (t, w) => {
     const out = [];
@@ -1639,9 +1683,16 @@ function pdfPages(j) {
     wrap(t, W - 2 * M - (ind || 0)).forEach(l => { need(lh); x.font = font; x.fillStyle = color; x.fillText(l, W - M - (ind || 0), y + size * 1.15); y += lh; });
   };
   const pct = v => v === '' || v == null ? '' : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + '%';
+  // الموقع الفعلي لكل بصمة، والسطر نفسه رابط يفتح الخريطة من الملف
+  const locs = (e, ind) => locRows(e).forEach(p => {
+    const g = parseGps(p.gps), k = p.kind == 'حضور' ? 'موقع تسجيل الحضور' : p.kind == 'انصراف' ? 'موقع تسجيل الانصراف' : 'موقع إثبات التواجد';
+    need(130); const y0 = y;
+    text(k + ' (' + p.time + '): ' + (p.addr || (g ? 'الإحداثيات \u2066' + g.join(', ') + '\u2069' : 'لم يُسجَّل الموقع')), 23, g ? '#1d4ed8' : '#64748b', false, ind);
+    if (g) c.links.push({ y0: y > y0 ? y0 : M, y1: y, url: 'https://maps.google.com/?q=' + g });
+  });
   const att = e => e.inT || e.outT
     ? (e.inT ? 'وقت الحضور: ' + e.inT.time + (e.late > 0 ? ' (مدة التأخير بالدقائق: ' + e.late + ')' : '') : 'لم يُسجَّل الحضور') + '، ' + (e.outT ? 'وقت الانصراف: ' + e.outT.time : 'لم يُسجَّل الانصراف') + (Number(e.hours) ? '، ساعات العمل: ' + e.hours : '')
-    : e.off ? (e.leave || 'إجازة') : e.noPunch ? 'على رأس العمل (' + e.noPunch.replace(/\s*\(.*\)/, '') + ')، ولا يلزمه تسجيل البصمة' : chkOnly(e) ? 'أثبت وجوده ولم يُسجِّل الحضور' : e.notReg ? 'لم يُفعَّل حسابه في التطبيق بعد' : 'غائب';
+    : e.off ? (e.leave || 'إجازة') : e.noPunch ? 'على رأس العمل (' + e.noPunch.replace(/\s*\(.*\)/, '') + ')، ولا يلزمه تسجيل البصمة' : chkOnly(e) ? 'أثبت وجوده ولم يُسجِّل الحضور' : repOnly(e) ? 'سلَّم التقرير ولم يُسجِّل البصمة' : e.notReg ? 'لم يُفعَّل حسابه في التطبيق بعد' : notYet(e, j.date) ? 'لم يبدأ دوامه بعد' : 'غائب';
   const done = j.list.filter(e => e.report), miss = j.list.filter(e => !e.report && e.needRep !== false && !e.off);
   page();
   // لوجو ستاتيك أعلى يسار الصفحة الأولى، بألوانه الأصلية
@@ -1654,6 +1705,7 @@ function pdfPages(j) {
   text('التقرير اليومي للموظفين', 44, '#0f2a6b', true);
   text('التاريخ: ' + j.dayName + ' ' + j.date.split('-').reverse().join('/'), 27, '#334155');
   text('عدد التقارير المُسلَّمة: ' + done.length + ' من أصل ' + (done.length + miss.length), 27, '#334155');
+  if (j.list.some(e => locRows(e).some(p => parseGps(p.gps)))) text('العناوين المكتوبة باللون الأزرق هي المواقع الفعلية للبصمات، والضغط على العنوان يفتح موقعه على الخريطة.', 22, '#64748b');
   y += 24;
   if (!done.length) text('لم يُسلَّم أي تقرير حتى الآن.', 28, '#334155');
   done.forEach(e => {
@@ -1664,6 +1716,7 @@ function pdfPages(j) {
     y += 82;
     text(att(e), 24, '#64748b', false, 20);
     if (folPdf(e)) text(folPdf(e), 24, '#64748b', false, 20);
+    locs(e, 20);
     [['المهام المُنجَزة', e.tasks], ['مكان العمل', [e.place, e.site].filter(Boolean).join('، ')], ['العوائق والملاحظات', e.obs], ['خطة الغد', e.plan]].forEach(([k, v]) => {
       if (!String(v == null ? '' : v).trim()) return;
       need(120); y += 8; text(k, 24, '#0f2a6b', true, 20); text(v, 26, '#1e293b', false, 20);
@@ -1671,14 +1724,14 @@ function pdfPages(j) {
     y += 34;
   });
   if (miss.length) {
-    need(160); text('موظفون لم يُسلِّموا التقرير', 32, '#0f2a6b', true); y += 6;
-    miss.forEach(e => text(e.name + ': ' + att(e) + (folPdf(e) ? '. ' + folPdf(e) : ''), 25, '#334155', false, 20));
+    need(460); text('موظفون لم يُسلِّموا التقرير', 32, '#0f2a6b', true); y += 6;
+    miss.forEach(e => { need(60 + 45 * Math.min(6, locRows(e).length)); text(e.name + ': ' + att(e) + (folPdf(e) ? '. ' + folPdf(e) : ''), 25, '#334155', false, 20); locs(e, 50); });
     y += 24;
   }
-  const rest = j.list.filter(e => !done.includes(e) && !miss.includes(e) && folPdf(e));
+  const rest = j.list.filter(e => !done.includes(e) && !miss.includes(e) && (folPdf(e) || locRows(e).length));
   if (rest.length) {
-    need(160); text('متابعة الحضور والانصراف', 32, '#0f2a6b', true); y += 6;
-    rest.forEach(e => text(e.name + ': ' + folPdf(e), 25, '#334155', false, 20));
+    need(460); text('متابعة الحضور والانصراف', 32, '#0f2a6b', true); y += 6;
+    rest.forEach(e => { need(60 + 45 * Math.min(6, locRows(e).length)); text(e.name + ': ' + att(e) + (folPdf(e) ? '. ' + folPdf(e) : ''), 25, '#334155', false, 20); locs(e, 50); });
   }
   pages.forEach((p, i) => { const g = p.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '20px ' + F; g.fillText('صفحة ' + (i + 1) + ' من ' + pages.length, W / 2, H - 18); });
   return pages;
@@ -1693,7 +1746,7 @@ function pdfFile(j) {
   pages.forEach((p, i) => {
     const n = 3 + i * 3; urls.push(p.toDataURL('image/jpeg', 0.9));
     const img = Uint8Array.from(atob(urls[i].split(',')[1]), ch => ch.charCodeAt(0)), s = 'q 595 0 0 842 0 0 cm /I Do Q';
-    obj(n, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ' + (n + 2) + ' 0 R>>>>/Contents ' + (n + 1) + ' 0 R>>');
+    obj(n, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ' + (n + 2) + ' 0 R>>>>/Contents ' + (n + 1) + ' 0 R' + (p.links.length ? '/Annots[' + p.links.map(l => '<</Type/Annot/Subtype/Link/Border[0 0 0]/Rect[23 ' + (842 - l.y1 * 842 / 1754).toFixed(1) + ' 572 ' + (842 - l.y0 * 842 / 1754).toFixed(1) + ']/A<</S/URI/URI(' + l.url + ')>>>>').join('') + ']' : '') + '>>');
     obj(n + 1, '<</Length ' + s.length + '>>\nstream\n' + s + '\nendstream');
     off[n + 2] = len; add((n + 2) + ' 0 obj\n<</Type/XObject/Subtype/Image/Width ' + p.width + '/Height ' + p.height + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + img.length + '>>\nstream\n'); add(img); add('\nendstream\nendobj\n');
   });
@@ -1744,6 +1797,20 @@ function loadLeaflet() {
     const s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = ok; s.onerror = () => bad(new Error('ما قدرت أحمّل الخريطة، تأكد من النت')); document.head.appendChild(s);
   });
 }
+// كل بصمات اليوم بالترتيب (حضور، إثبات تواجد، انصراف) ومعها موقعها الفعلي
+function locRows(e) {
+  if ((e.punches || []).length) return e.punches;
+  return [e.inT && { ...e.inT, kind: 'حضور' }, ...(e.checks || []).map(c => ({ ...c, kind: 'إثبات تواجد' })), e.outT && { ...e.outT, kind: 'انصراف' }].filter(Boolean);
+}
+// i رقم الموظف في curList يفتح خريطة التطبيق، ومن غيره يفتح خرائط جوجل
+function locHtml(e, i) {
+  const L = locRows(e); if (!L.length) return '';
+  return '<div class="locs"><h5>📍 المواقع الفعلية للبصمات</h5>' + L.map(p => {
+    const g = parseGps(p.gps), t = 'افتح الخريطة' + (p.acc ? ' (دقة ' + p.acc + 'م)' : '');
+    return '<div class="tl-row ' + (p.kind == 'حضور' ? 'in' : p.kind == 'انصراف' ? 'out' : 'check') + '"><b class="tl-t">' + p.time + '</b><div><span class="tl-k">' + p.kind + '</span>' + (p.addr ? '<div class="addr">' + esc(p.addr) + '</div>' : ' ') +
+      (g ? i == null ? '<a href="https://maps.google.com/?q=' + g + '" target="_blank" rel="noopener">' + t + '</a>' : '<a href="#" onclick="showMap(' + i + ',\'' + p.kind + ' ' + p.time + '\');return false">' + t + '</a>' : '<small>بدون موقع</small>') + '</div></div>';
+  }).join('') + '</div>';
+}
 function empPoints(e) {
   const pts = [], add = (p, label, color) => { const g = p && parseGps(p.gps); if (g) pts.push({ ll: g, acc: Number(p.acc) || 0, label, color, gps: p.gps, addr: p.addr || '', name: e.name }); };
   if ((e.punches || []).length) {
@@ -1791,6 +1858,11 @@ async function showMap(idx, focus) {
 function closeMap() { $('mapModal').classList.add('hide'); document.body.style.overflow = ''; }
 // أثبت تواجده بس نسي يبصم حضور: موجود، مش غايب
 const chkOnly = e => !e.inT && !e.outT && !e.off && !e.noPunch && (e.checks || []).length > 0;
+// سلّم تقريره (أو كتبته الإدارة عنه) وما بصم: يعتبر مداوم، مش غايب
+const repOnly = e => !e.inT && !e.outT && !e.off && !e.noPunch && !chkOnly(e) && !!e.report;
+// يوم جديد ودوامه ما بدا للحين: ما ينحسب غايب ولا متأخر في التقرير
+const startMin = e => { const t = String(e.start || ''), m = /(\d{1,2}):(\d{2})/.exec(t); if (!m) return 540; const h = +m[1]; return (/م|PM/i.test(t) ? h % 12 + 12 : /ص|AM/i.test(t) ? h % 12 : h) * 60 + +m[2]; };
+const notYet = (e, d) => !e.inT && !e.outT && !e.off && !e.report && !(e.checks || []).length && (d > today() || (d == today() && nowMin() < startMin(e)));
 let openNames = '';
 function showNames(k) {
   openNames = openNames == k ? '' : k; markNames();
@@ -1812,7 +1884,8 @@ function findEmp() {
 function findCf(v) { cf.q = v; let n = 0; document.querySelectorAll('#cfBody .cf-r[data-n]').forEach(c => { const ok = !plain(v) || nameHit(c.dataset.n, v); c.classList.toggle('q-no', !ok); if (ok) n++; }); $('cfNone').classList.toggle('hide', n > 0); }
 function renderReport(j) {
   const s = j.summary;
-  const nChk = j.list.filter(chkOnly).length, nAbs = Math.max(0, s.absent - j.list.filter(e => chkOnly(e) && !e.notReg).length);
+  const isAbs = e => !e.inT && !e.outT && !e.off && !e.noPunch && !e.notReg && !chkOnly(e) && !repOnly(e) && !soon(e);
+  const nChk = j.list.filter(chkOnly).length, soon = e => notYet(e, j.date), nAbs = j.list.filter(e => isAbs(e)).length;
   const pctTxt = v => v === '' || v == null ? '' : (Number(v) <= 1 ? Math.round(Number(v) * 100) : Math.round(Number(v))) + '%';
   const list = j.list.slice().sort((a, b) => {
     const k = e => e.inT ? 0 : e.outT ? 1 : chkOnly(e) ? 1.2 : e.off ? 3 : e.noPunch ? 1.5 : e.notReg ? 4 : 2, ka = k(a), kb = k(b);
@@ -1820,11 +1893,10 @@ function renderReport(j) {
     return (a.inT ? a.inT.k : '').localeCompare(b.inT ? b.inT.k : '');
   });
   // قوايم الأسماء اللي تفتح من الأرقام: كل موظف يطلع في مجموعة وحدة من الحاضرين أو الغايبين
-  const isAbs = e => !e.inT && !e.outT && !e.off && !e.noPunch && !e.notReg && !chkOnly(e);
   const grp = (t, arr, note) => arr.length ? '<h4>' + t + ' (' + arr.length + ')</h4>' + arr.map(e => '<div class="nm-row"><b>' + esc(e.name) + '</b><span>' + esc(note(e)) + '</span></div>').join('') : '';
   const lateL = list.filter(e => e.late > 0);
   // قوايم المتابعة: بصموا حضور، ما سجلوا انصراف، ما سلّموا التقرير
-  const inL = list.filter(e => e.inT), noOutL = list.filter(e => !e.outT && (e.inT || chkOnly(e))), noRepL = list.filter(e => e.needRep !== false && !e.off && !e.report);
+  const inL = list.filter(e => e.inT), noOutL = list.filter(e => !e.outT && (e.inT || chkOnly(e))), noRepL = list.filter(e => e.needRep !== false && !e.off && !e.report && !soon(e)), soonL = list.filter(e => soon(e) && !e.noPunch && !e.notReg);
   const wasIn = e => e.inT ? 'حضر ' + e.inT.time : 'إثبات تواجد ' + e.checks[0].time, isHere = e => e.inT || chkOnly(e);
   const kLists = {
     fin: grp('👆 بصموا حضور', inL, e => e.inT.time + (e.late > 0 ? ' — متأخر ' + e.late + ' د' : '')),
@@ -1836,15 +1908,18 @@ function renderReport(j) {
     in: grp('✅ حضروا', list.filter(e => e.inT), e => e.inT.time + (e.late > 0 ? ' — متأخر ' + e.late + ' د' : '') + (e.outT ? ' — انصرف ' + e.outT.time : '')) +
       grp('انصراف بدون حضور', list.filter(e => !e.inT && e.outT), e => 'انصرف ' + e.outT.time) +
       grp('🟠 موجودين وما بصموا حضور', list.filter(chkOnly), e => 'إثبات تواجد ' + e.checks[0].time) +
+      grp('📝 سلّموا التقرير وما بصموا', list.filter(repOnly), () => 'سلّم التقرير') +
       grp('🟢 نشطين بدون بصمة', list.filter(e => !e.inT && !e.outT && !e.off && e.noPunch), e => e.noPunch),
     late: grp('⏰ متأخرين', lateL, e => (e.inT ? e.inT.time + ' — ' : '') + 'متأخر ' + e.late + ' د'),
     abs: grp('❌ غايبين', list.filter(isAbs), () => 'ما بصم') +
-      grp('ما تفعّلوا على التطبيق للحين', list.filter(e => !e.inT && !e.outT && !e.off && !e.noPunch && e.notReg && !chkOnly(e)), () => 'ما تفعّل') +
+      grp('⏳ دوامهم ما بدا للحين', soonL, e => 'يبدأ ' + h12(m2t(startMin(e)))) +
+      grp('ما تفعّلوا على التطبيق للحين', list.filter(e => !e.inT && !e.outT && !e.off && !e.noPunch && e.notReg && !chkOnly(e) && !repOnly(e)), () => 'ما تفعّل') +
       grp('🏖️ إجازة', list.filter(e => !e.inT && !e.outT && e.off), e => e.leave || 'راحة أسبوعية')
   };
   const kpi = (c, k, n, t) => '<button type="button" class="kpi ' + c + '" data-k="' + k + '" aria-expanded="false" onclick="showNames(\'' + k + '\')"><b>' + n + '</b><span>' + t + ' ▾</span></button>';
   const TB = teamBars(list), cn = (n, a, b) => n ? n + ' ' + (n == 1 ? a : b) : '';
-  let h = '<h1><em>' + s.present + ' من ' + s.expected + '</em> حضروا</h1><p class="lead">' + ([cn(s.late, 'متأخر', 'متأخرين'), cn(nAbs, 'غايب', 'غايبين'), cn(s.reports, 'سلّم التقرير', 'سلّموا التقرير')].filter(Boolean).join('، ') || 'ما فيه تسجيلات للحين') + '</p><div class="kpis">' +
+  const fresh = soonL.length && !nAbs && !s.present && !s.reports;
+  let h = (fresh ? '<h1>يوم جديد</h1><p class="lead">الدوام ما بدا للحين.' + (j.date == today() ? ' <button type="button" class="lnk" onclick="pickDate(-1)">شوف أمس</button>' : '') + '</p><div class="kpis">' : '<h1><em>' + s.present + ' من ' + s.expected + '</em> حضروا</h1><p class="lead">' + ([cn(s.late, 'متأخر', 'متأخرين'), cn(nAbs, 'غايب', 'غايبين'), soonL.length ? soonL.length + ' دوامهم ما بدا' : '', cn(s.reports, 'سلّم التقرير', 'سلّموا التقرير')].filter(Boolean).join('، ') || 'ما فيه تسجيلات للحين') + '</p><div class="kpis">') +
     kpi('g', 'in', s.present + '<small style="font-size:13px">/' + s.expected + '</small>', 'حضروا') +
     kpi('o', 'late', s.late, 'متأخرين') + kpi('r', 'abs', nAbs, 'غايبين') +
     '<div class="kpi b"><b>' + s.hours + '</b><span>ساعات العمل</span></div></div>' +
@@ -1858,7 +1933,7 @@ function renderReport(j) {
   h += '<div class="emps">' + TB.axis + list.map((e, i) => {
     const abs = !e.inT && !e.outT;
     let b = '';
-    if (abs) b += chkOnly(e) ? '<span class="bd late">🟠 موجود — ما بصم حضور</span>' : e.off ? '<span class="bd abs">🏖️ ' + esc(e.leave || 'إجازة') + '</span>' : e.noPunch ? '<span class="bd ok">🟢 نشط — ' + esc(e.noPunch) + '</span><span class="bd">بدون بصمة</span>' : e.notReg ? '<span class="bd nreg">ما تفعّل للحين</span>' : '<span class="bd abs">غايب</span>';
+    if (abs) b += chkOnly(e) ? '<span class="bd late">🟠 موجود — ما بصم حضور</span>' : e.off ? '<span class="bd abs">🏖️ ' + esc(e.leave || 'إجازة') + '</span>' : e.noPunch ? '<span class="bd ok">🟢 نشط — ' + esc(e.noPunch) + '</span><span class="bd">بدون بصمة</span>' : repOnly(e) ? '<span class="bd ok">📝 سلّم التقرير</span><span class="bd">ما بصم</span>' : e.notReg ? '<span class="bd nreg">ما تفعّل للحين</span>' : soon(e) ? '<span class="bd">⏳ دوامه يبدأ ' + h12(m2t(startMin(e))) + '</span>' : '<span class="bd abs">غايب</span>';
     if ((e.inT && e.inT.method == 'بصمة') || (e.outT && e.outT.method == 'بصمة')) b += '<span class="bd bfp">👆 بصمة</span>';
     if (e.late > 0) b += '<span class="bd late">متأخر ' + e.late + ' د</span>';
     else if (e.inT) b += '<span class="bd ok">على الوقت</span>';
@@ -1879,7 +1954,7 @@ function renderReport(j) {
         (e.photo && /^https?:/.test(e.photo) ? '<p><a href="' + esc(e.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + '</details>';
     }
     const sy = TB.say(e);
-    return '<details data-n="' + esc(e.name) + '" class="emp' + (abs && !e.noPunch && !chkOnly(e) ? (e.notReg && !e.off ? ' nreg' : ' abs') : '') + '"><summary><span class="e-n"><b>' + esc(e.name) + '</b><small class="' + sy[0] + '">' + esc(sy[1]) + '</small></span>' + TB.bar(e, i) + '</summary><div class="e-b"><div class="badges">' + b + '</div>' +
+    return '<details data-n="' + esc(e.name) + '" class="emp' + (abs && !e.noPunch && !chkOnly(e) && !repOnly(e) && !soon(e) ? (e.notReg && !e.off ? ' nreg' : ' abs') : '') + '"><summary><span class="e-n"><b>' + esc(e.name) + '</b><small class="' + sy[0] + '">' + esc(sy[1]) + '</small></span>' + TB.bar(e, i) + '</summary><div class="e-b"><div class="badges">' + b + '</div>' +
       (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT, i) + cell('انصراف', e.outT, i) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + allP + chks + (folLines(e.fol) ? '<div class="fl-l">' + folLines(e.fol) + '</div>' : '') + mapBtn + det + (e.needRep === false ? '' : '<button class="lnk emp-all" data-n="' + esc(e.name) + '" onclick="openReps(this.dataset.n,curDate)">📂 كل تقاريره والردود</button>') + '</div></details>';
   }).join('') + '</div>';
   // سجل كل بصمات اليوم بالترتيب
@@ -1895,9 +1970,9 @@ function renderReport(j) {
   const rq = j.list.filter(e => e.needRep !== false && !e.off).sort((a, b) => (b.report ? 1 : 0) - (a.report ? 1 : 0)), nRep = rq.filter(e => e.report).length;
   h += '<details class="tl" open><summary>📝 تقارير اليوم بالاسم (' + nRep + ' من ' + rq.length + ')</summary>' + rq.map(e => {
     const f = (k, v) => v ? '<p><small>' + k + '</small>' + esc(v).replace(/\n/g, '<br>') + '</p>' : '';
-    const why = e.outT ? 'انصرف وما كتب التقرير' : e.inT || chkOnly(e) ? 'للحين ما بصم انصراف' : e.noPunch ? e.noPunch : e.notReg ? 'ما تفعّل على التطبيق للحين' : 'غايب';
-    return '<div class="rp-row"><div class="rp-h"><b>' + esc(e.name) + '</b>' + (e.report ? '<span class="bd ok">✅ سلّم ' + pctTxt(e.pct) + '</span>' : '<span class="bd no">❌ ما سلّم</span>') + '</div>' + (e.report ? apTag(e.appr) + ' ' : '') +
-      (e.report ? '<div class="det">' + f('المهام المنجزة', e.tasks) + f('مكان العمل', [e.place, e.site].filter(Boolean).join(' — ')) + f('العوائق', e.obs) + f('خطة بكرة', e.plan) + '</div>' : '<div class="addr">' + esc(why) + '</div>') + '<button class="lnk" data-n="' + esc(e.name) + '" onclick="openReps(this.dataset.n,curDate)">📂 كل تقاريره' + (e.report && isBoss() ? ' والاعتماد والاعتراض' : ' والردود') + '</button></div>';
+    const why = soon(e) ? 'دوامه ما بدا للحين' : e.outT ? 'انصرف وما كتب التقرير' : e.inT || chkOnly(e) ? 'للحين ما بصم انصراف' : e.noPunch ? e.noPunch : e.notReg ? 'ما تفعّل على التطبيق للحين' : 'غايب';
+    return '<div class="rp-row"><div class="rp-h"><b>' + esc(e.name) + '</b>' + (e.report ? '<span class="bd ok">✅ سلّم ' + pctTxt(e.pct) + '</span>' : soon(e) ? '<span class="bd">⏳ للحين</span>' : '<span class="bd no">❌ ما سلّم</span>') + '</div>' + (e.report ? apTag(e.appr) + ' ' : '') +
+      (e.report ? '<div class="det">' + f('المهام المنجزة', e.tasks) + f('مكان العمل', [e.place, e.site].filter(Boolean).join(' — ')) + f('العوائق', e.obs) + f('خطة بكرة', e.plan) + '</div>' : '<div class="addr">' + esc(why) + '</div>') + locHtml(e, list.indexOf(e)) + '<button class="lnk" data-n="' + esc(e.name) + '" onclick="openReps(this.dataset.n,curDate)">📂 كل تقاريره' + (e.report && isBoss() ? ' والاعتماد والاعتراض' : ' والردود') + '</button></div>';
   }).join('') + '</details>';
   h += '<a class="btn sec" href="' + esc(j.sheet) + '" target="_blank" rel="noopener">📄 فتح الشيت الكامل</a>';
   $('admBody').innerHTML = h; markNames(); drawCtl(); $('qBox').classList.toggle('hide', !isBoss()); findEmp();
@@ -2149,7 +2224,7 @@ function teamBars(list) {
       const i = mins(e.inT), o = mins(e.outT), end = o != null ? o : i != null ? (isT ? Math.max(i, now) : i + 10) : null;
       return '<span class="bar' + (e.off && i == null ? ' lv' : '') + '" aria-hidden="true">' + (i != null && e.late > 0 ? '<s style="right:' + pc(i - e.late) + '%;width:' + (pc(i) - pc(i - e.late)) + '%"></s>' : '') + (i != null ? '<u style="right:' + pc(i) + '%;width:' + Math.max(1.5, pc(end) - pc(i)) + '%;animation-delay:' + k * 45 + 'ms"></u>' : '') + (e.checks || []).map(c => mins(c) == null ? '' : '<q style="right:' + pc(mins(c)) + '%' + (i == null ? ';background:#e0b878' : '') + '"></q>').join('') + '</span>';
     },
-    say: e => e.inT || e.outT ? (e.late > 0 ? ['l', 'متأخر ' + e.late + ' د'] : e.report ? ['o', 'سلّم التقرير'] : e.outT ? ['', 'انصرف ' + e.outT.time] : ['', 'حضر ' + e.inT.time]) : chkOnly(e) ? ['l', 'ما بصم حضور'] : e.off ? ['', e.leave || 'إجازة'] : e.noPunch ? (e.report ? ['o', 'سلّم التقرير'] : ['', 'نشط بدون بصمة']) : e.notReg ? ['', 'ما تفعّل للحين'] : ['l', 'غايب']
+    say: e => e.inT || e.outT ? (e.late > 0 ? ['l', 'متأخر ' + e.late + ' د'] : e.report ? ['o', 'سلّم التقرير'] : e.outT ? ['', 'انصرف ' + e.outT.time] : ['', 'حضر ' + e.inT.time]) : chkOnly(e) ? ['l', 'ما بصم حضور'] : e.off ? ['', e.leave || 'إجازة'] : e.noPunch ? (e.report ? ['o', 'سلّم التقرير'] : ['', 'نشط بدون بصمة']) : e.report ? ['o', 'سلّم التقرير'] : e.notReg ? ['', 'ما تفعّل للحين'] : notYet(e, curDate) ? ['', 'يبدأ ' + h12(m2t(startMin(e)))] : ['l', 'غايب']
   };
 }
 flatLogo();

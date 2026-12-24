@@ -14,7 +14,9 @@ function show(n, silent) {
   else { o.renotify = true; o.vibrate = check ? [500, 200, 500, 200, 900] : [300, 150, 300]; o.requireInteraction = check || n.type == 'remind' || n.type == 'att'; }
   return self.registration.showNotification(n.title, o);
 }
-// التطبيق مفتوح قدامه؟ يرن بالنغمة اللي اختارها، ونسكّت صوت الجوال عشان ما يرن مرتين
+// التطبيق مفتوح قدامه؟ ترن النغمة اللي اختارها. النغمة تمشي على صوت الوسائط، فإذا كان واطي ما تنسمع:
+// عشان كذا صوت إشعارات الجوال ما نسكّته أبد، ونسكّته على الكمبيوتر بس (صوته واحد)
+const PHONE = /Android|iPhone|iPad|Mobile/i.test(self.navigator.userAgent);
 async function toned(type) {
   const ws = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => c.visibilityState == 'visible');
   if (!ws.length) return false;
@@ -28,7 +30,7 @@ async function onPush() {
     j = await (await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'swMsg', ep: sub.endpoint }), signal: ctl.signal })).json();
   } catch (e) { }
   clearTimeout(t);
-  if (j && j.ok && j.list.length) { const t = await toned(j.list.some(n => n.type == 'check') ? 'check' : 'msg').catch(() => false); for (const n of j.list) await show(n, t ? 'tone' : false); }
+  if (j && j.ok && j.list.length) { const t = await toned(j.list.some(n => n.type == 'check') ? 'check' : 'msg').catch(() => false); for (const n of j.list) await show(n, t && !PHONE ? 'tone' : false); }
   else if (j && j.ok && j.last) await show(j.last, true);
   else await show({ id: 'st-new', type: 'msg', title: '🔔 عندك تنبيه جديد', body: 'افتح التطبيق وشوفه' });
   try { if (j && j.ok && self.navigator.setAppBadge) await (j.unread ? self.navigator.setAppBadge(j.unread) : self.navigator.clearAppBadge()); } catch (e) { }
