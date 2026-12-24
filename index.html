@@ -476,7 +476,7 @@ body:not(.home) .card.reg h2{font-size:23px;font-weight:600}
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-tabs hide" id="cfTabs"><button onclick="cfTab(0)">🏖️ الإجازات</button><button onclick="cfTab(1)">👥 الموظفين</button><button onclick="cfTab(2)">⏰ الدوام</button><button onclick="cfTab(3)">🎵 النغمات</button><button onclick="cfTab(4)">🔔 التذكير</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 58</div>
+    <div class="ver">نسخة التطبيق 59</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -622,7 +622,7 @@ body:not(.home) .card.reg h2{font-size:23px;font-weight:600}
     <button type="button" class="op" onclick="openCf(true,4)"><span>التذكير<small>الحضور والانصراف والتقرير</small></span></button>
     <button type="button" class="op" onclick="openInbox(2)"><span>رسالة للموظفين<small>توصلهم على الجوال، وتشوف مين قراها</small></span></button>
     <button type="button" class="op" onclick="openCf(true,3)"><span>النغمات<small>للرسائل وتنبيه اثبت حضورك</small></span></button>
-    <div class="ver">نسخة التطبيق 58</div>
+    <div class="ver">نسخة التطبيق 59</div>
   </div>
   <div class="card dk hide" id="adminView">
     <div class="adm-head">
@@ -1690,6 +1690,8 @@ function pdfPages(j) {
     text(k + ' (' + p.time + '): ' + (p.addr || (g ? 'الإحداثيات \u2066' + g.join(', ') + '\u2069' : 'لم يُسجَّل الموقع')), 23, g ? '#1d4ed8' : '#64748b', false, ind);
     if (g) c.links.push({ y0: y > y0 ? y0 : M, y1: y, url: 'https://maps.google.com/?q=' + g });
   });
+  // نص رسايل الإدارة للموظف: في الملف بس، ما يظهر في شاشات التطبيق
+  const msgs = (e, ind) => (e.msgs || []).forEach(m => { need(130); text('رسالة من الإدارة (' + h12(m.t) + '): ' + m.text, 24, '#7a5520', false, ind); });
   const att = e => e.inT || e.outT
     ? (e.inT ? 'وقت الحضور: ' + e.inT.time + (e.late > 0 ? ' (مدة التأخير بالدقائق: ' + e.late + ')' : '') : 'لم يُسجَّل الحضور') + '، ' + (e.outT ? 'وقت الانصراف: ' + e.outT.time : 'لم يُسجَّل الانصراف') + (Number(e.hours) ? '، ساعات العمل: ' + e.hours : '')
     : e.off ? (e.leave || 'إجازة') : e.noPunch ? 'على رأس العمل (' + e.noPunch.replace(/\s*\(.*\)/, '') + ')، ولا يلزمه تسجيل البصمة' : chkOnly(e) ? 'أثبت وجوده ولم يُسجِّل الحضور' : repOnly(e) ? 'سلَّم التقرير ولم يُسجِّل البصمة' : e.notReg ? 'لم يُفعَّل حسابه في التطبيق بعد' : notYet(e, j.date) ? 'لم يبدأ دوامه بعد' : 'غائب';
@@ -1721,17 +1723,18 @@ function pdfPages(j) {
       if (!String(v == null ? '' : v).trim()) return;
       need(120); y += 8; text(k, 24, '#0f2a6b', true, 20); text(v, 26, '#1e293b', false, 20);
     });
+    msgs(e, 20);
     y += 34;
   });
   if (miss.length) {
     need(460); text('موظفون لم يُسلِّموا التقرير', 32, '#0f2a6b', true); y += 6;
-    miss.forEach(e => { need(60 + 45 * Math.min(6, locRows(e).length)); text(e.name + ': ' + att(e) + (folPdf(e) ? '. ' + folPdf(e) : ''), 25, '#334155', false, 20); locs(e, 50); });
+    miss.forEach(e => { need(60 + 45 * Math.min(6, locRows(e).length)); text(e.name + ': ' + att(e) + (folPdf(e) ? '. ' + folPdf(e) : ''), 25, '#334155', false, 20); locs(e, 50); msgs(e, 50); });
     y += 24;
   }
-  const rest = j.list.filter(e => !done.includes(e) && !miss.includes(e) && (folPdf(e) || locRows(e).length));
+  const rest = j.list.filter(e => !done.includes(e) && !miss.includes(e) && (folPdf(e) || locRows(e).length || (e.msgs || []).length));
   if (rest.length) {
     need(460); text('متابعة الحضور والانصراف', 32, '#0f2a6b', true); y += 6;
-    rest.forEach(e => { need(60 + 45 * Math.min(6, locRows(e).length)); text(e.name + ': ' + att(e) + (folPdf(e) ? '. ' + folPdf(e) : ''), 25, '#334155', false, 20); locs(e, 50); });
+    rest.forEach(e => { need(60 + 45 * Math.min(6, locRows(e).length)); text(e.name + ': ' + att(e) + (folPdf(e) ? '. ' + folPdf(e) : ''), 25, '#334155', false, 20); locs(e, 50); msgs(e, 50); });
   }
   pages.forEach((p, i) => { const g = p.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#94a3b8'; g.font = '20px ' + F; g.fillText('صفحة ' + (i + 1) + ' من ' + pages.length, W / 2, H - 18); });
   return pages;
