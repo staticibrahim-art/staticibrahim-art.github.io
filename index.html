@@ -508,6 +508,24 @@ body:not(.admin) #nav button i{top:1px;left:calc(50% - 25px)}
 .mo-big .up{font-size:inherit;letter-spacing:0;color:#1f6b4c}.mo-big .dn{font-size:inherit;letter-spacing:0;color:#a3381f}
 .tp-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}.tp-top .tp-av{width:56px;height:56px;border-radius:18px;font-size:25px}.tp-top b{display:block;font-size:19px;font-weight:600}.tp-top span{font-size:13.5px;color:#4b5877}
 .tp-say{background:#ebe4d4;border-radius:20px;padding:12px 18px}.tp-say p{margin:0;padding:4px 0;font-size:14.5px;line-height:1.7}
+/* صفحة الموظف وصفحة الإدارة */
+#pgSw{display:none}
+body.admin.home:not(.viewer):not(.reping) #pgSw{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:420px;margin:14px auto 0;padding:4px;border-radius:26px;background:var(--lift)}
+#pgSw button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:22px;background:none;color:var(--soft);font:500 14px var(--f);cursor:pointer}#pgSw svg{width:19px;height:19px;flex:none}
+#pgSw button[aria-pressed=true]{background:var(--cream);color:#0a1536;font-weight:600}
+body.pg-e #mapBtn,body.pg-e #bell,body.pg-a:not(.viewer) #admBack{display:none!important}
+body.admin.pg-e #nav .e,body.admin.pg-e #nav .h{display:flex}body.admin.pg-e #nav .a,body.admin.pg-a #nav .h{display:none}
+.gm-x{position:absolute;z-index:2;top:14px;left:14px;width:44px;height:44px;border:0;border-radius:50%;background:#e8e2d3;color:#0a1536;font:500 16px var(--f);cursor:pointer}#gmModal>.gm-x{top:calc(env(safe-area-inset-top) + 14px);background:#ffffff26;color:#fff}#gmModal .gm{padding-top:64px}
+body.admin.pg-a:not(.viewer) #punchView{display:none!important}
+body.admin:not(.viewer) .top{z-index:3}
+body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);margin:0}
+.nm-box{position:relative}.nm-x{position:absolute;z-index:1;top:8px;left:8px;width:44px;height:44px;border:0;border-radius:50%;background:#e8e2d3;color:#0a1536;font:500 15px var(--f);cursor:pointer}.nm-x+*{padding-left:52px;margin-top:0!important}.nm-x+h4{min-height:42px;display:flex;align-items:center}
+@media(min-width:1000px){
+  body.admin.pg-e:not(.viewer) .main{display:block;max-width:500px}body.admin.pg-e:not(.viewer) .top{max-width:500px}
+  body.admin.pg-a:not(.viewer) .main{display:block;max-width:1040px}body.admin.pg-a:not(.viewer) .top{max-width:1040px}
+  body.admin.pg-e:not(.viewer) #adminView,body.admin.pg-e:not(.viewer) #ctlView{display:none!important}
+  body.pg-a #ctlBack{display:inline-flex}
+}
 #mapBtn{display:none}body.admin #mapBtn{display:grid}@media(max-width:350px){.main{overflow-x:clip}body.admin .hd-l{gap:5px}body.admin .bell{width:42px;height:42px}body.admin .inst-fab{padding:0 7px!important}}
 .nm{overflow:visible!important}.nm>div{position:absolute;bottom:13px;left:0;transform:translateX(-50%);width:max-content;max-width:170px;padding:3px 10px;border-radius:12px;background:#0a1536;color:#f5f1e8;font:600 12px/1.65 var(--f);text-align:center;box-shadow:0 2px 8px #0005;cursor:pointer}.nm b,.nm small{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm small{color:var(--gold);font-size:11.5px}
 .tp-map{height:250px;border-radius:20px;overflow:hidden;background:#e2dbca;isolation:isolate;direction:ltr}.tp-pin{display:grid!important;place-items:center;border-radius:50%;background:#0a1536;color:var(--gold);border:2px solid #fffdf7;font:600 14px var(--f);box-shadow:0 2px 6px #0004}.tp-pin.s{background:#5d6b92}
@@ -561,7 +579,7 @@ body:not(.admin) #nav button i{top:1px;left:calc(50% - 25px)}
   <div class="map-card ib-card">
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 63</div>
+    <div class="ver">نسخة التطبيق 64</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -574,7 +592,7 @@ body:not(.admin) #nav button i{top:1px;left:calc(50% - 25px)}
 </div>
 <div class="map-modal hide" id="plModal" role="dialog" aria-modal="true" aria-labelledby="plT" onclick="if(event.target===this)plClose()">
   <div class="map-card ib-card" style="max-width:520px;height:auto;min-height:0">
-    <div class="ib-body" style="padding:26px 18px 22px;text-align:center;flex:none">
+    <div class="ib-body" style="padding:26px 18px 22px;text-align:center;flex:none;position:relative"><button type="button" class="gm-x" onclick="plClose()" aria-label="إغلاق">✕</button>
       <div style="font-size:44px;line-height:1" aria-hidden="true">📍</div>
       <div class="at-t" id="plT" style="margin-top:12px">أنت في مكان العمل الحين؟</div>
       <div class="at-s">لازم تبصم من مكان عملك الفعلي: المكتب أو موقع المشروع، مو من أي مكان ثاني. موقعك ينحفظ مع البصمة ويظهر للإدارة.</div>
@@ -584,6 +602,7 @@ body:not(.admin) #nav button i{top:1px;left:calc(50% - 25px)}
   </div>
 </div>
 <div class="map-modal hide" id="gmModal">
+  <button type="button" class="gm-x" onclick="gmClose()" aria-label="إغلاق">✕</button>
   <div class="gm" role="dialog" aria-modal="true" aria-labelledby="gmHi">
     <h2 id="gmHi"></h2>
     <p class="gm-done" id="gmDone"></p>
@@ -602,6 +621,7 @@ body:not(.admin) #nav button i{top:1px;left:calc(50% - 25px)}
     <div class="clock"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
     <div class="hd-l"><div class="who" id="who"></div><button class="inst-fab hide" id="instFab" onclick="installApp()">ثبّت التطبيق</button><button type="button" class="bell" id="mapBtn" onclick="teamMap()" aria-label="خريطة الفريق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.500 3.500 7v12.500L9 17l6 2.500 5.500-2.500V4.500L15 7zM9 4.500V17M15 7v12.500"/></svg></button><button class="bell hide" id="cfBtn" onclick="openCf(true)" aria-label="الإعدادات">⚙️</button><button class="bell hide" id="bell" onclick="openInbox()" aria-label="الإشعارات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg><i id="bellN" class="hide"></i></button></div>
   </div>
+  <div id="pgSw" role="group" aria-label="اختر الصفحة"><button type="button" id="pgE" onclick="page('p')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.500"/><path d="M5 20c.6-4 3.400-6 7-6s6.400 2 7 6"/></svg>صفحتي كموظف</button><button type="button" id="pgA" onclick="page('a')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>الإدارة</button></div>
 </div>
 
 <div class="main">
@@ -731,7 +751,7 @@ body:not(.admin) #nav button i{top:1px;left:calc(50% - 25px)}
       <button type="button" class="tile" onclick="openCf(true,11)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 5.500 7.500-5.500"/></svg></i><b>إيميل المدير</b><small>ملخص اليوم ووقته</small></button>
       <button type="button" class="tile" onclick="openCf(true,12)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg></i><b>الأذكار</b><small>شاشة الصباح والانصراف</small></button>
     </div>
-    <div class="ver">نسخة التطبيق 63</div>
+    <div class="ver">نسخة التطبيق 64</div>
   </div>
   <div class="card dk hide" id="adminView">
     <div class="adm-head">
@@ -1379,8 +1399,8 @@ const NAV = [
   [() => shown('cfModal') && cf && cf.edit, () => { cf.edit = null; cf.msg = ''; drawCf(); $('cfBody').scrollTop = 0; }],
   [() => shown('cfModal'), () => closeCf()],
   [() => shown('repView'), () => closeRep()],
-  [() => shown('ctlView') && !isWide() && !isViewer(), () => { tab('p'); window.scrollTo(0, 0); }],
-  [() => shown('adminView') && !isWide() && !isViewer(), () => { tab('p'); window.scrollTo(0, 0); }]
+  [() => shown('ctlView') && !isViewer(), () => tab('a')],
+  [() => isBoss() && curTab != 'p', () => tab('p')]
 ];
 const navDepth = () => NAV.filter(x => x[0]()).length;
 function goBack() { const x = NAV.find(y => y[0]()); if (x) x[1](); return !!x; }
@@ -1790,13 +1810,14 @@ async function sendRep() {
 
 // ===== لوحة المدير =====
 let curDate = today(), admLoading = false;
-const isWide = () => matchMedia('(min-width:1000px)').matches;
+const isWide = () => isViewer() && matchMedia('(min-width:1000px)').matches;
+const page = t => { if ((t == 'p') != (curTab == 'p')) tab(t); };
 function enableAdmin() {
   document.body.classList.add('admin'); $('cfBtn').classList.remove('hide'); paintDay();
   if (isWide()) { $('adminView').classList.remove('hide'); openAdmin(); }
 }
 function tab(t) {
-  curTab = t; document.body.classList.toggle('ctl', t == 'c');
+  curTab = t; document.body.classList.toggle('ctl', t == 'c'); if (isBoss()) localStorage.setItem('st_pg', t == 'p' ? 'p' : 'a');
   $('punchView').classList.toggle('hide', t != 'p' && !isWide()); $('adminView').classList.toggle('hide', t != 'a'); $('ctlView').classList.toggle('hide', t != 'c'); paintDay(); paintNav(); window.scrollTo(0, 0);
   if (t == 'a') openAdmin(); if (t == 'c') drawCtl();
 }
@@ -2191,7 +2212,7 @@ function renderReport(j) {
     '<div class="kpi b"><b>' + s.hours + '</b><span>ساعات العمل</span></div></div>' +
     '<div class="kpis k3">' + kpi('g', 'fin', inL.length, 'بصموا حضور') + kpi('r', 'nout', noOutL.length, 'ما سجلوا انصراف') + kpi('o', 'nrep', noRepL.length, 'ما سلّموا التقرير') + '</div>' +
     '<div class="sub" style="margin:-8px 0 12px">اضغط على الرقم تشوف الأسماء</div>' +
-    Object.keys(kLists).map(k => '<div class="nm-box' + (k == openNames ? '' : ' hide') + '" data-n="' + k + '">' + (kLists[k] || '<div class="empty">ما فيه أحد</div>') + '</div>').join('') + folBox(j.list);
+    Object.keys(kLists).map(k => '<div class="nm-box' + (k == openNames ? '' : ' hide') + '" data-n="' + k + '"><button type="button" class="nm-x" onclick="showNames(\'' + k + '\')" aria-label="إغلاق">✕</button>' + (kLists[k] || '<div class="empty">ما فيه أحد</div>') + '</div>').join('') + folBox(j.list);
   h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + (nChk ? ' — موجودين وما بصموا حضور:' + nChk : '') + (s.noPunch ? ' — نشطين بدون بصمة:' + s.noPunch : '') + (s.notReg ? ' — ما تفعّلوا على التطبيق للحين:' + s.notReg : '') + '</div>';
   curList = list;
   h += '<button class="btn" style="margin:0 0 8px" onclick="getPdf(\'view\')">👁️ عاين التقرير قبل الإرسال</button><div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn sec" style="margin:0;flex:1" onclick="getPdf(false)">📥 نزّل ملف التقارير PDF</button>' + (pdfShareOk() ? '<button class="btn sec" style="margin:0;flex:1" onclick="getPdf(true)">📤 شارك الملف</button>' : '') + '</div><div class="sub" id="pdfMsg" style="margin:0 0 10px"></div>';
@@ -2255,7 +2276,7 @@ function showViewer() {
 function showPunch(force) {
   if (localStorage.getItem('st_viewer') === '1' || store.name === 'المدير العام') { showViewer(); return; }
   $('noView').classList.add('hide'); $('regView').classList.add('hide'); $('punchView').classList.remove('hide');
-  document.body.classList.add('home'); startGeo(); prefetch(); (() => { if (localStorage.getItem('st_admin') === '1' || store.name === 'ابراهيم') { enableAdmin(); if (new URLSearchParams(location.search).get('reports') === '1' && !isWide()) tab('a'); } })(); renderLog(); paintNav(); refreshPend(); refreshNotif();
+  document.body.classList.add('home'); startGeo(); prefetch(); (() => { if (localStorage.getItem('st_admin') === '1' || store.name === 'ابراهيم') { enableAdmin(); const u = new URLSearchParams(location.search), pg = u.get('page') || (u.get('reports') === '1' ? 'admin' : ['check', 'att', 'go', 'inbox'].some(k => u.get(k)) ? 'me' : ''); if (isBoss() && (pg ? pg == 'admin' : localStorage.getItem('st_pg') == 'a')) tab('a'); } })(); renderLog(); paintNav(); refreshPend(); refreshNotif();
   if (new URLSearchParams(location.search).get('inbox') === '1') openInbox(); else loadInbox();
   if (new URLSearchParams(location.search).get('att') === '1') openAtt();
   const go = new URLSearchParams(location.search).get('go'); if (go == 'month') openMonth(); if (go == 'reps') openReps();
@@ -2546,12 +2567,13 @@ setInterval(() => { if (!document.hidden && !busy) paintHome(); }, 30000);
 // ===== شريط التنقل =====
 let curTab = 'p';
 function paintNav() {
+  document.body.classList.toggle('pg-e', isBoss() && curTab == 'p'); document.body.classList.toggle('pg-a', isBoss() && curTab != 'p');
+  $('pgE').setAttribute('aria-pressed', curTab == 'p'); $('pgA').setAttribute('aria-pressed', curTab != 'p');
   let c = curTab; if (isWide() && c == 'p' && document.body.classList.contains('admin')) c = 'a';
   document.querySelectorAll('#nav button').forEach(b => { if (b.dataset.t == c) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const b = document.querySelector('#nav button[aria-current]'), p = $('pill'); if (b && b.offsetWidth) { p.style.width = b.offsetWidth + 'px'; p.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
 }
 window.addEventListener('resize', paintNav);
-matchMedia('(min-width:1000px)').addEventListener('change', e => { if (!document.body.classList.contains('admin') || isViewer() || document.body.classList.contains('reping')) return; if (e.matches) { $('punchView').classList.remove('hide'); if (curTab == 'p') curTab = 'a'; openAdmin(); paintNav(); } else tab(curTab); });
 // ===== التحكم: تكتب الطلب، والتطبيق يجهّزه وأنت تأكده =====
 let cmP = null, cmAct = null, cmTxt = '';
 const CM_EX = ['مين غايب اليوم؟', 'مين أكثر واحد ملتزم؟', 'مين ما سلّم التقرير؟', 'ملف تقارير اليوم'];
