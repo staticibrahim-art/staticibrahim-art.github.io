@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
 async function sendQueue() {
   const c = await caches.open('st-q'), l = []; for (const k of await c.keys()) l.push({ k, x: await (await c.match(k)).json() });
   for (const { k, x } of l.filter(i => !i.x.bad).sort((a, b) => a.x.ts - b.x.ts)) {
-    const r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'offPunch', sentAt: Date.now(), credId: x.credId, clientDataJSON: x.clientDataJSON, authenticatorData: x.authenticatorData, signature: x.signature, report: x.report, claim: x.claim }) })).json();
+    const r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'offPunch', sentAt: Date.now(), credId: x.credId, clientDataJSON: x.clientDataJSON, authenticatorData: x.authenticatorData, signature: x.signature, report: x.report, claim: x.claim, why: x.why }) })).json();
     if (r.ok) { await c.delete(k); await self.registration.showNotification('وصلت بصمتك للإدارة', { body: (x.type == 'in' ? 'حضورك' : 'انصرافك') + ' اللي انحفظ بدون نت انسجّل بوقته', icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar', tag: 'st-q-' + x.id, data: { url: './' } }).catch(() => { }); }
     else if (r.final) { x.bad = r.error || 'صار خطأ'; await c.put(k, new Response(JSON.stringify(x))); }
     else throw new Error('retry');

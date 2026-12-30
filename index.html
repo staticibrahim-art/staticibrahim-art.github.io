@@ -604,7 +604,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
   <div class="map-card ib-card">
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 69</div>
+    <div class="ver">نسخة التطبيق 70</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -627,6 +627,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
       <div id="visLoc" role="status"></div><div id="visErr" role="alert"></div>
       <button type="button" class="btn pri" id="visGo" onclick="visSend()">سجّل إني داخل المشروع</button></div>
       <div id="visL"></div></div></div></div>
+<div class="map-modal hide" id="ewModal" role="dialog" aria-modal="true" aria-labelledby="ewH" onclick="if(event.target===this)ewClose()"><div class="map-card" style="max-width:480px"><div class="map-head"><b id="ewH">طالع قبل نهاية الدوام</b><button type="button" onclick="ewClose()" aria-label="إغلاق">✕</button></div><div class="lt-b rf"><p id="ewP"></p><label for="ewT">سبب الخروج المبكر</label><textarea id="ewT" rows="3" maxlength="200" placeholder="مثلاً: موعد مستشفى"></textarea><div class="sub" style="text-align:right;margin:8px 0 0">السبب يوصل للإدارة وينكتب في التقرير.</div><div class="rep-err" id="ewE" role="alert"></div><button type="button" class="btn pri" onclick="ewGo()">كمّل بصمة الانصراف</button></div></div></div>
 <div class="map-modal hide" id="ltModal" role="alertdialog" aria-modal="true" aria-labelledby="ltH" aria-describedby="ltP" onclick="if(event.target===this)ltClose()"><div class="map-card" style="max-width:440px"><div class="map-head"><b id="ltH"></b><button type="button" onclick="ltClose()" aria-label="إغلاق">✕</button></div><div class="lt-b"><p id="ltP">ترا البرنامج مربوط بالحسابات، انتبه لوقت حضورك علشان ما ينخصم من راتبك.</p><button type="button" class="btn pri" id="ltGo" onclick="ltClose()">فهمت</button></div></div></div>
 <div class="map-modal hide" id="prModal" role="dialog" aria-modal="true" aria-labelledby="prH" onclick="if(event.target===this)prClose()"><div class="map-card" style="max-width:520px"><div class="map-head"><b id="prH">طلب إذن</b><button type="button" onclick="prClose()" aria-label="إغلاق">✕</button></div><div id="prB"><div class="rf" id="prF"></div><div id="prL"></div></div></div></div>
 <div class="map-modal hide" id="phModal" role="dialog" aria-modal="true" aria-labelledby="phT" onclick="if(event.target===this)phClose()"><div class="map-card" style="max-width:640px"><div class="map-head"><b id="phT"></b><button type="button" onclick="phClose()" aria-label="إغلاق">✕</button></div><div id="phB"></div></div></div>
@@ -807,7 +808,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
       <button type="button" class="tile" onclick="openCf(true,11)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 5.500 7.500-5.500"/></svg></i><b>إيميل المدير</b><small>ملخص اليوم ووقته</small></button>
       <button type="button" class="tile" onclick="openCf(true,12)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg></i><b>الأذكار</b><small>شاشة الصباح والانصراف</small></button>
     </div>
-    <div class="ver">نسخة التطبيق 69</div>
+    <div class="ver">نسخة التطبيق 70</div>
   </div>
   <div class="card dk hide" id="adminView">
     <div class="adm-head">
@@ -1137,8 +1138,8 @@ async function offPunch(rep, xa) {
     const ch = ['off1', kind, ts, p.lat.toFixed(6), p.lng.toFixed(6), Math.round(p.acc), p.g || 0, id].join('|');
     const a = await navigator.credentials.get({ publicKey: { challenge: enc(ch), rpId: location.hostname, userVerification: 'required', timeout: 60000, allowCredentials: [{ type: 'public-key', id: fromB64u(store.cred), transports: ['internal'] }] } });
     const time = new Date(ts).toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' });
-    const x = { id, ts, type: kind, time, day: today(), credId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature), report: rep || undefined, claim: xa && xa.claim || undefined };
-    await qPut(x); qL.push(x);
+    const x = { id, ts, type: kind, time, day: today(), credId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature), report: rep || undefined, claim: xa && xa.claim || undefined, why: kind == 'out' && ewWhy() || undefined };
+    await qPut(x); if (kind == 'out') ewDone(); qL.push(x);
     const l = getLog(), i0 = l.filter(y => y.type == 'in').pop(); l.push({ type: kind, time, off: id, late: kind == 'in' ? Math.max(0, t2m(time) - shiftNow()[0]) : 0, hours: kind == 'out' && i0 ? Math.round((t2m(time) - t2m(i0.time)) / 6) / 10 : '' }); localStorage.setItem(logKey(), JSON.stringify(l));
     if (kind == 'out' && rep) { clearRep(); setNeed({ need: false, office: repNeed && repNeed.office, place: repNeed && repNeed.place }); }
     plAt.t = ''; attX = null; punchAt = Date.now(); winFx();
@@ -1154,7 +1155,7 @@ async function qFlush() {
   if (qBusy || busy || navigator.onLine === false || !qL.some(x => !x.bad)) return; qBusy = true; let done = null;
   try {
     for (const x of qL.filter(x => !x.bad)) {
-      let q; try { q = await postJSON({ action: 'offPunch', sentAt: Date.now(), credId: x.credId, clientDataJSON: x.clientDataJSON, authenticatorData: x.authenticatorData, signature: x.signature, report: x.report, claim: x.claim }); } catch (e) { break; }
+      let q; try { q = await postJSON({ action: 'offPunch', sentAt: Date.now(), credId: x.credId, clientDataJSON: x.clientDataJSON, authenticatorData: x.authenticatorData, signature: x.signature, report: x.report, claim: x.claim, why: x.why }); } catch (e) { break; }
       if (q.ok) {
         const k = 'st_log_' + x.day; try { const l = JSON.parse(localStorage.getItem(k) || '[]'); l.forEach(y => { if (y.off == x.id && !q.dup) { y.late = q.late; y.hours = q.hours; } }); localStorage.setItem(k, JSON.stringify(l)); } catch (e) { }
         await qDrop(x.id); done = x;
@@ -1166,6 +1167,26 @@ async function qFlush() {
 window.addEventListener('online', () => { qPaint(); setTimeout(qFlush, 1500); }); window.addEventListener('offline', () => qPaint());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) qLoad().then(qFlush); }); setInterval(qFlush, 45000);
 setTimeout(() => qLoad().then(qFlush), 0);
+// ===== الانصراف قبل نهاية الدوام: ما تكمّل البصمة إلا بسبب مكتوب =====
+let ewR = null;
+const ewWhy = () => ewR && ewR.day == today() && Date.now() - ewR.at < 1800000 ? ewR.why : '';
+// يرجّع وقت نهاية الدوام إذا الانصراف بدري، و0 إذا ما يحتاج سبب
+function ewEnd(xa) {
+  const a = att && att.day == today() ? att : null, b = shiftNow()[1], n = xa && xa.claim ? t2m(xa.claim) : nowMin();
+  if ((a && a.off) || n >= b || nowMin() < 300) return 0;
+  return a && (a.perms || []).some(x => x.date == today() && x.kind == 'خروج مبكر' && x.st == 'معتمد' && t2m(x.from) <= n) ? 0 : b;
+}
+function ewOpen(b, xa) {
+  const m = b - (xa && xa.claim ? t2m(xa.claim) : nowMin()), H = Math.floor(m / 60), M = m % 60, u = (n, one, two, few, many) => n == 1 ? one : n == 2 ? two : n < 11 ? n + ' ' + few : n + ' ' + many;
+  $('ewP').textContent = 'دوامك يخلص ' + h12(m2t(b % 1440)) + (m > 0 ? '، باقي ' + [H ? u(H, 'ساعة', 'ساعتين', 'ساعات', 'ساعة') : '', M ? u(M, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة') : ''].filter(Boolean).join(' و') : '') + '. اكتب السبب أول، وبعده تبصم انصراف.';
+  $('ewE').textContent = ''; $('ewModal').classList.remove('hide'); setTimeout(() => $('ewT').focus(), 50);
+}
+function ewClose() { $('ewModal').classList.add('hide'); }
+function ewGo() {
+  const t = $('ewT').value.replace(/\s+/g, ' ').trim(); if (t.length < 3) { $('ewE').textContent = 'اكتب سبب الخروج المبكر'; $('ewT').focus(); return; }
+  ewR = { day: today(), at: Date.now(), why: t }; ewClose(); setType('out'); punch();
+}
+const ewDone = () => { ewR = null; $('ewT').value = ''; };
 async function punch() {
   if (!busy && type == 'check' && chkLock()) return;
   if (busy) return;
@@ -1174,6 +1195,8 @@ async function punch() {
   geoKeep(45000);
   // التقرير أول، وبعده بصمة الانصراف
   const rep = type == 'out' ? readyRep() : null, xa = attOn(type) ? attX : null;
+  // قبل نهاية الدوام: السبب أول، وبعده التقرير والبصمة
+  if (type == 'out' && !pendingRep() && ewEnd(xa) && !ewWhy()) { ewOpen(ewEnd(xa), xa); return; }
   if (type == 'out' && !rep && (pendingRep() || (repNeed && repNeed.need) || (offNow() && !repNeed && localStorage.getItem('st_ex') != '1'))) { openRep(); return; }
   // تأكيد مكان العمل قبل كل بصمة، ما عدا اللي انصرف من قبل ونسي يبصم
   if (!(type == 'out' && xa && xa.claim) && !(plAt.t == type && Date.now() - plAt.at < 120000)) { $('plModal').classList.remove('hide'); $('plYes').focus(); return; }
@@ -1202,13 +1225,14 @@ async function punch() {
     const a = await navigator.credentials.get({ publicKey: opts });
     $('sub').textContent = 'جاري التسجيل...';
     const p = pos && Date.now() - pos.t < 120000 ? pos : null;
-    const r = await postJSON({ action: 'punch', type, credId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature), lat: p ? p.lat : null, lng: p ? p.lng : null, acc: p ? p.acc : null, report: rep || undefined, claim: xa && xa.claim || undefined, still: xa && xa.still || undefined });
+    const r = await postJSON({ action: 'punch', type, credId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature), lat: p ? p.lat : null, lng: p ? p.lng : null, acc: p ? p.acc : null, report: rep || undefined, claim: xa && xa.claim || undefined, still: xa && xa.still || undefined, why: type == 'out' && ewWhy() || undefined });
+    if (r.needWhy) { ewR = null; setType('out'); ewOpen(t2m(r.end), xa); return; }
     if (r.needReport) { setNeed(r); setType('out'); openRep(); $('repErr').textContent = 'انصرافك ما تسجّل للحين. اكتب التقرير أول.'; return; }
     if (!r.ok) throw new Error(r.error || 'صار خطأ');
     if (!store.cred) localStorage.setItem('st_cred', b64u(a.rawId));
     localStorage.setItem('st_name', r.name); $('who').innerHTML = 'أهلاً<b>' + r.name + '</b>';
     if (r.admin) { localStorage.setItem('st_admin', '1'); enableAdmin(); if (localStorage.getItem('st_adm')) loadReport(curDate); }
-    if (r.type == 'out' && r.repSaved) clearRep(); if (xa) attX = null; loadNeed(); if (r.type != 'check') loadMine(true);
+    if (r.type == 'out') ewDone(); if (r.type == 'out' && r.repSaved) clearRep(); if (xa) attX = null; loadNeed(); if (r.type != 'check') loadMine(true);
     if (r.repOnly) { showRes(true, 'تم إرسال تقرير اليوم ✅', 'انصرافك مسجّل من قبل الساعة ' + h12(r.time)); renderLog(); return; }
     plAt.t = ''; punchAt = Date.now(); winFx();
     if (!r.dup) { const l = getLog(); l.push({ type: r.type, time: r.time, late: r.late, hours: r.hours }); localStorage.setItem(logKey(), JSON.stringify(l)); }
@@ -1680,6 +1704,7 @@ const shown = id => !$(id).classList.contains('hide'), isViewer = () => document
 const NAV = [
   [() => shown('instModal'), () => $('instModal').classList.add('hide')],
   [() => shown('ltModal'), () => ltClose()],
+  [() => shown('ewModal'), () => ewClose()],
   [() => shown('gmModal'), () => gmClose()],
   [() => shown('phModal'), () => phClose()],
   [() => shown('plModal'), () => plClose()],
@@ -1833,6 +1858,7 @@ function folSay(x) {
   if (x.ev == 'على راس العمل') return '💼 لسه على راس العمل، أثبت بالبصمة';
   if (x.ev == 'نسي') return '✋ نسي يبصم ' + x.kind + ': بصم ' + t(x.punch) + '، ويقول ' + (i ? 'وصل ' : 'طلع ') + t(x.claim) + (x.st == 'معتمد' ? ' — ✅ معتمد' : x.st == FW ? ' — 🕓 ينتظر الاعتماد' : ' — ما انعتمد');
   if (x.ev == 'تصحيح') return '🕘 ' + x.txt;
+  if (x.ev == 'خرج بدري') return '🚪 طلع ' + t(x.claim) + ' قبل نهاية دوامه ' + t(x.punch) + '. السبب: ' + (x.why || 'ما انكتب');
   if (x.ev == 'إذن' && x.st != 'ملغي') return '🙋 طلب إذن: ' + prSay(prOf(x)) + (x.st == 'معتمد' ? ' — ✅ موافق عليه' : x.st == FW ? ' — 🕓 ينتظر الرد' : ' — ما انوافق عليه') + (x.why ? '. السبب: ' + x.why : '');
   return '';
 }
