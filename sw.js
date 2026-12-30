@@ -1,8 +1,36 @@
 // خدمة الإشعارات لتطبيق حضور ستاتيك (النسخة 2: نص التنبيه يجي من السيرفر)
 const API = 'https://script.google.com/macros/s/AKfycbxy3kLHHc4xrnwvugDS_h3YhZ9-C7MfayOkUJBo-8Q8P7d-lM_Cn3wz0ddibJ6aB-E/exec';
-self.addEventListener('install', () => self.skipWaiting());
+// نسخة من التطبيق على الجوال عشان يفتح بدون نت. ما فيها بيانات أحد
+const SHELL = 'st-shell', HOME = new URL('./', self.registration.scope).href;
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(SHELL).then(c => Promise.all(['./', 'manifest.json', 'icon-192.png', 'icon.svg?2'].map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => { })))).catch(() => { })); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', () => { });
+// الصفحة: من النت أول، وإذا ما رد خلال 6 ثواني أو ما فيه نت نفتح المحفوظة
+async function page(req) {
+  const c = await caches.open(SHELL), old = await c.match(HOME);
+  const live = fetch(req).then(async r => { const u = new URL(req.url); if (r.ok && !r.redirected && (u.pathname == new URL(HOME).pathname || u.pathname.endsWith('/index.html'))) await c.put(HOME, r.clone()).catch(() => { }); return r; });
+  if (!old) return live;
+  return Promise.race([live.catch(() => old.clone()), new Promise(ok => setTimeout(() => ok(old.clone()), 6000))]);
+}
+async function asset(req) {
+  const c = await caches.open(SHELL), old = await c.match(req), live = fetch(req).then(r => { if (r.ok || r.type == 'opaque') c.put(req, r.clone()).catch(() => { }); return r; });
+  if (old) { live.catch(() => { }); return old; } return live;
+}
+self.addEventListener('fetch', e => {
+  const q = e.request, u = new URL(q.url); if (q.method != 'GET') return;
+  if (u.origin == self.location.origin && (q.mode == 'navigate' || u.href == HOME)) e.respondWith(page(q));
+  else if (u.hostname == 'fonts.googleapis.com' || u.hostname == 'fonts.gstatic.com' || u.origin == self.location.origin && /\/(manifest\.json|icon[^/]*)$/.test(u.pathname)) e.respondWith(asset(q));
+});
+// بصمات انحفظت بدون نت: يرسلها الجوال أول ما يرجع النت حتى لو التطبيق مقفل (أندرويد)
+async function sendQueue() {
+  const c = await caches.open('st-q'), l = []; for (const k of await c.keys()) l.push({ k, x: await (await c.match(k)).json() });
+  for (const { k, x } of l.filter(i => !i.x.bad).sort((a, b) => a.x.ts - b.x.ts)) {
+    const r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'offPunch', sentAt: Date.now(), credId: x.credId, clientDataJSON: x.clientDataJSON, authenticatorData: x.authenticatorData, signature: x.signature, report: x.report, claim: x.claim }) })).json();
+    if (r.ok) { await c.delete(k); await self.registration.showNotification('وصلت بصمتك للإدارة', { body: (x.type == 'in' ? 'حضورك' : 'انصرافك') + ' اللي انحفظ بدون نت انسجّل بوقته', icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar', tag: 'st-q-' + x.id, data: { url: './' } }).catch(() => { }); }
+    else if (r.final) { x.bad = r.error || 'صار خطأ'; await c.put(k, new Response(JSON.stringify(x))); }
+    else throw new Error('retry');
+  }
+}
+self.addEventListener('sync', e => { if (e.tag == 'st-q') e.waitUntil(sendQueue()); });
 // التطبيق يسأل عن النسخة قبل ما يقول للسيرفر إن الجهاز جاهز للرسائل
 self.addEventListener('message', e => { if (e.data === 'ver' && e.ports[0]) e.ports[0].postMessage(2); });
 

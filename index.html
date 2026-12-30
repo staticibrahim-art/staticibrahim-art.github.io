@@ -201,6 +201,7 @@ body:not(.rep-office) .of-only{display:none!important}
 .ib-tabs button{flex:1;border:0;border-radius:12px;padding:11px;font:600 14.5px var(--f);background:#e8e2d3;color:var(--bg1);cursor:pointer}
 .ib-tabs button.on{background:var(--bg1);color:#fff}
 .ib-body{flex:1;min-height:0;overflow:auto;padding:12px 14px 20px}
+#offBox{margin-top:12px;padding:13px 18px;border-radius:22px;background:#fbf0da;color:#0a1536;font-size:14px;line-height:1.75;text-align:right}#offBox.hide{display:none}#offBox b{display:block;font-size:15px;font-weight:600}#offBox div+div{margin-top:8px;padding-top:8px;border-top:1px solid #e6d3ab}#offBox button{display:block;min-height:44px;margin-top:4px;padding:0 18px;border:1.5px solid #0a1536;border-radius:22px;background:none;color:#0a1536;font:600 14px var(--f);cursor:pointer}
 #nBox{display:block;width:100%;margin-top:14px;padding:14px 18px 8px;border:0;border-radius:24px;background:var(--lift);color:var(--cream);text-align:right;font-family:var(--f);cursor:pointer}#nBox.hide{display:none}#nBox .h{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;padding-bottom:6px}#nBox .h small{font-size:12.5px;font-weight:500;color:var(--gold)}#nBox .r{display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center;min-height:44px;border-top:1px solid rgba(255,255,255,.09)}#nBox .r i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}#nBox .r.new i{background:var(--gold)}#nBox .r b{font-size:14px;font-weight:500;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#nBox .r small{font-size:12px;color:var(--soft);white-space:nowrap}#nBox .z{padding:8px 0 10px;font-size:13.5px;color:var(--soft)}
 .nt{display:block;width:100%;text-align:right;border:1px solid #ddd6c6;border-radius:14px;background:#fffdf7;padding:12px 14px;margin-bottom:9px;font:500 14.5px/1.7 var(--f);color:var(--ink)}
 button.nt{cursor:pointer}
@@ -583,7 +584,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
   <div class="map-card ib-card">
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 66</div>
+    <div class="ver">نسخة التطبيق 67</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -643,6 +644,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
     </div>
     <button type="button" class="go" id="go" onclick="punch()">ابصم حضور</button>
     <button type="button" id="bChk" onclick="chkTap()"><i><svg class="p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.800-5.600 6.800-11a6.800 6.800 0 0 0-13.600 0C5.200 15.400 12 21 12 21zM9.300 10.200l2 2 3.500-3.700"/></svg><svg class="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><span><b>إثبات تواجد</b><small id="chkS">اثبت حضورك في الدوام الحين</small></span></button>
+    <div id="offBox" class="hide" role="status"></div>
     <div class="sub" id="sub" role="status"></div>
     <div class="chip" id="loc" onclick="geoRetry()" style="cursor:pointer"><span class="dot"></span><span id="locTxt">جاري تحديد موقعك...</span></div>
     <button type="button" id="nBox" class="hide" onclick="openInbox()"></button>
@@ -756,7 +758,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
       <button type="button" class="tile" onclick="openCf(true,11)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 5.500 7.500-5.500"/></svg></i><b>إيميل المدير</b><small>ملخص اليوم ووقته</small></button>
       <button type="button" class="tile" onclick="openCf(true,12)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg></i><b>الأذكار</b><small>شاشة الصباح والانصراف</small></button>
     </div>
-    <div class="ver">نسخة التطبيق 66</div>
+    <div class="ver">نسخة التطبيق 67</div>
   </div>
   <div class="card dk hide" id="adminView">
     <div class="adm-head">
@@ -819,7 +821,7 @@ async function postJSON(d) { const b = JSON.stringify(d); return net(API, { meth
 let preP = null;
 const chOk = () => !!challenge && Date.now() - chTime < 4 * 60 * 1000;
 function prefetch() {
-  if (!preP) preP = (async () => { try { const j = await getJSON('?action=challenge'); if (j.ok) { challenge = j.challenge; chTime = Date.now(); } } catch (e) { } finally { preP = null; } })();
+  if (!preP) preP = (async () => { try { const j = await getJSON('?action=challenge'); if (j.ok) { challenge = j.challenge; chTime = Date.now(); if (offMode) { offMode = false; qPaint(); } setTimeout(qFlush, 0); } } catch (e) { } finally { preP = null; } })();
   return preP;
 }
 // رجع للتطبيق أو رجع النت: نجهّز الاتصال من جديد
@@ -858,7 +860,7 @@ const geoHelp = () => isIOS
 // قراءة دقيقة (150 متر وأقل) نعتمدها على طول، والضعيفة ننتظر الأدق منها 8 ثواني بس
 let geoHold = null, geoT = 0;
 function onPos(p) {
-  const n = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }, old = pos && n.t - pos.t < 120000 ? pos : null;
+  const n = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now(), g: p.timestamp ? Math.round((Date.now() - p.timestamp) / 1000) : 0 }, old = pos && n.t - pos.t < 120000 ? pos : null;
   if (n.acc > 150) {
     if (old && old.acc < n.acc) return;
     if (!geoHold || n.acc <= geoHold.acc || n.t - geoHold.t > 20000) geoHold = n;
@@ -907,10 +909,12 @@ function setLoc(cls, txt) { $('loc').className = 'chip ' + cls; $('locTxt').text
 // السجل المحلي
 function logKey() { return 'st_log_' + today(); }
 function getLog() { try { return JSON.parse(localStorage.getItem(logKey()) || '[]'); } catch (e) { return []; } }
-function renderLog() {
+function renderLogOnly() {
   const l = getLog();
-  $('logList').innerHTML = l.length ? l.map(x => '<div class="row"><span class="tag ' + x.type + '">' + (x.type == 'in' ? 'حضور' : x.type == 'check' ? 'إثبات تواجد' : 'انصراف') + '</span><span>' + h12(x.time) + (x.late > 0 ? ' <small style="color:var(--gold)">(متأخر ' + x.late + ' د)</small>' : '') + (x.hours ? ' <small>(' + x.hours + ' ساعة)</small>' : '') + '</span></div>').join('') : '<div class="empty">ما سجلت شي اليوم</div>';
-  const last = l.filter(x => x.type != 'check').pop();
+  $('logList').innerHTML = l.length ? l.map(x => '<div class="row"><span class="tag ' + x.type + '">' + (x.type == 'in' ? 'حضور' : x.type == 'check' ? 'إثبات تواجد' : 'انصراف') + '</span><span>' + h12(x.time) + (x.late > 0 ? ' <small style="color:var(--gold)">(متأخر ' + x.late + ' د)</small>' : '') + (x.hours ? ' <small>(' + x.hours + ' ساعة)</small>' : '') + (x.off && qL.some(q => q.id == x.off) ? ' <small style="color:var(--gold)">(على جوالك، تنتظر النت)</small>' : '') + '</span></div>').join('') : '<div class="empty">ما سجلت شي اليوم</div>';
+}
+function renderLog() {
+  renderLogOnly(); const last = getLog().filter(x => x.type != 'check').pop();
   setType(checkMode ? 'check' : last && last.type == 'in' ? 'out' : 'in');
 }
 
@@ -948,14 +952,70 @@ let plAt = { t: '', at: 0 };
 function plClose() { $('plModal').classList.add('hide'); if (type == 'check' && !checkMode) { attX = null; renderLog(); } }
 function plGo() { plAt = { t: type, at: Date.now() }; $('plModal').classList.add('hide'); punch(); }
 const attOn = t => attX && attX.day == today() && attX.type == t;
+// ===== بصمة بدون نت: تنحفظ على الجوال وتوصل لحالها. الوقت والمكان جزء من توقيع البصمة =====
+let qL = [], qBusy = false, offMode = false;
+const Q_DB = 'st-q', qUrl = id => location.origin + location.pathname + '__q/' + id;
+const canOff = () => !!store.cred && 'caches' in window;
+// لو فيه بصمة تنتظر، اللي بعدها تلحقها بالترتيب
+const offNow = () => canOff() && (navigator.onLine === false || offMode || qL.some(x => !x.bad));
+const offTag = p => { if (!p.off) return ''; const m = /^(\d{1,2}:\d{2})(.*)$/.exec(p.off); return ' <small style="color:var(--gold)">(بدون نت، وصلت ' + esc(m ? h12(m[1]) + m[2] : p.off) + ')</small>'; };
+async function qLoad() { try { const c = await caches.open(Q_DB), l = []; for (const k of await c.keys()) { const x = await c.match(k); if (x) l.push(await x.json()); } qL = l.sort((a, b) => a.ts - b.ts); qL.filter(x => x.bad).forEach(qUnlog); } catch (e) { } qPaint(); }
+// المرفوضة ما تبقى في سجل اليوم كأنها انسجلت
+function qUnlog(x) { const k = 'st_log_' + x.day; try { const l = JSON.parse(localStorage.getItem(k) || '[]'), m = l.filter(y => y.off != x.id); if (m.length != l.length) { localStorage.setItem(k, JSON.stringify(m)); renderLog(); } } catch (e) { } }
+async function qPut(x) { await (await caches.open(Q_DB)).put(qUrl(x.id), new Response(JSON.stringify(x))); }
+async function qDrop(id) { try { await (await caches.open(Q_DB)).delete(qUrl(id)); } catch (e) { } qL = qL.filter(x => x.id != id); qPaint(); }
+function qPaint() {
+  const B = $('offBox'); if (!B) return; const w = qL.filter(x => !x.bad), kind = x => (x.type == 'in' ? 'حضورك ' : 'انصرافك ') + h12(x.time) + (x.day == today() ? '' : ' يوم ' + x.day), l = [];
+  qL.filter(x => x.bad).forEach(x => l.push('<div><b>ما انقبل ' + kind(x) + '</b>' + esc(x.bad) + '<button type="button" onclick="qDrop(\'' + esc(x.id) + '\')">فهمت</button></div>'));
+  if (w.length) l.push('<div><b>' + w.map(kind).join(' و') + (w.length > 1 ? ' محفوظين' : ' محفوظ') + ' على جوالك</b>' + (navigator.onLine === false ? 'أول ما يرجع النت افتح التطبيق وتوصل للإدارة.' : 'جاري الإرسال للإدارة...') + '</div>');
+  else if (canOff() && (navigator.onLine === false || offMode)) l.push('<div><b>ما فيه نت</b>ابصم عادي، ونحفظها على جوالك وتوصل لحالها أول ما يرجع النت.</div>');
+  B.innerHTML = l.join(''); B.classList.toggle('hide', !l.length); renderLogOnly();
+}
+async function offPunch(rep, xa) {
+  busy = true; $('fp').className = 'fp busy ' + type; $('go').textContent = 'لحظة...'; $('sub').textContent = 'حط إصبعك أو اكتب رمز القفل...'; $('res').className = 'result';
+  const kind = type, ts = Date.now(), p = pos, id = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
+  try {
+    const ch = ['off1', kind, ts, p.lat.toFixed(6), p.lng.toFixed(6), Math.round(p.acc), p.g || 0, id].join('|');
+    const a = await navigator.credentials.get({ publicKey: { challenge: enc(ch), rpId: location.hostname, userVerification: 'required', timeout: 60000, allowCredentials: [{ type: 'public-key', id: fromB64u(store.cred), transports: ['internal'] }] } });
+    const time = new Date(ts).toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' });
+    const x = { id, ts, type: kind, time, day: today(), credId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature), report: rep || undefined, claim: xa && xa.claim || undefined };
+    await qPut(x); qL.push(x);
+    const l = getLog(), i0 = l.filter(y => y.type == 'in').pop(); l.push({ type: kind, time, off: id, late: kind == 'in' ? Math.max(0, t2m(time) - shiftNow()[0]) : 0, hours: kind == 'out' && i0 ? Math.round((t2m(time) - t2m(i0.time)) / 6) / 10 : '' }); localStorage.setItem(logKey(), JSON.stringify(l));
+    if (kind == 'out' && rep) { clearRep(); setNeed({ need: false, office: repNeed && repNeed.office, place: repNeed && repNeed.place }); }
+    plAt.t = ''; attX = null; punchAt = Date.now(); winFx();
+    showRes(true, (kind == 'in' ? 'انحفظ حضورك ' : 'انحفظ انصرافك ') + h12(time), (rep ? 'ومعه تقريرك. ' : '') + 'يوصل للإدارة بوقته ومكانه أول ما يرجع النت'); renderLog();
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); navigator.serviceWorker.ready.then(g => g.sync && g.sync.register('st-q')).catch(() => { }); } catch (e) { }
+  } catch (e) {
+    if (e && e.name === 'NotAllowedError') showRes(false, 'انلغت العملية أو ما تعرّف عليك الجهاز', 'جرّب مرة ثانية. إذا البصمة ما تمشي، اختر "استخدام رمز PIN" أو "النقش" من نافذة البصمة واكتب رمز قفل جوالك');
+    else showRes(false, 'ما انحفظت البصمة', String(e && e.message || e));
+    setType(kind);
+  } finally { busy = false; $('sub').textContent = ''; if (!$('fp').classList.contains('idle')) $('fp').className = 'fp idle ' + type; paintHome(); qPaint(); setTimeout(qFlush, 300); }
+}
+async function qFlush() {
+  if (qBusy || busy || navigator.onLine === false || !qL.some(x => !x.bad)) return; qBusy = true; let done = null;
+  try {
+    for (const x of qL.filter(x => !x.bad)) {
+      let q; try { q = await postJSON({ action: 'offPunch', sentAt: Date.now(), credId: x.credId, clientDataJSON: x.clientDataJSON, authenticatorData: x.authenticatorData, signature: x.signature, report: x.report, claim: x.claim }); } catch (e) { break; }
+      if (q.ok) {
+        const k = 'st_log_' + x.day; try { const l = JSON.parse(localStorage.getItem(k) || '[]'); l.forEach(y => { if (y.off == x.id && !q.dup) { y.late = q.late; y.hours = q.hours; } }); localStorage.setItem(k, JSON.stringify(l)); } catch (e) { }
+        await qDrop(x.id); done = x;
+      } else if (q.final) { x.bad = q.error || 'صار خطأ'; await qPut(x); qUnlog(x); } else break;
+    }
+  } finally { qBusy = false; qPaint(); }
+  if (done && !busy) { showRes(true, 'وصلت بصمتك للإدارة', (done.type == 'in' ? 'حضورك ' : 'انصرافك ') + h12(done.time) + ' انسجّل بوقته'); loadNeed(); loadMine(true); }
+}
+window.addEventListener('online', () => { qPaint(); setTimeout(qFlush, 1500); }); window.addEventListener('offline', () => qPaint());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) qLoad().then(qFlush); }); setInterval(qFlush, 45000);
+setTimeout(() => qLoad().then(qFlush), 0);
 async function punch() {
   if (!busy && type == 'check' && chkLock()) return;
   if (busy) return;
   if (!window.PublicKeyCredential) { showRes(false, 'هذا المتصفح ما يدعم البصمة', 'افتح الرابط من Chrome أو Safari'); return; }
+  if (type == 'check' && navigator.onLine === false) { showRes(false, 'إثبات التواجد يحتاج نت', 'الحضور والانصراف بس تقدر تبصمهم بدون نت'); return; }
   geoKeep(45000);
   // التقرير أول، وبعده بصمة الانصراف
   const rep = type == 'out' ? readyRep() : null, xa = attOn(type) ? attX : null;
-  if (type == 'out' && !rep && (pendingRep() || (repNeed && repNeed.need))) { openRep(); return; }
+  if (type == 'out' && !rep && (pendingRep() || (repNeed && repNeed.need) || (offNow() && !repNeed && localStorage.getItem('st_ex') != '1'))) { openRep(); return; }
   // تأكيد مكان العمل قبل كل بصمة، ما عدا اللي انصرف من قبل ونسي يبصم
   if (!(type == 'out' && xa && xa.claim) && !(plAt.t == type && Date.now() - plAt.at < 120000)) { $('plModal').classList.remove('hide'); $('plYes').focus(); return; }
   if (!pos || Date.now() - pos.t > 120000) {
@@ -963,11 +1023,14 @@ async function punch() {
     else { showRes(false, 'انتظر لين يتحدد الموقع', 'أول ما تصير العلامة اللي تحت خضراء "الموقع جاهز" اضغط على البصمة مرة ثانية. إذا طوّل، اطلع لمكان مفتوح.'); geoRetry(); }
     return;
   }
+  if (type != 'check' && offNow()) return offPunch(rep, xa);
   if (!chOk()) {
     showRes(false, 'لحظة...', 'قاعد أجهّز الاتصال، انتظر شوي');
-    await prefetch();
+    await Promise.race([prefetch(), new Promise(ok => setTimeout(ok, 9000))]);
     if (busy) return;
-    if (chOk()) showRes(true, 'الاتصال جاهز', 'اضغط على البصمة الحين'); else showRes(false, 'ما فيه اتصال', NET_BAD);
+    if (chOk()) showRes(true, 'الاتصال جاهز', 'اضغط على البصمة الحين');
+    else if (type == 'check' || !canOff()) showRes(false, 'ما فيه اتصال', NET_BAD);
+    else { offMode = true; qPaint(); showRes(false, 'النت ما هو شغّال', 'اضغط على البصمة مرة ثانية، ونحفظها على جوالك وتوصل لحالها أول ما يرجع النت'); }
     return;
   }
   if (type == 'in' && new Date().getHours() < 12) gmUnlock();
@@ -1000,6 +1063,7 @@ async function punch() {
   } catch (e) {
     const m = String(e && e.message || e);
     if (e && e.name === 'NotAllowedError') showRes(false, 'انلغت العملية أو ما تعرّف عليك الجهاز', 'جرّب مرة ثانية. إذا البصمة ما تمشي، اختر "استخدام رمز PIN" أو "النقش" من نافذة البصمة واكتب رمز قفل جوالك');
+    else if (e && e.net && type != 'check' && canOff()) { offMode = true; qPaint(); showRes(false, 'ما وصل رد من السيرفر', 'اضغط على البصمة مرة ثانية ونحفظها على جوالك. إذا وصلت الأولى ما تتكرر'); }
     else if (e && e.net) showRes(false, 'ما وصل رد من السيرفر', m + '. إذا بصمتك وصلت قبل، بيقول لك إنك مسجّل');
     else showRes(false, 'ما تسجّل', m);
     setType(type);
@@ -1794,7 +1858,7 @@ function refreshPend() { const p = pendingRep(); $('pendRep').classList.toggle('
 let repNeed = null, repReady = null, repPhoto = '';
 try { const n = JSON.parse(localStorage.getItem('st_need') || 'null'); if (n && n.day == today()) repNeed = n; } catch (e) { }
 function setNeed(r) { repNeed = { need: !!(r.need || r.needReport), office: !!r.office, place: r.place || '', day: today() }; localStorage.setItem('st_need', JSON.stringify(repNeed)); }
-async function loadNeed() { if (!store.cred) return; try { const r = await postJSON({ action: 'repInfo', credId: store.cred }); if (r.ok) { setNeed(r); setAtt(r.att); } } catch (e) { } }
+async function loadNeed() { if (!store.cred) return; try { const r = await postJSON({ action: 'repInfo', credId: store.cred }); if (r.ok) { localStorage.setItem('st_ex', r.ex ? '1' : ''); setNeed(r); setAtt(r.att); } } catch (e) { } }
 function readyRep() { return repReady && repReady.day == today() ? repReady.data : null; }
 const DR = ['rStatus', 'rPlace', 'rSite', 'rTasks', 'rPct', 'rObs', 'rPlan'];
 function saveDraft() { const o = { day: today() }; DR.forEach(id => o[id] = $(id).value); localStorage.setItem('st_draft', JSON.stringify(o)); }
@@ -2318,7 +2382,7 @@ function renderReport(j) {
   tl.sort((a, b) => a.p.k.localeCompare(b.p.k));
   h += '<details class="tl" open><summary>🕐 سجل بصمات اليوم من أوله لآخره (' + tl.length + ')</summary>' + (tl.length ? tl.map(({ e, i, p }) => {
     const c = p.kind == 'حضور' ? 'in' : p.kind == 'انصراف' ? 'out' : 'check';
-    return '<div class="tl-row ' + c + '"><b class="tl-t">' + p.time + '</b><div><b>' + esc(e.name) + '</b> <span class="tl-k">' + p.kind + '</span>' + (p.method == 'بصمة' ? '' : ' <small>(' + esc(p.method) + ')</small>') + (p.orig ? ' <small>(معدّل)</small>' : '') +
+    return '<div class="tl-row ' + c + '"><b class="tl-t">' + p.time + '</b><div><b>' + esc(e.name) + '</b> <span class="tl-k">' + p.kind + '</span>' + (p.method == 'بصمة' ? '' : ' <small>(' + esc(p.method) + ')</small>') + (p.orig ? ' <small>(معدّل)</small>' : '') + offTag(p) +
       (p.addr ? '<div class="addr">' + esc(p.addr) + '</div>' : '') + (parseGps(p.gps) ? '<a href="#" onclick="showMap(' + i + ',\'' + p.kind + ' ' + p.time + '\');return false">📍 الموقع' + (p.acc ? ' (' + p.acc + 'م)' : '') + '</a>' : '<small>بدون موقع</small>') + '</div></div>';
   }).join('') : '<div class="empty">ما فيه بصمات في هذا اليوم</div>') + '</details>';
   // تقارير اليوم: كل موظف باسمه (إجباري)، المعفيين من التقرير مش هنا
