@@ -201,6 +201,7 @@ body:not(.rep-office) .of-only{display:none!important}
 .ib-tabs button{flex:1;border:0;border-radius:12px;padding:11px;font:600 14.5px var(--f);background:#e8e2d3;color:var(--bg1);cursor:pointer}
 .ib-tabs button.on{background:var(--bg1);color:#fff}
 .ib-body{flex:1;min-height:0;overflow:auto;padding:12px 14px 20px}
+#nBox{display:block;width:100%;margin-top:14px;padding:14px 18px 8px;border:0;border-radius:24px;background:var(--lift);color:var(--cream);text-align:right;font-family:var(--f);cursor:pointer}#nBox.hide{display:none}#nBox .h{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;padding-bottom:6px}#nBox .h small{font-size:12.5px;font-weight:500;color:var(--gold)}#nBox .r{display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center;min-height:44px;border-top:1px solid rgba(255,255,255,.09)}#nBox .r i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}#nBox .r.new i{background:var(--gold)}#nBox .r b{font-size:14px;font-weight:500;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#nBox .r small{font-size:12px;color:var(--soft);white-space:nowrap}#nBox .z{padding:8px 0 10px;font-size:13.5px;color:var(--soft)}
 .nt{display:block;width:100%;text-align:right;border:1px solid #ddd6c6;border-radius:14px;background:#fffdf7;padding:12px 14px;margin-bottom:9px;font:500 14.5px/1.7 var(--f);color:var(--ink)}
 button.nt{cursor:pointer}
 .nt.new{background:#e4e8f2;border-color:#c69c60}
@@ -582,7 +583,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
   <div class="map-card ib-card">
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 65</div>
+    <div class="ver">نسخة التطبيق 66</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -644,6 +645,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
     <button type="button" id="bChk" onclick="chkTap()"><i><svg class="p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.800-5.600 6.800-11a6.800 6.800 0 0 0-13.600 0C5.200 15.400 12 21 12 21zM9.300 10.200l2 2 3.500-3.700"/></svg><svg class="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><span><b>إثبات تواجد</b><small id="chkS">اثبت حضورك في الدوام الحين</small></span></button>
     <div class="sub" id="sub" role="status"></div>
     <div class="chip" id="loc" onclick="geoRetry()" style="cursor:pointer"><span class="dot"></span><span id="locTxt">جاري تحديد موقعك...</span></div>
+    <button type="button" id="nBox" class="hide" onclick="openInbox()"></button>
     <button type="button" id="mine" class="hide" onclick="openMonth()"></button>
     <div class="log">
       <h4>تسجيلاتك اليوم</h4>
@@ -754,7 +756,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
       <button type="button" class="tile" onclick="openCf(true,11)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 5.500 7.500-5.500"/></svg></i><b>إيميل المدير</b><small>ملخص اليوم ووقته</small></button>
       <button type="button" class="tile" onclick="openCf(true,12)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg></i><b>الأذكار</b><small>شاشة الصباح والانصراف</small></button>
     </div>
-    <div class="ver">نسخة التطبيق 65</div>
+    <div class="ver">نسخة التطبيق 66</div>
   </div>
   <div class="card dk hide" id="adminView">
     <div class="adm-head">
@@ -853,12 +855,36 @@ const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 const geoHelp = () => isIOS
   ? 'آيفون: الإعدادات ← الخصوصية والأمان ← خدمات الموقع (شغّلها) ← Safari ← "أثناء الاستخدام". وبعدها في Safari اضغط "aA" جنب الرابط ← إعدادات موقع الويب ← الموقع ← سماح. وبعدها سكّر الصفحة وافتحها مرة ثانية.'
   : 'أندرويد: شغّل "الموقع/GPS" من الشريط اللي فوق. وفي Chrome اضغط على القفل 🔒 جنب الرابط ← الأذونات ← الموقع ← سماح. وبعدها حدّث الصفحة.';
+// قراءة دقيقة (150 متر وأقل) نعتمدها على طول، والضعيفة ننتظر الأدق منها 8 ثواني بس
+let geoHold = null, geoT = 0;
 function onPos(p) {
-  pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() };
-  geoState = 'ok';
-  setLoc(p.coords.accuracy <= 150 ? 'ok' : '', 'الموقع جاهز ✓ — دقة ' + Math.round(p.coords.accuracy) + ' متر');
+  const n = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }, old = pos && n.t - pos.t < 120000 ? pos : null;
+  if (n.acc > 150) {
+    if (old && old.acc < n.acc) return;
+    if (!geoHold || n.acc <= geoHold.acc || n.t - geoHold.t > 20000) geoHold = n;
+    if (!old && geoState != 'ok') { if (!geoT) geoT = setTimeout(() => { geoT = 0; if (geoHold && !geoFresh()) usePos(geoHold); }, 8000); return; }
+  } else if (old && n.t - old.t < 20000 && old.acc * 2 < n.acc) return;
+  usePos(n);
+}
+const geoFresh = () => !!pos && Date.now() - pos.t < 120000;
+function usePos(n) {
+  clearTimeout(geoT); geoT = 0; geoHold = null; pos = n; geoState = 'ok';
+  setLoc(n.acc <= 150 ? 'ok' : '', 'الموقع جاهز ✓ — دقة ' + Math.round(n.acc) + ' متر');
   $('fp').classList.remove('nogeo');
 }
+// قراءة سريعة من الواي فاي والشبكة، ومعها الدقيقة من GPS. اللي توصل أول تمشي
+function geoAsk(age) {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(onPos, e => { if (e.code === 1) onGeoErr(e); }, { enableHighAccuracy: false, maximumAge: age, timeout: 10000 });
+  navigator.geolocation.getCurrentPosition(onPos, onGeoErr, { enableHighAccuracy: true, maximumAge: age, timeout: 25000 });
+}
+// نجدّد الموقع قبل ما ينتهي، وأول ما يرجع للتطبيق
+function geoKeep(max) {
+  if (document.hidden || busy || geoWatch === null || geoState === 'denied' || pos && Date.now() - pos.t < max || Date.now() - geoAt < 15000) return;
+  geoAt = Date.now(); if (!geoFresh()) { geoState = 'wait'; setLoc('', 'جاري تحديد موقعك...'); } geoAsk(30000);
+}
+let geoAt = 0;
+document.addEventListener('visibilitychange', () => geoKeep(45000)); setInterval(() => geoKeep(75000), 15000);
 function onGeoErr(err) {
   if (pos && Date.now() - pos.t < 120000) return;
   geoState = err.code === 1 ? 'denied' : 'err';
@@ -868,13 +894,13 @@ function onGeoErr(err) {
 function startGeo() {
   if (!navigator.geolocation) { geoState = 'denied'; setLoc('bad', 'الجوال ما يدعم تحديد الموقع'); $('fp').classList.add('nogeo'); return; }
   $('fp').classList.add('nogeo');
-  navigator.geolocation.getCurrentPosition(onPos, onGeoErr, { enableHighAccuracy: true, maximumAge: 30000, timeout: 25000 });
+  geoAt = Date.now(); geoAsk(30000);
   if (geoWatch === null) geoWatch = navigator.geolocation.watchPosition(onPos, onGeoErr, { enableHighAccuracy: true, maximumAge: 30000, timeout: 30000 });
 }
 function geoRetry() {
   if (geoState === 'denied') showRes(false, 'لازم تفعّل الموقع أول', geoHelp());
   setLoc('', 'جاري تحديد موقعك...');
-  navigator.geolocation && navigator.geolocation.getCurrentPosition(onPos, onGeoErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 });
+  if (geoState !== 'denied') geoState = 'wait'; geoAt = Date.now(); geoAsk(0);
 }
 function setLoc(cls, txt) { $('loc').className = 'chip ' + cls; $('locTxt').textContent = txt; }
 
@@ -926,16 +952,17 @@ async function punch() {
   if (!busy && type == 'check' && chkLock()) return;
   if (busy) return;
   if (!window.PublicKeyCredential) { showRes(false, 'هذا المتصفح ما يدعم البصمة', 'افتح الرابط من Chrome أو Safari'); return; }
-  if (!pos || Date.now() - pos.t > 120000) {
-    if (geoState === 'denied') showRes(false, 'لازم تفعّل الموقع أول', geoHelp());
-    else { showRes(false, 'انتظر لين يتحدد الموقع', 'أول ما تصير العلامة اللي تحت خضراء "الموقع جاهز" اضغط على البصمة مرة ثانية. إذا طوّل، اطلع لمكان مفتوح.'); geoRetry(); }
-    return;
-  }
+  geoKeep(45000);
   // التقرير أول، وبعده بصمة الانصراف
   const rep = type == 'out' ? readyRep() : null, xa = attOn(type) ? attX : null;
   if (type == 'out' && !rep && (pendingRep() || (repNeed && repNeed.need))) { openRep(); return; }
   // تأكيد مكان العمل قبل كل بصمة، ما عدا اللي انصرف من قبل ونسي يبصم
   if (!(type == 'out' && xa && xa.claim) && !(plAt.t == type && Date.now() - plAt.at < 120000)) { $('plModal').classList.remove('hide'); $('plYes').focus(); return; }
+  if (!pos || Date.now() - pos.t > 120000) {
+    if (geoState === 'denied') showRes(false, 'لازم تفعّل الموقع أول', geoHelp());
+    else { showRes(false, 'انتظر لين يتحدد الموقع', 'أول ما تصير العلامة اللي تحت خضراء "الموقع جاهز" اضغط على البصمة مرة ثانية. إذا طوّل، اطلع لمكان مفتوح.'); geoRetry(); }
+    return;
+  }
   if (!chOk()) {
     showRes(false, 'لحظة...', 'قاعد أجهّز الاتصال، انتظر شوي');
     await prefetch();
@@ -1287,7 +1314,12 @@ async function loadInbox() {
   $('bell').classList.remove('hide'); paintBell(); if (ib.tones) localStorage.setItem('st_tone', JSON.stringify(ib.tones)); if (ib.scr) localStorage.setItem('st_scr', JSON.stringify(ib.scr)); if (store.cred && ib.name && store.name && ib.name != store.name) localStorage.setItem('st_name', ib.name); toneNew();
   if (ibOpen) { drawInbox(); markRead(); }
 }
+function paintBox() {
+  const B = $('nBox'); if (!B) return; B.classList.toggle('hide', !ib || !store.cred); if (!ib) return;
+  B.innerHTML = '<span class="h"><span>الإشعارات</span><small>' + (ib.unread ? ib.unread + ' جديد' : 'عرض الكل') + '</small></span>' + (ib.list.length ? ib.list.slice(0, 3).map(x => '<span class="r' + (x.read ? '' : ' new') + '"><i></i><b>' + esc(x.title) + '</b><small>' + when(x.at) + '</small></span>').join('') : '<span class="z" style="display:block">ما عندك إشعارات للحين</span>');
+}
 function paintBell() {
+  paintBox();
   const n = ib ? ib.unread : 0; $('bellN').textContent = n > 99 ? '99+' : n; $('bellN').classList.toggle('hide', !n); $('navN').textContent = $('bellN').textContent; $('navN').classList.toggle('hide', !n);
   try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) { }
 }
