@@ -202,6 +202,12 @@ body:not(.rep-office) .of-only{display:none!important}
 .ib-tabs button.on{background:var(--bg1);color:#fff}
 .ib-body{flex:1;min-height:0;overflow:auto;padding:12px 14px 20px}
 #offBox{margin-top:12px;padding:13px 18px;border-radius:22px;background:#fbf0da;color:#0a1536;font-size:14px;line-height:1.75;text-align:right}#offBox.hide{display:none}#offBox b{display:block;font-size:15px;font-weight:600}#offBox div+div{margin-top:8px;padding-top:8px;border-top:1px solid #e6d3ab}#offBox button{display:block;min-height:44px;margin-top:4px;padding:0 18px;border:1.5px solid #0a1536;border-radius:22px;background:none;color:#0a1536;font:600 14px var(--f);cursor:pointer}
+#bVis,#sVis{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;margin-top:10px;padding:6px 18px;border:1.5px solid var(--gold2);border-radius:28px;background:none;color:var(--cream);text-align:right;font-family:var(--f);cursor:pointer}#bVis i,#sVis i{display:flex;color:var(--gold)}#bVis svg,#sVis svg{width:26px;height:26px}#bVis b,#sVis b{display:block;font-size:15px;font-weight:600;line-height:1.5}#bVis small,#sVis small{display:block;font-size:12.5px;line-height:1.5;opacity:.75}#bVis:focus-visible,#sVis:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#visB{overflow:auto;padding:4px 18px 22px}#visB .cam{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:190px;margin:0;border-radius:24px;background:#0a1536;color:var(--cream);cursor:pointer;text-align:center;overflow:hidden;position:relative}#visB .cam svg{width:44px;height:44px;color:var(--gold)}#visB .cam b{font-size:16px;font-weight:600}#visB .cam small{font-size:13px;opacity:.8}#visB .cam img{width:100%;display:block}.rf .pdf input{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}.pdf:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+#visB .lb{display:block;margin:14px 0 6px;font-weight:600;font-size:14.5px}#visB .cam{cursor:default}#visOn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:190px;border:0;background:none;color:inherit;font-family:var(--f);cursor:pointer}#visV{width:100%;max-height:58vh;object-fit:cover;display:block}#visS{position:absolute;bottom:16px;left:50%;width:68px;height:68px;margin-left:-34px;border:5px solid #f4ecd9;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(10,21,54,.55);cursor:pointer}#visS:active{transform:scale(.93)}#visS:disabled{opacity:.4}#visOn:focus-visible,#visS:focus-visible{outline:3px solid var(--gold);outline-offset:-4px}#visB .cam .hide{display:none}
+.rf .pdf{display:flex;align-items:center;gap:10px;min-height:52px;margin:14px 0 0;padding:8px 16px;border:1.5px dashed #b9ae94;border-radius:16px;background:#fffdf7;color:#0a1536;cursor:pointer;position:relative;font-size:14.5px;overflow-wrap:anywhere}.rf .pdf svg{width:24px;height:24px;flex:none;color:#8a5a12}.rf .pdf.has{border-style:solid;border-color:#1f6b4c;background:#e1eee4}.pdf-x{min-height:44px;border:0;background:none;color:#a3381f;font:600 14px var(--f);cursor:pointer}.pdf-x.hide{display:none}
+#visLoc{margin:12px 0 0;font-size:13.5px;line-height:1.7;color:#4d5470}#visErr{min-height:22px;margin:8px 0;color:#a3381f;font-size:14px;line-height:1.6}#visL{margin-top:18px}#visL h3{font-size:15px;font-weight:600;margin:0 0 4px}.v-r{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #e0d8c4;font-size:14px;line-height:1.6}.v-r span{color:#4d5470}
+.vis-in{display:inline-block;padding:1px 10px;border-radius:12px;background:#174a39;color:#9fdcbb;font-size:12.5px}.vis-in.far{background:#5a2a20;color:#ffc4b3}.vis-in.new{background:#2a3560;color:#e8d3a6}.v-act{display:flex;flex-wrap:wrap;gap:4px 16px}.v-act button{min-height:44px;padding:0;border:0;background:none;color:var(--gold);font:600 14px var(--f);cursor:pointer}#phB{overflow:auto;padding:0 14px 18px;text-align:center}#phB img{max-width:100%;border-radius:16px}
 #nBox{display:block;width:100%;margin-top:14px;padding:14px 18px 8px;border:0;border-radius:24px;background:var(--lift);color:var(--cream);text-align:right;font-family:var(--f);cursor:pointer}#nBox.hide{display:none}#nBox .h{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;padding-bottom:6px}#nBox .h small{font-size:12.5px;font-weight:500;color:var(--gold)}#nBox .r{display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center;min-height:44px;border-top:1px solid rgba(255,255,255,.09)}#nBox .r i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}#nBox .r.new i{background:var(--gold)}#nBox .r b{font-size:14px;font-weight:500;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#nBox .r small{font-size:12px;color:var(--soft);white-space:nowrap}#nBox .z{padding:8px 0 10px;font-size:13.5px;color:var(--soft)}
 .nt{display:block;width:100%;text-align:right;border:1px solid #ddd6c6;border-radius:14px;background:#fffdf7;padding:12px 14px;margin-bottom:9px;font:500 14.5px/1.7 var(--f);color:var(--ink)}
 button.nt{cursor:pointer}
@@ -584,7 +590,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
   <div class="map-card ib-card">
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 67</div>
+    <div class="ver">نسخة التطبيق 68</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -595,6 +601,19 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
     <div class="pv-act"><button class="btn sec" onclick="savePdf(pvFile)">📥 نزّل الملف</button><button class="btn sec" id="pvShare" onclick="sharePdf(pvFile)">📤 شارك الملف</button></div>
   </div>
 </div>
+<div class="map-modal hide" id="visModal" role="dialog" aria-modal="true" aria-labelledby="visH" onclick="if(event.target===this)visClose()">
+  <div class="map-card" style="max-width:520px"><div class="map-head"><b id="visH">صورة من المشروع</b><button type="button" onclick="visClose()" aria-label="إغلاق">✕</button></div>
+    <div id="visB"><div class="rf">
+      <label for="visP">اسم المشروع</label><input id="visP" list="visPL" maxlength="60" autocomplete="off" placeholder="مثلاً: فيلا النرجس"><datalist id="visPL"></datalist>
+      <span class="lb">صورة المشروع</span>
+      <div class="cam" id="visC"><button type="button" id="visOn" onclick="camOn()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.200l1.600-2.500h6.400L16.800 8H20a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.300" r="3.500"/></svg><b>افتح الكاميرا</b><small>صوّر المشروع نفسه، مو صورتك</small></button><video id="visV" class="hide" playsinline muted autoplay></video><button type="button" id="visS" class="hide" onclick="camShot()" aria-label="التقط الصورة"></button></div>
+      <button type="button" class="pdf-x hide" id="visR" onclick="camOn()">صوّر مرة ثانية</button>
+      <label class="pdf" id="vPdfL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.500 3.500H7a1.500 1.500 0 0 0-1.500 1.500v14A1.500 1.500 0 0 0 7 20.500h10a1.500 1.500 0 0 0 1.500-1.500V8.500zM13.500 3.500v5h5"/></svg><span id="vPdfT">أضف ملف PDF (اختياري)</span><input type="file" id="vPdf" accept="application/pdf,.pdf" onchange="pdfPick('vPdf','visErr')"></label><button type="button" class="pdf-x hide" id="vPdfX" onclick="pdfClear('vPdf')">شيل الملف</button>
+      <label for="visN">ملاحظة (اختياري)</label><input id="visN" maxlength="200" placeholder="مثلاً: خلصنا عزل السطح">
+      <div id="visLoc" role="status"></div><div id="visErr" role="alert"></div>
+      <button type="button" class="btn pri" id="visGo" onclick="visSend()">سجّل إني داخل المشروع</button></div>
+      <div id="visL"></div></div></div></div>
+<div class="map-modal hide" id="phModal" role="dialog" aria-modal="true" aria-labelledby="phT" onclick="if(event.target===this)phClose()"><div class="map-card" style="max-width:640px"><div class="map-head"><b id="phT"></b><button type="button" onclick="phClose()" aria-label="إغلاق">✕</button></div><div id="phB"></div></div></div>
 <div class="map-modal hide" id="plModal" role="dialog" aria-modal="true" aria-labelledby="plT" onclick="if(event.target===this)plClose()">
   <div class="map-card ib-card" style="max-width:520px;height:auto;min-height:0">
     <div class="ib-body" style="padding:26px 18px 22px;text-align:center;flex:none;position:relative"><button type="button" class="gm-x" onclick="plClose()" aria-label="إغلاق">✕</button>
@@ -644,6 +663,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
     </div>
     <button type="button" class="go" id="go" onclick="punch()">ابصم حضور</button>
     <button type="button" id="bChk" onclick="chkTap()"><i><svg class="p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.800-5.600 6.800-11a6.800 6.800 0 0 0-13.600 0C5.200 15.400 12 21 12 21zM9.300 10.200l2 2 3.500-3.700"/></svg><svg class="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><span><b>إثبات تواجد</b><small id="chkS">اثبت حضورك في الدوام الحين</small></span></button>
+    <button type="button" id="bVis" onclick="visOpen()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.200l1.600-2.500h6.400L16.800 8H20a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.300" r="3.500"/></svg></i><span><b>صوّر من المشروع</b><small>الصورة تثبت إنك داخل المشروع</small></span></button>
     <div id="offBox" class="hide" role="status"></div>
     <div class="sub" id="sub" role="status"></div>
     <div class="chip" id="loc" onclick="geoRetry()" style="cursor:pointer"><span class="dot"></span><span id="locTxt">جاري تحديد موقعك...</span></div>
@@ -662,6 +682,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
     <h2 id="soloH">تقرير اليوم</h2>
     <p id="soloMsg">جاري التحميل...</p>
     <button class="btn pri hide" id="soloBtn" onclick="openRep()">📝 اكتب تقرير اليوم</button>
+    <button type="button" id="sVis" onclick="visOpen()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.200l1.600-2.500h6.400L16.800 8H20a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.300" r="3.500"/></svg></i><span><b>صوّر من المشروع</b><small>الصورة تثبت إنك داخل المشروع</small></span></button>
     <button class="btn sec hide" id="soloReps" onclick="openReps()">📂 تقاريري والردود</button>
   </div>
 
@@ -687,6 +708,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
       <textarea id="rPlan" rows="2"></textarea>
       <label class="of-hide">صورة من مكان العمل (اختياري)</label>
       <input class="of-hide" type="file" id="rPhoto" accept="image/*" onchange="pickPhoto()">
+      <label class="pdf" id="rPdfL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.500 3.500H7a1.500 1.500 0 0 0-1.500 1.500v14A1.500 1.500 0 0 0 7 20.500h10a1.500 1.500 0 0 0 1.500-1.500V8.500zM13.500 3.500v5h5"/></svg><span id="rPdfT">أضف ملف PDF (اختياري)</span><input type="file" id="rPdf" accept="application/pdf,.pdf" onchange="pdfPick('rPdf','repErr')"></label><button type="button" class="pdf-x hide" id="rPdfX" onclick="pdfClear('rPdf')">شيل الملف</button>
       <div class="rep-err" id="repErr"></div>
       <button class="btn pri" id="repBtn" onclick="sendRep()">إرسال التقرير ✅</button>
       <button class="btn sec" id="repBack" onclick="closeRep()">رجوع</button>
@@ -758,7 +780,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
       <button type="button" class="tile" onclick="openCf(true,11)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 5.500 7.500-5.500"/></svg></i><b>إيميل المدير</b><small>ملخص اليوم ووقته</small></button>
       <button type="button" class="tile" onclick="openCf(true,12)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg></i><b>الأذكار</b><small>شاشة الصباح والانصراف</small></button>
     </div>
-    <div class="ver">نسخة التطبيق 67</div>
+    <div class="ver">نسخة التطبيق 68</div>
   </div>
   <div class="card dk hide" id="adminView">
     <div class="adm-head">
@@ -952,6 +974,114 @@ let plAt = { t: '', at: 0 };
 function plClose() { $('plModal').classList.add('hide'); if (type == 'check' && !checkMode) { attX = null; renderLog(); } }
 function plGo() { plAt = { t: type, at: Date.now() }; $('plModal').classList.add('hide'); punch(); }
 const attOn = t => attX && attX.day == today() && attX.type == t;
+// ===== ملفات PDF =====
+const pdfs = {}, PDF_MAX = 6 * 1048576;
+function pdfClear(id) { delete pdfs[id]; const f = $(id); if (!f) return; f.value = ''; $(id + 'T').textContent = 'أضف ملف PDF (اختياري)'; $(id + 'L').classList.remove('has'); $(id + 'X').classList.add('hide'); }
+async function pdfPick(id, err) {
+  const f = $(id).files[0], no = t => { $(err).textContent = t; }; no(''); if (!f) return; const b0 = f.size > PDF_MAX ? null : await f.arrayBuffer(); pdfClear(id);
+  if (!b0) return no('الملف كبير. الحد 6 ميجا'); const b = new Uint8Array(b0); if (!enc('%PDF-').every((c, i) => b[i] == c)) return no('هذا الملف مو PDF');
+  let t = ''; for (let i = 0; i < b.length; i += 32768) t += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+  pdfs[id] = { name: f.name.slice(0, 80), data: btoa(t) }; $(id + 'T').textContent = f.name + ' (' + (f.size > 1048576 ? (f.size / 1048576).toFixed(1) + ' ميجا' : Math.max(1, Math.round(f.size / 1024)) + ' كيلو') + ')'; $(id + 'L').classList.add('has'); $(id + 'X').classList.remove('hide');
+}
+// ===== صورة من المشروع: من الكاميرا مباشرة، ومعها الوقت والموقع =====
+let visFile = null, visAt = 0, visPos = null, visBusy = false, visT = 0;
+const visKey = () => 'st_vis_' + today(), visArr = k => { try { return JSON.parse(localStorage.getItem(k) || '[]') || []; } catch (e) { return []; } };
+const visHM = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' }), visFresh = () => pos && Date.now() - pos.t < 60000;
+function visOpen() {
+  if (busy) return; $('visModal').classList.remove('hide'); document.body.style.overflow = 'hidden'; $('visErr').textContent = ''; visPaint(); navLater();
+  if (navigator.onLine !== false && !solo) prefetch(); visGeo(); clearInterval(visT); visT = setInterval(visLocP, 1000);
+  postJSON(Object.assign({ action: 'visInfo' }, ibId())).then(q => { if (q.ok) { localStorage.setItem('st_prj', JSON.stringify(q.projects || [])); if (q.mine) localStorage.setItem(visKey(), JSON.stringify(q.mine)); if (shown('visModal')) visPaint(); } }).catch(() => { });
+}
+function visGeo() { if (!navigator.geolocation) return; navigator.geolocation.getCurrentPosition(onPos, e => { if (e.code === 1) onGeoErr(e); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }); geoAsk(15000); visLocP(); }
+function visClose() { if (visBusy) return; camOff(); clearInterval(visT); $('visModal').classList.add('hide'); document.body.style.overflow = ''; navLater(); }
+function visLocP() { const p = visPos || (visFresh() ? pos : null); $('visLoc').textContent = p ? 'موقعك جاهز، دقة ' + Math.round(p.acc) + ' متر' : geoState === 'denied' ? 'الموقع مقفول. افتحه من إعدادات الجوال' : 'جاري تحديد موقعك...'; }
+function visPaint() {
+  $('visPL').innerHTML = visArr('st_prj').map(p => '<option value="' + esc(p) + '">').join('');
+  const l = visArr(visKey()); $('visL').innerHTML = l.length ? '<h3>صورك اليوم</h3>' + l.map(x => '<div class="v-r"><b>' + esc(x.proj) + '</b><span>' + h12(x.time) + (x.pdf ? '، ومعها PDF' : '') + '</span></div>').join('') : ''; visLocP();
+}
+// نكتب المشروع والوقت والموقع على الصورة نفسها
+function visStamp(file, lines) {
+  return new Promise((ok, bad) => {
+    const m = new Image(), u = URL.createObjectURL(file); m.onerror = () => { URL.revokeObjectURL(u); bad(new Error('الصورة ما تنقرأ، صوّر مرة ثانية')); };
+    m.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(m.width, m.height)), w = Math.round(m.width * k), h = Math.round(m.height * k), c = document.createElement('canvas'), g = c.getContext('2d'), f = Math.max(15, Math.round(Math.min(w, h) / 26)), H = f * 1.6 * lines.length + f;
+      c.width = w; c.height = h; g.drawImage(m, 0, 0, w, h); URL.revokeObjectURL(u); g.fillStyle = 'rgba(10,21,54,.78)'; g.fillRect(0, h - H, w, H);
+      g.fillStyle = '#f4ecd9'; g.textAlign = 'right'; g.textBaseline = 'top'; lines.forEach((t, i) => { g.direction = i == 2 ? 'ltr' : 'rtl'; g.font = (i ? '500 ' : '700 ') + f + 'px ' + (getComputedStyle(document.body).fontFamily || 'sans-serif'); g.fillText(t, w - f, h - H + f * .6 + i * f * 1.6, w - 2 * f); });
+      ok(c.toDataURL('image/jpeg', .72));
+    }; m.src = u;
+  });
+}
+// الكاميرا تفتح داخل التطبيق نفسه، فما فيه اختيار صور من الاستوديو
+let camSt = null, camN = 0;
+const camSee = m => { $('visOn').classList.toggle('hide', m != 'off'); $('visV').classList.toggle('hide', m != 'live'); $('visS').classList.toggle('hide', m != 'live'); $('visR').classList.toggle('hide', m != 'shot'); };
+function camDrop() { visFile = null; visAt = 0; visPos = null; const i = $('visC').querySelector('img'); if (i) { URL.revokeObjectURL(i.src); i.remove(); } }
+function camOff() { camN++; if (camSt) camSt.getTracks().forEach(t => t.stop()); camSt = null; $('visV').srcObject = null; camSee(visFile ? 'shot' : 'off'); }
+async function camOn() {
+  if (visBusy) return; $('visErr').textContent = ''; camDrop(); camOff(); const n = camN, md = navigator.mediaDevices, no = t => { if (n == camN) { camOff(); $('visErr').textContent = t; $('visErr').scrollIntoView({ block: 'center' }); } };
+  if (!md || !md.getUserMedia) return no('المتصفح ما يدعم الكاميرا. افتح التطبيق من كروم أو سفاري');
+  const get = f => md.getUserMedia({ audio: false, video: { facingMode: f, width: { ideal: 1920 }, height: { ideal: 1080 } } }); let s;
+  try { try { s = await get({ exact: 'environment' }); } catch (e) { if (e.name != 'OverconstrainedError' && e.name != 'NotFoundError') throw e; s = await get({ ideal: 'environment' }); } }
+  catch (e) { return no(e.name == 'NotAllowedError' ? 'الكاميرا مقفولة. اسمح للتطبيق بالكاميرا من إعدادات الجوال وارجع' : e.name == 'NotReadableError' ? 'الكاميرا مشغولة في تطبيق ثاني. سكّره وجرّب' : 'ما قدرنا نفتح الكاميرا الخلفية. جرّب من جوالك'); }
+  if (n != camN || !shown('visModal')) return s.getTracks().forEach(t => t.stop());
+  const k = s.getVideoTracks()[0]; if (k.getSettings().facingMode == 'user') { s.getTracks().forEach(t => t.stop()); return no('هذي كاميرا السيلفي. لازم الكاميرا الخلفية، افتح التطبيق من جوالك'); }
+  camSt = s; k.onended = () => { if (camSt == s) camOff(); }; $('visV').srcObject = s; camSee('live'); $('visV').play().catch(() => { }); if (!visFresh()) visGeo(); $('visC').scrollIntoView({ block: 'center' });
+}
+function camShot() {
+  const v = $('visV'); if (!camSt || !v.videoWidth) return; const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+  const at = Date.now(), ps = visFresh() ? pos : null, n = camN; $('visS').disabled = true;
+  c.toBlob(b => {
+    $('visS').disabled = false; if (n != camN) return; if (!b) { $('visErr').textContent = 'ما انلقطت الصورة، جرّب مرة ثانية'; return; }
+    visFile = b; visAt = at; visPos = ps; if (!ps) visGeo(); camOff(); const i = new Image(); i.alt = 'الصورة اللي صوّرتها'; i.src = URL.createObjectURL(b); $('visC').appendChild(i); visLocP();
+  }, 'image/jpeg', .9);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && camSt) camOff(); });
+function visReset() { camDrop(); camOff(); $('visN').value = ''; pdfClear('vPdf'); }
+async function visSend() {
+  if (visBusy || busy) return; const pr = $('visP').value.trim().replace(/\s+/g, ' '), no = t => { $('visErr').textContent = t; }; no('');
+  if (pr.length < 2) { $('visP').focus(); return no('اكتب اسم المشروع'); }
+  if (!visFile) return no('صوّر المشروع أول');
+  if (Date.now() - visAt > 1200000) { visReset(); return no('الصورة مرّ عليها وقت طويل. صوّر مرة ثانية'); }
+  const p = visPos || (visFresh() ? pos : null); if (!p) { visGeo(); return no(geoState === 'denied' ? 'الموقع مقفول. افتحه من إعدادات الجوال وارجع' : 'انتظر ثواني إلى ما يتحدد موقعك'); }
+  if (navigator.onLine === false) return no('ما فيه نت. خلّ الصفحة مفتوحة وأرسلها أول ما يرجع');
+  const rt = solo && solo.name; if (!rt && !chOk()) { no('لحظة، قاعد أجهّز الاتصال...'); await Promise.race([prefetch(), new Promise(k => setTimeout(k, 9000))]); return no(chOk() ? 'الاتصال جاهز، اضغط الحين' : 'ما فيه اتصال. جرّب مرة ثانية'); }
+  visBusy = busy = true; const B = $('visGo'); B.disabled = true; B.textContent = 'جاري الإرسال...'; let sent = false;
+  try {
+    const d = { action: 'visit', proj: pr, note: $('visN').value.trim(), at: visAt, lat: p.lat, lng: p.lng, acc: Math.round(p.acc), pdf: pdfs.vPdf || undefined };
+    if (rt) d.rt = solo.rt; else {
+      const a = await navigator.credentials.get({ publicKey: { challenge: enc(challenge), rpId: location.hostname, userVerification: 'required', timeout: 60000, allowCredentials: [{ type: 'public-key', id: fromB64u(store.cred), transports: ['internal'] }] } }); chTime = 0;
+      Object.assign(d, { credId: b64u(a.rawId), clientDataJSON: b64u(a.response.clientDataJSON), authenticatorData: b64u(a.response.authenticatorData), signature: b64u(a.response.signature) });
+    }
+    d.photo = await visStamp(visFile, [pr, (rt ? solo.name : store.name) + ' — ' + today() + ' ' + h12(visHM(visAt)), p.lat.toFixed(5) + ', ' + p.lng.toFixed(5) + ' (±' + Math.round(p.acc) + ' m)']);
+    d.sentAt = Date.now(); const q = await postJSON(d); if (!q.ok) throw new Error(q.error || 'صار خطأ');
+    const l = visArr(visKey()); l.push({ proj: q.proj || pr, time: q.time, pdf: !!d.pdf }); localStorage.setItem(visKey(), JSON.stringify(l)); sent = true;
+    visReset(); $('visP').value = ''; visPaint(); showRes(true, 'انسجلت إنك داخل ' + (q.proj || pr), h12(q.time) + (d.pdf ? '، ومعها ملف PDF' : ''));
+  } catch (e) { no(e && e.name == 'NotAllowedError' ? 'انلغت البصمة. اضغط مرة ثانية' : e && e.net ? 'ما وصل رد. جرّب مرة ثانية' : String(e && e.message || e)); }
+  finally { visBusy = busy = false; B.disabled = false; B.textContent = 'سجّل إني داخل المشروع'; if (!rt) prefetch(); if (sent) visClose(); }
+}
+// ----- عند الإدارة -----
+const visFar = v => v.dist == null || v.dist === '' ? null : v.dist > 250 + Math.min(150, v.acc || 0);
+const visTag = v => visFar(v) == null ? '<span class="vis-in new">موقع المشروع ما انعتمد</span>' : !visFar(v) ? '<span class="vis-in">داخل المشروع</span>' : '<span class="vis-in far">بعيد ' + (v.dist < 1000 ? Math.round(v.dist) + ' متر' : (v.dist / 1000).toFixed(1) + ' كم') + ' عن المشروع</span>';
+function visHtml(list) {
+  const L = []; list.forEach((e, i) => (e.visits || []).forEach(v => L.push({ e, i, v }))); L.sort((a, b) => a.v.time.localeCompare(b.v.time)); if (!L.length) return '';
+  const fb = (f, v, t) => f ? '<button type="button" data-f="' + esc(f) + '" data-t="' + esc(v.proj) + '" onclick="fileOpen(this)">' + t + '</button>' : '';
+  return '<details class="tl" id="visTl" open><summary>صور المشاريع (' + L.length + ')</summary>' + L.map(({ e, i, v }) => '<div class="tl-row check"><b class="tl-t">' + h12(v.time) + '</b><div><b>' + esc(e.name) + '</b> في ' + esc(v.proj) + ' ' + visTag(v) + (v.note ? '<div>' + esc(v.note) + '</div>' : '') + (v.addr ? '<div class="addr">' + esc(v.addr) + '</div>' : '') +
+    '<div class="v-act">' + fb(v.photo, v, 'شوف الصورة') + fb(v.pdf, v, 'افتح PDF') + (parseGps(v.gps) ? '<button type="button" onclick="showMap(' + i + ',\'مشروع ' + v.time + '\')">الخريطة</button>' : '') +
+    (isBoss() && visFar(v) !== false ? '<button type="button" data-id="' + esc(v.id) + '" data-t="' + esc(v.proj) + '" onclick="visFix(this)">اعتمد هذا موقع المشروع</button>' : '') + '</div></div></div>').join('') + '</details>';
+}
+async function visFix(b) {
+  if (!confirm('تعتمد مكان هذي الصورة كموقع لمشروع ' + b.dataset.t + '؟')) return; b.disabled = true; b.textContent = 'لحظة...';
+  try { const q = await postJSON({ action: 'visFix', token: localStorage.getItem('st_adm'), id: b.dataset.id }); if (!q.ok) throw new Error(q.error); await loadReport(curDate); } catch (e) { b.disabled = false; b.textContent = 'اعتمد هذا موقع المشروع'; alert(e && e.message || 'صار خطأ'); }
+}
+function phClose() { $('phModal').classList.add('hide'); $('phB').innerHTML = ''; navLater(); }
+async function fileOpen(b) {
+  $('phT').textContent = b.dataset.t; $('phB').innerHTML = '<div class="adm-msg">جاري التحميل...</div>'; $('phModal').classList.remove('hide'); navLater();
+  try {
+    const q = await postJSON({ action: 'getFile', token: localStorage.getItem('st_adm'), id: b.dataset.f }); if (!q.ok) throw new Error(q.error); if (!shown('phModal')) return;
+    const u = URL.createObjectURL(new Blob([Uint8Array.from(atob(q.data), c => c.charCodeAt(0))], { type: q.pdf ? 'application/pdf' : 'image/jpeg' }));
+    if (q.pdf) { const mk = (c, t) => { const a = document.createElement('a'); a.href = u; a.className = c; a.textContent = t; return a; }, a = mk('btn pri', 'افتح الملف'), d = mk('btn sec', 'نزّله'); a.target = '_blank'; a.rel = 'noopener'; d.download = q.name || 'file.pdf'; const p = document.createElement('p'); p.textContent = q.name || ''; $('phB').replaceChildren(p, a, d); }
+    else { const i = new Image(); i.alt = 'صورة ' + b.dataset.t; i.src = u; $('phB').replaceChildren(i); }
+  } catch (e) { $('phB').innerHTML = '<div class="adm-msg">' + esc(e && e.message || 'صار خطأ') + '</div>'; }
+}
 // ===== بصمة بدون نت: تنحفظ على الجوال وتوصل لحالها. الوقت والمكان جزء من توقيع البصمة =====
 let qL = [], qBusy = false, offMode = false;
 const Q_DB = 'st-q', qUrl = id => location.origin + location.pathname + '__q/' + id;
@@ -1517,7 +1647,9 @@ const shown = id => !$(id).classList.contains('hide'), isViewer = () => document
 const NAV = [
   [() => shown('instModal'), () => $('instModal').classList.add('hide')],
   [() => shown('gmModal'), () => gmClose()],
+  [() => shown('phModal'), () => phClose()],
   [() => shown('plModal'), () => plClose()],
+  [() => shown('visModal'), () => visClose()],
   [() => shown('pvModal'), () => closePv()],
   [() => shown('mapModal'), () => closeMap()],
   [() => shown('moModal'), () => closeMonth()],
@@ -1863,7 +1995,7 @@ function readyRep() { return repReady && repReady.day == today() ? repReady.data
 const DR = ['rStatus', 'rPlace', 'rSite', 'rTasks', 'rPct', 'rObs', 'rPlan'];
 function saveDraft() { const o = { day: today() }; DR.forEach(id => o[id] = $(id).value); localStorage.setItem('st_draft', JSON.stringify(o)); }
 function loadDraft() { try { const o = JSON.parse(localStorage.getItem('st_draft') || 'null'); if (o && o.day == today()) DR.forEach(id => { if (o[id]) $(id).value = o[id]; }); } catch (e) { } }
-function clearRep() { repReady = null; repPhoto = ''; localStorage.removeItem('st_draft'); localStorage.removeItem('st_rep'); ['rSite', 'rTasks', 'rObs', 'rPlan', 'rPhoto'].forEach(id => $(id).value = ''); refreshPend(); }
+function clearRep() { repReady = null; repPhoto = ''; pdfClear('rPdf'); localStorage.removeItem('st_draft'); localStorage.removeItem('st_rep'); ['rSite', 'rTasks', 'rObs', 'rPlan', 'rPhoto'].forEach(id => $(id).value = ''); refreshPend(); }
 async function pickPhoto() { repPhoto = ''; const f = $('rPhoto').files[0]; if (!f) return; $('repBtn').disabled = true; try { repPhoto = await shrinkImg(f); } catch (x) { } $('repBtn').disabled = false; }
 $('repView').addEventListener('input', saveDraft);
 function growTa(t) { if (t.scrollHeight > t.clientHeight) t.style.height = (t.scrollHeight + 6) + 'px'; }
@@ -1920,7 +2052,7 @@ function shrinkImg(file) {
 async function sendRep() {
   const p = solo ? null : pendingRep(), tasks = $('rTasks').value.trim();
   if (tasks.length < 5) { $('repErr').textContent = 'اكتب المهام اللي سويتها اليوم'; $('rTasks').focus(); return; }
-  const data = { status: $('rStatus').value, place: $('rPlace').value, site: $('rSite').value.trim(), tasks, pct: $('rPct').value, obs: $('rObs').value.trim(), plan: $('rPlan').value.trim(), photo: repPhoto };
+  const data = { status: $('rStatus').value, place: $('rPlace').value, site: $('rSite').value.trim(), tasks, pct: $('rPct').value, obs: $('rObs').value.trim(), plan: $('rPlan').value.trim(), photo: repPhoto, pdf: pdfs.rPdf || undefined };
   if (!p && !solo) { saveDraft(); repReady = { day: today(), data }; closeRep(); setType('out'); punch(); return; }
   $('repBtn').disabled = true; $('repBtn').textContent = 'جاري الإرسال...'; $('repErr').textContent = '';
   try {
@@ -1928,7 +2060,7 @@ async function sendRep() {
       saveDraft();
       const r = await postJSON({ action: 'soloReport', rt: solo.rt, report: data });
       if (!r.ok) throw new Error(r.error);
-      $('rPhoto').value = ''; repPhoto = ''; solo.sent = r.sent; solo.day = today();
+      $('rPhoto').value = ''; repPhoto = ''; pdfClear('rPdf'); solo.sent = r.sent; solo.day = today();
       drawSolo(); closeRep(); window.scrollTo(0, 0); return;
     }
     const r = await postJSON(Object.assign({ action: 'dayReport', token: p.tok }, data));
@@ -2204,6 +2336,9 @@ function locHtml(e, i) {
   }).join('') + '</div>';
 }
 function empPoints(e) {
+  return empPunchPts(e).concat((e.visits || []).map(v => ({ ll: parseGps(v.gps), acc: Number(v.acc) || 0, label: 'مشروع ' + v.time, color: '#2f5fc4', gps: v.gps, addr: v.proj + (v.addr ? '، ' + v.addr : ''), name: e.name })).filter(p => p.ll));
+}
+function empPunchPts(e) {
   const pts = [], add = (p, label, color) => { const g = p && parseGps(p.gps); if (g) pts.push({ ll: g, acc: Number(p.acc) || 0, label, color, gps: p.gps, addr: p.addr || '', name: e.name }); };
   if ((e.punches || []).length) {
     e.punches.forEach(p => { const n = pts.length; add(p, p.kind == 'إثبات تواجد' ? p.kind + ' ' + p.time : p.kind, p.kind == 'حضور' ? '#1f6b4c' : p.kind == 'انصراف' ? '#a3381f' : '#b07a2c'); if (pts.length > n && p.kind != 'إثبات تواجد') pts[n].time = p.time; });
@@ -2370,12 +2505,13 @@ function renderReport(j) {
       det = '<details class="det"><summary>📝 تفاصيل تقرير اليوم</summary>' +
         row('مكان العمل', [e.place, e.site].filter(Boolean).join(' — ')) + row('المهام المنجزة', e.tasks) + row('العوائق', e.obs) + row('خطة بكرة', e.plan) +
         row('ملاحظة المدير', e.note) + (e.appr ? '<p><small>الاعتماد</small>' + esc(e.appr) + '</p>' : '') +
-        (e.photo && /^https?:/.test(e.photo) ? '<p><a href="' + esc(e.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + '</details>';
+        (e.photo && /^https?:/.test(e.photo) ? '<p><a href="' + esc(e.photo) + '" target="_blank" rel="noopener">📷 صورة من مكان العمل</a></p>' : '') + (e.pdf ? '<p><button type="button" class="lnk" data-f="' + esc(e.pdf) + '" data-t="ملف ' + esc(e.name) + '" onclick="fileOpen(this)">افتح ملف PDF المرفق</button></p>' : '') + '</details>';
     }
     const sy = TB.say(e);
     return '<details data-n="' + esc(e.name) + '" class="emp' + (abs && !e.noPunch && !chkOnly(e) && !repOnly(e) && !soon(e) ? (e.notReg && !e.off ? ' nreg' : ' abs') : '') + '"><summary><span class="e-n"><b>' + esc(e.name) + '</b><small class="' + sy[0] + '">' + esc(sy[1]) + '</small></span>' + TB.bar(e, i) + '</summary><div class="e-b"><div class="badges">' + b + '</div>' +
       (abs ? '' : '<div class="emp-row">' + cell('حضور', e.inT, i) + cell('انصراف', e.outT, i) + '<div class="cell"><small>ساعات</small><b>' + (e.hours !== '' ? e.hours : '—') + '</b></div></div>') + allP + chks + (folLines(e.fol) ? '<div class="fl-l">' + folLines(e.fol) + '</div>' : '') + mapBtn + det + '<button class="lnk emp-all" data-n="' + esc(e.name) + '" onclick="openMonth(this.dataset.n,curDate.slice(0,7))">📊 سجله الشهري</button>' + (e.needRep === false ? '' : '<button class="lnk emp-all" data-n="' + esc(e.name) + '" onclick="openReps(this.dataset.n,curDate)">📂 كل تقاريره والردود</button>') + '</div></details>';
   }).join('') + '</div>';
+  h += visHtml(list);
   // سجل كل بصمات اليوم بالترتيب
   const tl = [];
   list.forEach((e, i) => (e.punches || []).forEach(p => tl.push({ e, i, p })));
