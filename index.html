@@ -523,6 +523,10 @@ body:not(.admin) #nav button i{top:1px;left:calc(50% - 25px)}
 body.admin.home:not(.viewer):not(.reping) #pgSw{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:420px;margin:14px auto 0;padding:4px;border-radius:26px;background:var(--lift)}
 #pgSw button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:22px;background:none;color:var(--soft);font:500 14px var(--f);cursor:pointer}#pgSw svg{width:19px;height:19px;flex:none}
 #pgSw button[aria-pressed=true]{background:var(--cream);color:#0a1536;font-weight:600}
+#msgBtn.new{background:var(--gold);color:#0a1536}#msgBtn.new i{background:#a3381f;color:#fff}
+#msgCard{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;margin:6px 0 12px;padding:12px 16px;border:0;border-radius:24px;background:var(--gold);color:#0a1536;text-align:right;font-family:var(--f);cursor:pointer}#msgCard>i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#0a1536;color:var(--gold)}#msgCard svg{width:24px;height:24px}#msgCard span{flex:1;min-width:0}#msgCard b{display:block;font-size:16px;font-weight:600;line-height:1.5}#msgCard small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:14px;line-height:1.6;color:#0a1536}#msgCard em{flex:none;font:600 13.5px var(--f);text-decoration:underline;text-underline-offset:4px}#msgCard:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+#msgCard.hide,body.reping #msgCard,body.viewer #msgCard,body.viewer #msgBtn,body.admin:not(.pg-e) #msgCard,body.admin:not(.pg-e) #msgBtn{display:none}
+@media(prefers-reduced-motion:no-preference){#msgBtn.new svg,#msgCard>i svg{animation:mcR 2.4s ease-in-out 4}@keyframes mcR{0%,60%,100%{transform:none}10%,30%,50%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}}}
 body.pg-e #mapBtn,body.pg-e #bell,body.pg-a:not(.viewer) #admBack{display:none!important}
 body.admin.pg-e #nav .e,body.admin.pg-e #nav .h{display:flex}body.admin.pg-e #nav .a,body.admin.pg-a #nav .h{display:none}
 .gm-x{position:absolute;z-index:2;top:14px;left:14px;width:44px;height:44px;border:0;border-radius:50%;background:#e8e2d3;color:#0a1536;font:500 16px var(--f);cursor:pointer}#gmModal>.gm-x{top:calc(env(safe-area-inset-top) + 14px);background:#ffffff26;color:#fff}#gmModal .gm{padding-top:64px}
@@ -604,7 +608,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
   <div class="map-card ib-card">
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 74</div>
+    <div class="ver">نسخة التطبيق 75</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -627,6 +631,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
       <div id="visLoc" role="status"></div><div id="visErr" role="alert"></div>
       <button type="button" class="btn pri" id="visGo" onclick="visSend()">سجّل إني داخل المشروع</button></div>
       <div id="visL"></div></div></div></div>
+<div class="map-modal hide" id="caModal" role="dialog" aria-modal="true" aria-labelledby="caH" onclick="if(event.target===this)caClose()"><div class="map-card" style="max-width:480px"><div class="map-head"><b id="caH">طلب إثبات التواجد</b><button type="button" onclick="caClose()" aria-label="إغلاق">✕</button></div><div class="lt-b rf" id="caB"></div></div></div>
 <div class="map-modal hide" id="ewModal" role="dialog" aria-modal="true" aria-labelledby="ewH" onclick="if(event.target===this)ewClose()"><div class="map-card" style="max-width:480px"><div class="map-head"><b id="ewH">طالع قبل نهاية الدوام</b><button type="button" onclick="ewClose()" aria-label="إغلاق">✕</button></div><div class="lt-b rf"><p id="ewP"></p><label for="ewT">سبب الخروج المبكر</label><textarea id="ewT" rows="3" maxlength="200" placeholder="مثلاً: موعد مستشفى"></textarea><div class="sub" style="text-align:right;margin:8px 0 0">السبب يوصل للإدارة وينكتب في التقرير.</div><div class="rep-err" id="ewE" role="alert"></div><button type="button" class="btn pri" onclick="ewGo()">كمّل بصمة الانصراف</button></div></div></div>
 <div class="map-modal hide" id="ltModal" role="alertdialog" aria-modal="true" aria-labelledby="ltH" aria-describedby="ltP" onclick="if(event.target===this)ltClose()"><div class="map-card" style="max-width:440px"><div class="map-head"><b id="ltH"></b><button type="button" onclick="ltClose()" aria-label="إغلاق">✕</button></div><div class="lt-b"><p id="ltP">ترا البرنامج مربوط بالحسابات، انتبه لوقت حضورك علشان ما ينخصم من راتبك.</p><button type="button" class="btn pri" id="ltGo" onclick="ltClose()">فهمت</button></div></div></div>
 <div class="map-modal hide" id="prModal" role="dialog" aria-modal="true" aria-labelledby="prH" onclick="if(event.target===this)prClose()"><div class="map-card" style="max-width:520px"><div class="map-head"><b id="prH">طلب إذن</b><button type="button" onclick="prClose()" aria-label="إغلاق">✕</button></div><div id="prB"><div class="rf" id="prF"></div><div id="prL"></div></div></div></div>
@@ -660,12 +665,13 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
   <div class="brand">
     <div class="logo"><svg viewBox="40 -1592 1360 1912" role="img" aria-label="STATIC"><path fill="#c69c60" d="M40-1592H1400V-1144H40zM40-1128 1400-976V-536L40-688zM40-520H1400V-80H40z"/><g fill="#fff"><path d="M298 38h226v55H298zM383 143h56v177h-56zM628 38h64l83 282h-61L660 133 604 320h-60zM795 38h227v55H795zM880 143h57v177h-57zM1067 38h58v59h-58zM1067 150h58v170h-58z"/><path fill="none" stroke="#fff" stroke-width="55" d="M245 65H122A55 55 0 0 0 122 175H194A58.5 58.5 0 0 1 194 292H66M1400 65H1324A113.5 113.5 0 0 0 1324 292H1400"/></g></svg></div>
     <div class="clock"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
-    <div class="hd-l"><div class="who" id="who"></div><button class="inst-fab hide" id="instFab" onclick="installApp()">ثبّت التطبيق</button><button type="button" class="bell" id="mapBtn" onclick="teamMap()" aria-label="خريطة الفريق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.500 3.500 7v12.500L9 17l6 2.500 5.500-2.500V4.500L15 7zM9 4.500V17M15 7v12.500"/></svg></button><button class="bell hide" id="cfBtn" onclick="openCf(true)" aria-label="الإعدادات">⚙️</button><button class="bell hide" id="bell" onclick="openInbox()" aria-label="الإشعارات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg><i id="bellN" class="hide"></i></button></div>
+    <div class="hd-l"><div class="who" id="who"></div><button class="inst-fab hide" id="instFab" onclick="installApp()">ثبّت التطبيق</button><button type="button" class="bell" id="mapBtn" onclick="teamMap()" aria-label="خريطة الفريق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.500 3.500 7v12.500L9 17l6 2.500 5.500-2.500V4.500L15 7zM9 4.500V17M15 7v12.500"/></svg></button><button type="button" class="bell hide" id="msgBtn" onclick="openMsgs()" aria-label="رسائل الإدارة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 11.500c0 4.100-3.800 7.400-8.500 7.400-1.200 0-2.300-.2-3.300-.6L4 20l1.300-4c-1.100-1.200-1.800-2.800-1.800-4.500 0-4.100 3.800-7.400 8.500-7.400s8.500 3.300 8.500 7.400M8.500 10h7M8.500 13.300h4.500"/></svg><i id="msgN" class="hide"></i></button><button class="bell hide" id="cfBtn" onclick="openCf(true)" aria-label="الإعدادات">⚙️</button><button class="bell hide" id="bell" onclick="openInbox()" aria-label="الإشعارات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></svg><i id="bellN" class="hide"></i></button></div>
   </div>
   <div id="pgSw" role="group" aria-label="اختر الصفحة"><button type="button" id="pgE" onclick="page('p')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.500"/><path d="M5 20c.6-4 3.400-6 7-6s6.400 2 7 6"/></svg>صفحتي كموظف</button><button type="button" id="pgA" onclick="page('a')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>الإدارة</button></div>
 </div>
 
 <div class="main">
+  <button type="button" id="msgCard" class="hide" onclick="openMsgs()"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 11.500c0 4.100-3.800 7.400-8.500 7.400-1.200 0-2.300-.2-3.300-.6L4 20l1.300-4c-1.100-1.200-1.800-2.800-1.800-4.500 0-4.100 3.800-7.400 8.500-7.400s8.500 3.300 8.500 7.400M8.500 10h7M8.500 13.300h4.500"/></svg></i><span><b id="mcT"></b><small id="mcB"></small></span><em id="mcN"></em></button>
   <!-- شاشة البصمة -->
   <div class="card dk" id="punchView">
     <button class="fp in idle" id="fp" onclick="punch()" aria-label="بصمة"></button>
@@ -808,7 +814,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
       <button type="button" class="tile" onclick="openCf(true,11)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 5.500 7.500-5.500"/></svg></i><b>إيميل المدير</b><small>ملخص اليوم ووقته</small></button>
       <button type="button" class="tile" onclick="openCf(true,12)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg></i><b>الأذكار</b><small>شاشة الصباح والانصراف</small></button>
     </div>
-    <div class="ver">نسخة التطبيق 74</div>
+    <div class="ver">نسخة التطبيق 75</div>
   </div>
   <div class="card dk hide" id="adminView">
     <div class="adm-head">
@@ -1569,27 +1575,37 @@ function paintBox() {
   const B = $('nBox'); if (!B) return; B.classList.toggle('hide', !ib || !store.cred); if (!ib) return;
   B.innerHTML = '<span class="h"><span>الإشعارات</span><small>' + (ib.unread ? ib.unread + ' جديد' : 'عرض الكل') + '</small></span>' + (ib.list.length ? ib.list.slice(0, 3).map(x => '<span class="r' + (x.read ? '' : ' new') + '"><i></i><b>' + esc(x.title) + '</b><small>' + when(x.at) + '</small></span>').join('') : '<span class="z" style="display:block">ما عندك إشعارات للحين</span>');
 }
+const isMg = x => x.from == 'الإدارة' || x.type == 'msg';
+let ibMg = false;
+function openMsgs() { openInbox(1, true); }
+function paintMsg() {
+  const l = ib ? ib.list.filter(x => isMg(x) && !x.read) : [], c = l.filter(x => x.type != 'check' || Date.now() - Date.parse(x.at.replace(' ', 'T') + ':00+03:00') < 25 * 60000), n = l.length;
+  $('msgBtn').classList.toggle('hide', !ib); $('msgBtn').classList.toggle('new', !!n); $('msgBtn').setAttribute('aria-label', 'رسائل الإدارة' + (n ? '، ' + n + ' جديد' : ''));
+  $('msgN').textContent = n; $('msgN').classList.toggle('hide', !n); $('msgCard').classList.toggle('hide', !c.length); if (!c.length) return;
+  $('mcT').textContent = c[0].title.replace(/^[^\u0600-\u06FF]+/, ''); $('mcB').textContent = c[0].body; $('mcN').textContent = c.length > 1 ? 'اقرأ ' + c.length : 'اقرأها';
+}
 function paintBell() {
-  paintBox();
+  paintBox(); paintMsg();
   const n = ib ? ib.unread : 0; $('bellN').textContent = n > 99 ? '99+' : n; $('bellN').classList.toggle('hide', !n); $('navN').textContent = $('bellN').textContent; $('navN').classList.toggle('hide', !n);
   try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) { }
 }
 async function markRead() {
-  const ids = ib.list.filter(x => !x.read).map(x => x.id); if (!ids.length) return;
+  const ids = ib.list.filter(x => !x.read && (!ibMg || isMg(x))).map(x => x.id); if (!ids.length) return;
   try { const r = await postJSON(Object.assign({ action: 'readNotes', ids }, ibId())); if (r.ok) { ib.list.forEach(x => { if (ids.includes(x.id)) x.read = true; }); ib.unread = Math.max(0, ib.unread - ids.length); paintBell(); } } catch (e) { }
 }
 function drawInbox() {
-  $('ibList').innerHTML = !ib ? '<div class="adm-msg">جاري التحميل...</div>' : !ib.list.length ? '<div class="adm-msg">ما عندك إشعارات للحين</div>' : ib.list.map((x, i) => {
+  $('ibList').innerHTML = !ib ? '<div class="adm-msg">جاري التحميل...</div>' : !ib.list.some(x => !ibMg || isMg(x)) ? '<div class="adm-msg">' + (ibMg ? 'ما عندك رسائل من الإدارة للحين' : 'ما عندك إشعارات للحين') + '</div>' : ib.list.map((x, i) => {
+    if (ibMg && !isMg(x)) return '';
     const go = x.ref && (x.ref[0] != 'l' || isBoss()) ? 'ref' : x.type == 'check' && x.at.slice(0, 10) == today() ? 'check' : x.type == 'att' && x.at.slice(0, 10) == today() ? 'att' : x.type == 'report' || x.type == 'remind' || (x.type == 'punch' && isBoss()) ? 'rep' : '', tg = go ? 'button' : 'div';
     return '<' + tg + ' class="nt' + (x.read ? '' : ' new') + '"' + (go == 'ref' ? ' onclick="ibRef(' + i + ')"' : go ? ' onclick="ibGo(\'' + go + '\',\'' + x.at.slice(0, 10) + '\')"' : '') + '><b>' + esc(x.title) + '</b><span>' + esc(x.body) + '</span><small>' + when(x.at) + '</small></' + tg + '>';
   }).join('');
 }
 function ibRef(i) { const [k, day, n] = ib.list[i].ref.split('|'); closeInbox(); if (k == 'l') { if (isBoss()) openCf(true); return; } if (k == 'c') { ibGo('rep', day); return; } openReps(n || '', day); }
 function ibGo(k, day) { closeInbox(); if (k == 'att') { if (solo) openRep(); else openAtt(); return; } if (k == 'check') { checkMode = true; if (document.body.classList.contains('admin') && !isWide()) tab('p'); setType('check'); window.scrollTo(0, 0); return; } curDate = day; if (isWide()) openAdmin(); else tab('a'); }
-function openInbox(t) { ibOpen = t != 2; $('ibModal').classList.remove('hide'); ibTab(t || 1); if (ibOpen) loadInbox(); }
+function openInbox(t, mg) { ibMg = !!mg; ibOpen = t != 2; $('ibModal').classList.remove('hide'); ibTab(t || 1); if (ibOpen) loadInbox(); }
 function closeInbox() { ibOpen = false; $('ibModal').classList.add('hide'); }
 function ibTab(n) {
-  $('ibTitle').textContent = n == 1 ? 'الإشعارات' : 'رسالة للموظفين'; $('ibList').classList.toggle('hide', n != 1); $('ibFix').classList.toggle('hide', n != 1 || !store.cred || !!solo); $('ibSend').classList.toggle('hide', n != 2);
+  $('ibTitle').textContent = n == 1 ? ibMg ? 'رسائل الإدارة' : 'الإشعارات' : 'رسالة للموظفين'; $('ibList').classList.toggle('hide', n != 1); $('ibFix').classList.toggle('hide', n != 1 || !store.cred || !!solo); $('ibSend').classList.toggle('hide', n != 2);
   if (n == 1) drawInbox(); else loadSend();
 }
 const admTok = () => { const t = localStorage.getItem('st_adm'); return t && Date.now() < Number(localStorage.getItem('st_adm_exp') || 0) ? t : null; };
@@ -1705,6 +1721,7 @@ const NAV = [
   [() => shown('instModal'), () => $('instModal').classList.add('hide')],
   [() => shown('ltModal'), () => ltClose()],
   [() => shown('ewModal'), () => ewClose()],
+  [() => shown('caModal'), () => caClose()],
   [() => shown('gmModal'), () => gmClose()],
   [() => shown('phModal'), () => phClose()],
   [() => shown('plModal'), () => plClose()],
@@ -2510,6 +2527,33 @@ function chkMap(i) {
   if (i == null) return showMap(-1, '', { title: '📍 أماكن التواجد — ' + curDate, pts: curList.flatMap(chkPts) });
   const e = curList[i], pts = chkPts(e); showMap(-2, pts.length == 1 ? pts[0].label : '', { title: '📍 تواجد ' + e.name, pts });
 }
+// ===== طلب إثبات التواجد: يوصل إشعار للي على الدوام الحين =====
+let ca = null;
+const asked = e => !!e.ask && (e.ask.st == 'sent1' || e.ask.st == 'sent2');
+function caOpen() {
+  const on = curList.filter(e => e.inT && !e.outT && e.name != store.name);
+  ca = { all: on.filter(e => !asked(e)).map(e => e.name), wait: on.filter(asked).map(e => e.name), off: {}, id: 0 };
+  $('caModal').classList.remove('hide'); caDraw();
+}
+function caClose() { $('caModal').classList.add('hide'); }
+function caPick(i) { const n = ca.all[i]; ca.off[n] = !ca.off[n]; caDraw(); }
+function caDraw(err) {
+  const to = ca.all.filter(n => !ca.off[n]), w = ca.wait.length ? '<div class="sub" style="text-align:right;margin:12px 0 0">ننتظر رد: ' + esc(ca.wait.join('، ')) + '</div>' : '';
+  $('caB').innerHTML = ca.done ? '<p>' + ca.done + '</p><button type="button" class="btn pri" onclick="caClose()">تمام</button>'
+    : !ca.all.length ? '<p>' + (ca.wait.length ? 'التنبيه وصل للكل.' : 'ما فيه أحد على الدوام الحين. التنبيه يوصل للي بصم حضور وما انصرف بس.') + '</p>' + w
+    : '<p>يوصلهم إشعار "اثبت حضورك الحين". اللي ما يرد خلال 10 دقايق يجيه تذكير.</p><label>لمين يوصل؟ (' + to.length + ')</label><div class="ppl">' + ca.all.map((n, i) => '<button type="button" class="' + (ca.off[n] ? '' : 'on') + '" aria-pressed="' + !ca.off[n] + '" onclick="caPick(' + i + ')">' + esc(n) + '</button>').join('') + '</div>' + w +
+      '<div class="rep-err" role="alert">' + esc(err || '') + '</div><button type="button" class="btn pri" ' + (to.length && !ca.busy ? '' : 'disabled ') + 'onclick="caSend()">' + (ca.busy ? 'جاري الإرسال...' : '🔔 أرسل الإشعار') + '</button>';
+}
+async function caSend() {
+  if (ca.busy) return; const tok = admTok(), me = ca, to = ca.all.filter(n => !ca.off[n]); if (!to.length) return;
+  if (!tok) return caDraw('انتهت الجلسة، افتح التقارير ببصمتك مرة ثانية');
+  me.busy = true; caDraw();
+  try {
+    const r = await postJSON({ action: 'chkAsk', token: tok, to }); me.busy = false; if (!r.ok) throw new Error(r.error);
+    me.done = '✅ انرسل الطلب لـ: ' + esc(r.sent.join('، ')) + '.' + (r.off.length ? '<br><br>📵 ما وصل إشعار على جوال: ' + esc(r.off.join('، ')) + '. يشوفون الطلب لما يفتحون التطبيق.' : '') + (r.no.length ? '<br><br>مو على الدوام الحين: ' + esc(r.no.join('، ')) + '.' : '');
+    if (ca === me) caDraw(); loadReport(today());
+  } catch (e) { me.busy = false; if (ca === me) caDraw('ما انرسل: ' + (e && e.message || e)); }
+}
 function outMap(i) {
   if (i == null) showMap(-1, '', { title: '🚪 أماكن الانصراف — ' + curDate, pts: curList.map(outPt).filter(Boolean) });
   else { const e = curList[i]; showMap(-2, 'انصراف', { title: '🚪 انصراف ' + e.name, pts: [outPt(e)].filter(Boolean) }); }
@@ -2584,15 +2628,18 @@ function renderReport(j) {
   const inL = list.filter(e => e.inT), noOutL = list.filter(e => !e.outT && (e.inT || chkOnly(e))), noRepL = list.filter(e => e.needRep !== false && !e.off && !e.report && !soon(e)), soonL = list.filter(e => soon(e) && !e.noPunch && !e.notReg);
   const wasIn = e => e.inT ? 'حضر ' + e.inT.time : 'إثبات تواجد ' + e.checks[0].time, isHere = e => e.inT || chkOnly(e);
   // اللي سجلوا انصراف، بترتيب وقت الخروج. واللي طلع بدري يبان سببه
-  const chkL = list.filter(e => (e.checks || []).length);
+  const chkL = list.filter(e => (e.checks || []).length), canAsk = isBoss() && j.date == today();
   const outL = list.filter(e => e.outT).sort((a, b) => a.outT.k.localeCompare(b.outT.k)), early = e => (e.fol || []).filter(f => f.ev == 'خرج بدري').pop();
   const kLists = {
     fin: grp('👆 بصموا حضور', inL, e => e.inT.time + (e.late > 0 ? ' — متأخر ' + e.late + ' د' : '')),
     fout: grpO('🚪 انصرفوا قبل نهاية الدوام', outL.filter(early), e => e.outT.time + ' — السبب: ' + (early(e).why || 'ما انكتب')) +
       grpO('✅ سجلوا انصراف', outL.filter(e => !early(e)), e => e.outT.time + (Number(e.hours) ? ' — ' + e.hours + ' ساعات' : '') + (e.inT ? '' : ' — ما بصم حضور')) +
       (outL.some(outPt) ? '<button type="button" class="btn pri nm-map" onclick="outMap()">🗺️ أماكن الانصراف على الخريطة</button>' : ''),
-    chk: grpO('📍 أثبتوا تواجدهم', chkL, e => (e.checks.length > 1 ? (e.checks.length == 2 ? 'مرتين' : e.checks.length + ' مرات') + ': ' : '') + e.checks.map(c => c.time).join('، ') + (e.inT ? '' : ' — ما بصم حضور'), e => chkPts(e).pop(), 'chkMap') +
-      (chkL.some(e => chkPts(e).length) ? '<button type="button" class="btn pri nm-map" onclick="chkMap()">🗺️ أماكن التواجد على الخريطة</button>' : ''),
+    chk: grpO('📍 أثبتوا تواجدهم', chkL, e => (e.checks.length > 1 ? (e.checks.length == 2 ? 'مرتين' : e.checks.length + ' مرات') + ': ' : '') + e.checks.map(c => c.time).join('، ') + (e.inT ? '' : ' — ما بصم حضور') + (e.ask && e.ask.st == 'done' ? ' — رد على طلبك ' + (e.ask.resp ? 'بعد ' + e.ask.resp + ' د' : 'على طول') : ''), e => chkPts(e).pop(), 'chkMap') +
+      (chkL.some(e => chkPts(e).length) ? '<button type="button" class="btn ' + (canAsk ? 'sec' : 'pri') + ' nm-map" onclick="chkMap()">🗺️ أماكن التواجد على الخريطة</button>' : '') +
+      grp('⏳ ننتظر ردهم', list.filter(asked), e => 'أرسلنا له ' + h12(e.ask.t)) +
+      grp('❌ وصلهم طلبك وما ردوا', list.filter(e => e.ask && e.ask.st == 'missed'), e => 'أرسلنا له ' + h12(e.ask.t)) +
+      (canAsk ? (chkL.length ? '' : '<div class="empty">ما أثبت أحد تواجده للحين</div>') + '<button type="button" class="btn pri nm-map" onclick="caOpen()">🔔 اطلب منهم إثبات التواجد الحين</button>' : ''),
     nout: grp('🚪 ما سجلوا انصراف وما سلّموا التقرير', noOutL.filter(e => noRepL.includes(e)), wasIn) +
       grp('🚪 ما سجلوا انصراف', noOutL.filter(e => !noRepL.includes(e)), e => wasIn(e) + (e.report ? ' — سلّم التقرير' : ' — معفي من التقرير')),
     nrep: grp('📝 انصرفوا وما سلّموا التقرير', noRepL.filter(e => e.outT), e => 'انصرف ' + e.outT.time) +
