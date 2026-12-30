@@ -608,7 +608,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
   <div class="map-card ib-card">
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 75</div>
+    <div class="ver">نسخة التطبيق 76</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -814,7 +814,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
       <button type="button" class="tile" onclick="openCf(true,11)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 5.500 7.500-5.500"/></svg></i><b>إيميل المدير</b><small>ملخص اليوم ووقته</small></button>
       <button type="button" class="tile" onclick="openCf(true,12)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg></i><b>الأذكار</b><small>شاشة الصباح والانصراف</small></button>
     </div>
-    <div class="ver">نسخة التطبيق 75</div>
+    <div class="ver">نسخة التطبيق 76</div>
   </div>
   <div class="card dk hide" id="adminView">
     <div class="adm-head">
@@ -2530,27 +2530,33 @@ function chkMap(i) {
 // ===== طلب إثبات التواجد: يوصل إشعار للي على الدوام الحين =====
 let ca = null;
 const asked = e => !!e.ask && (e.ask.st == 'sent1' || e.ask.st == 'sent2');
+function caLoad() {
+  const l = curList.filter(e => e.name != store.name && !e.gone), on = l.filter(e => e.inT && !e.outT);
+  ca.all = on.map(e => e.name); ca.wait = on.filter(asked).map(e => e.name); ca.out = l.filter(e => e.inT && e.outT).map(e => e.name); ca.not = l.filter(e => !e.inT && !e.outT && !e.off && !e.noPunch).map(e => e.name);
+}
 function caOpen() {
-  const on = curList.filter(e => e.inT && !e.outT && e.name != store.name);
-  ca = { all: on.filter(e => !asked(e)).map(e => e.name), wait: on.filter(asked).map(e => e.name), off: {}, id: 0 };
-  $('caModal').classList.remove('hide'); caDraw();
+  const me = ca = { on: {} }; caLoad(); $('caModal').classList.remove('hide'); caDraw();
+  // يمكن أحد بصم توه: نحدّث الأسماء ونخلي اختياره زي ما هو
+  Promise.resolve(loadReport(today())).then(() => { if (ca === me && !me.busy && !me.done && shown('caModal')) { caLoad(); caDraw(); } }).catch(() => { });
 }
 function caClose() { $('caModal').classList.add('hide'); }
-function caPick(i) { const n = ca.all[i]; ca.off[n] = !ca.off[n]; caDraw(); }
+const caTo = () => ca.all.filter(n => ca.on[n]);
+function caPick(i) { if (i < 0) { const all = caTo().length < ca.all.length; ca.all.forEach(n => ca.on[n] = all); } else ca.on[ca.all[i]] = !ca.on[ca.all[i]]; caDraw(); }
 function caDraw(err) {
-  const to = ca.all.filter(n => !ca.off[n]), w = ca.wait.length ? '<div class="sub" style="text-align:right;margin:12px 0 0">ننتظر رد: ' + esc(ca.wait.join('، ')) + '</div>' : '';
+  const to = caTo(), chip = (on, i, t) => '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '" onclick="caPick(' + i + ')">' + t + '</button>', note = (t, l) => l.length ? '<div class="sub" style="text-align:right;margin:10px 0 0">' + t + esc(l.join('، ')) + '</div>' : '';
+  const no = note('ما بصموا حضور: ', ca.not) + note('انصرفوا: ', ca.out);
   $('caB').innerHTML = ca.done ? '<p>' + ca.done + '</p><button type="button" class="btn pri" onclick="caClose()">تمام</button>'
-    : !ca.all.length ? '<p>' + (ca.wait.length ? 'التنبيه وصل للكل.' : 'ما فيه أحد على الدوام الحين. التنبيه يوصل للي بصم حضور وما انصرف بس.') + '</p>' + w
-    : '<p>يوصلهم إشعار "اثبت حضورك الحين". اللي ما يرد خلال 10 دقايق يجيه تذكير.</p><label>لمين يوصل؟ (' + to.length + ')</label><div class="ppl">' + ca.all.map((n, i) => '<button type="button" class="' + (ca.off[n] ? '' : 'on') + '" aria-pressed="' + !ca.off[n] + '" onclick="caPick(' + i + ')">' + esc(n) + '</button>').join('') + '</div>' + w +
-      '<div class="rep-err" role="alert">' + esc(err || '') + '</div><button type="button" class="btn pri" ' + (to.length && !ca.busy ? '' : 'disabled ') + 'onclick="caSend()">' + (ca.busy ? 'جاري الإرسال...' : '🔔 أرسل الإشعار') + '</button>';
+    : !ca.all.length ? '<p>ما فيه أحد على الدوام الحين. التنبيه يوصل للي بصم حضور وما انصرف بس.</p>' + no
+    : '<p>اختر الموظف وأرسل له، حتى لو توه أثبت تواجده.</p><label>لمين يوصل؟ (' + to.length + ')</label><div class="ppl">' + (ca.all.length > 1 ? chip(to.length == ca.all.length, -1, '👥 الكل') : '') + ca.all.map((n, i) => chip(ca.on[n], i, esc(n) + (ca.wait.includes(n) ? ' ⏳' : ''))).join('') + '</div>' + note('⏳ أرسلنا لهم وما ردوا للحين: ', ca.wait) + no +
+      '<div class="rep-err" role="alert">' + esc(err || '') + '</div><button type="button" class="btn pri" ' + (to.length && !ca.busy ? '' : 'disabled ') + 'onclick="caSend()">' + (ca.busy ? 'جاري الإرسال...' : to.length ? '🔔 أرسل الإشعار' : 'اختر الموظف أول') + '</button>';
 }
 async function caSend() {
-  if (ca.busy) return; const tok = admTok(), me = ca, to = ca.all.filter(n => !ca.off[n]); if (!to.length) return;
+  if (ca.busy) return; const tok = admTok(), me = ca, to = caTo(); if (!to.length) return;
   if (!tok) return caDraw('انتهت الجلسة، افتح التقارير ببصمتك مرة ثانية');
   me.busy = true; caDraw();
   try {
     const r = await postJSON({ action: 'chkAsk', token: tok, to }); me.busy = false; if (!r.ok) throw new Error(r.error);
-    me.done = '✅ انرسل الطلب لـ: ' + esc(r.sent.join('، ')) + '.' + (r.off.length ? '<br><br>📵 ما وصل إشعار على جوال: ' + esc(r.off.join('، ')) + '. يشوفون الطلب لما يفتحون التطبيق.' : '') + (r.no.length ? '<br><br>مو على الدوام الحين: ' + esc(r.no.join('، ')) + '.' : '');
+    me.done = '✅ انرسل الطلب لـ: ' + esc(r.sent.join('، ')) + '.' + (r.off.length ? '<br><br>📵 ما وصل إشعار على جوال: ' + esc(r.off.join('، ')) + '. يشوفون الطلب لما يفتحون التطبيق.' : '') + (r.wait.length ? '<br><br>توك أرسلت لـ: ' + esc(r.wait.join('، ')) + '.' : '') + (r.no.length ? '<br><br>مو على الدوام الحين: ' + esc(r.no.join('، ')) + '.' : '');
     if (ca === me) caDraw(); loadReport(today());
   } catch (e) { me.busy = false; if (ca === me) caDraw('ما انرسل: ' + (e && e.message || e)); }
 }
