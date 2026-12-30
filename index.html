@@ -185,7 +185,7 @@ body:not(.rep-office) .of-only{display:none!important}
 @media(prefers-reduced-motion:reduce){.gm-z,.gm-q,.gm-s{animation:none}}
 .ver{text-align:center;font-size:12px;color:#4b5877;padding:6px}.upd{position:fixed;z-index:60;bottom:16px;left:16px;right:16px;max-width:420px;margin:auto;border:0;border-radius:14px;padding:14px;background:#c69c60;color:#0a1536;font:inherit;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .cf-del{margin-top:22px;padding-top:14px;border-top:1px solid #ddd6c6}.cf-del .btn{color:#a3381f;background:#f7e4dc}.cf-del .sub{margin-top:8px}
-.kpis.k3{grid-template-columns:repeat(3,1fr);margin:0 0 16px}.kpis.k4{margin:0 0 16px}.nm-box .nm-row small{display:block;color:#4b5877!important;font-size:12px;margin-top:2px}button.nm-row{width:100%;min-height:44px;background:none;border:0;border-top:1px solid #ddd6c6;font-family:inherit;color:inherit;text-align:right;cursor:pointer}.nm-go b{font-weight:600}.nm-go small{text-decoration:underline;text-underline-offset:3px}.nm-map{margin:14px 0 2px}
+.kpis.k3{grid-template-columns:repeat(3,1fr);margin:0 0 16px}.kpis.k5,.dk .kpis.k5{grid-template-columns:repeat(6,1fr);margin:0 0 16px}.k5>*{grid-column:span 2}.k5>:nth-child(n+4){grid-column:span 3}.nm-box .nm-row small{display:block;color:#4b5877!important;font-size:12px;margin-top:2px}button.nm-row{width:100%;min-height:44px;background:none;border:0;border-top:1px solid #ddd6c6;font-family:inherit;color:inherit;text-align:right;cursor:pointer}.nm-go b{font-weight:600}.nm-go small{text-decoration:underline;text-underline-offset:3px}.nm-map{margin:14px 0 2px}
 .pv-card{max-width:860px;height:94vh}
 .pv-box{flex:1;min-height:0;overflow:auto;background:#8d9abb;padding:10px;touch-action:pan-x pan-y pinch-zoom}
 .pv-box img{display:block;width:100%;margin:0 auto 10px;background:#fffdf7;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:zoom-in}
@@ -604,7 +604,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
   <div class="map-card ib-card">
     <div class="map-head"><b id="cfTitle"></b><button onclick="closeCf()" aria-label="إغلاق">✕</button></div>
     <div class="ib-body" id="cfBody"></div>
-    <div class="ver">نسخة التطبيق 73</div>
+    <div class="ver">نسخة التطبيق 74</div>
   </div>
 </div>
 <div class="map-modal hide" id="pvModal" onclick="if(event.target===this)closePv()">
@@ -808,7 +808,7 @@ body.admin.pg-e #nav button i{position:absolute;top:1px;left:calc(50% - 25px);ma
       <button type="button" class="tile" onclick="openCf(true,11)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 5.500 7.500-5.500"/></svg></i><b>إيميل المدير</b><small>ملخص اليوم ووقته</small></button>
       <button type="button" class="tile" onclick="openCf(true,12)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg></i><b>الأذكار</b><small>شاشة الصباح والانصراف</small></button>
     </div>
-    <div class="ver">نسخة التطبيق 73</div>
+    <div class="ver">نسخة التطبيق 74</div>
   </div>
   <div class="card dk hide" id="adminView">
     <div class="adm-head">
@@ -2504,6 +2504,12 @@ async function showMap(idx, focus, own) {
 let mapNm = null, mapPts = null, mapZ = false;
 // أماكن الانصراف بس: i رقم الموظف في curList، ومن غيره كل اللي انصرفوا
 const outPt = e => e.outT ? empPunchPts(e).filter(p => p.label == 'انصراف').pop() : null;
+// أماكن إثبات التواجد: لموظف واحد أو للكل
+const chkPts = e => empPunchPts(e).filter(p => p.label.indexOf('إثبات تواجد') == 0);
+function chkMap(i) {
+  if (i == null) return showMap(-1, '', { title: '📍 أماكن التواجد — ' + curDate, pts: curList.flatMap(chkPts) });
+  const e = curList[i], pts = chkPts(e); showMap(-2, pts.length == 1 ? pts[0].label : '', { title: '📍 تواجد ' + e.name, pts });
+}
 function outMap(i) {
   if (i == null) showMap(-1, '', { title: '🚪 أماكن الانصراف — ' + curDate, pts: curList.map(outPt).filter(Boolean) });
   else { const e = curList[i]; showMap(-2, 'انصراف', { title: '🚪 انصراف ' + e.name, pts: [outPt(e)].filter(Boolean) }); }
@@ -2573,17 +2579,20 @@ function renderReport(j) {
   const grp = (t, arr, note) => arr.length ? '<h4>' + t + ' (' + arr.length + ')</h4>' + arr.map(e => '<div class="nm-row"><b>' + esc(e.name) + '</b><span>' + esc(note(e)) + '</span></div>').join('') : '';
   const lateL = list.filter(e => e.late > 0);
   // صفوف الانصراف: الضغط على الاسم يفتح مكانه على الخريطة
-  const grpO = (t, arr, note) => arr.length ? '<h4>' + t + ' (' + arr.length + ')</h4>' + arr.map(e => { const p = outPt(e), tx = '<b>' + esc(e.name) + '</b><span>' + esc(note(e)) + (p ? (p.addr ? '<small>📍 ' + esc(p.addr) + '</small>' : '<small>📍 مكانه على الخريطة</small>') : '<small>بدون موقع</small>') + '</span>'; return p ? '<button type="button" class="nm-row nm-go" onclick="outMap(' + list.indexOf(e) + ')">' + tx + '</button>' : '<div class="nm-row">' + tx + '</div>'; }).join('') : '';
+  const grpO = (t, arr, note, pt = outPt, go = 'outMap') => arr.length ? '<h4>' + t + ' (' + arr.length + ')</h4>' + arr.map(e => { const p = pt(e), tx = '<b>' + esc(e.name) + '</b><span>' + esc(note(e)) + (p ? (p.addr ? '<small>📍 ' + esc(p.addr) + '</small>' : '<small>📍 مكانه على الخريطة</small>') : '<small>بدون موقع</small>') + '</span>'; return p ? '<button type="button" class="nm-row nm-go" onclick="' + go + '(' + list.indexOf(e) + ')">' + tx + '</button>' : '<div class="nm-row">' + tx + '</div>'; }).join('') : '';
   // قوايم المتابعة: بصموا حضور، ما سجلوا انصراف، ما سلّموا التقرير
   const inL = list.filter(e => e.inT), noOutL = list.filter(e => !e.outT && (e.inT || chkOnly(e))), noRepL = list.filter(e => e.needRep !== false && !e.off && !e.report && !soon(e)), soonL = list.filter(e => soon(e) && !e.noPunch && !e.notReg);
   const wasIn = e => e.inT ? 'حضر ' + e.inT.time : 'إثبات تواجد ' + e.checks[0].time, isHere = e => e.inT || chkOnly(e);
   // اللي سجلوا انصراف، بترتيب وقت الخروج. واللي طلع بدري يبان سببه
+  const chkL = list.filter(e => (e.checks || []).length);
   const outL = list.filter(e => e.outT).sort((a, b) => a.outT.k.localeCompare(b.outT.k)), early = e => (e.fol || []).filter(f => f.ev == 'خرج بدري').pop();
   const kLists = {
     fin: grp('👆 بصموا حضور', inL, e => e.inT.time + (e.late > 0 ? ' — متأخر ' + e.late + ' د' : '')),
     fout: grpO('🚪 انصرفوا قبل نهاية الدوام', outL.filter(early), e => e.outT.time + ' — السبب: ' + (early(e).why || 'ما انكتب')) +
       grpO('✅ سجلوا انصراف', outL.filter(e => !early(e)), e => e.outT.time + (Number(e.hours) ? ' — ' + e.hours + ' ساعات' : '') + (e.inT ? '' : ' — ما بصم حضور')) +
       (outL.some(outPt) ? '<button type="button" class="btn pri nm-map" onclick="outMap()">🗺️ أماكن الانصراف على الخريطة</button>' : ''),
+    chk: grpO('📍 أثبتوا تواجدهم', chkL, e => (e.checks.length > 1 ? (e.checks.length == 2 ? 'مرتين' : e.checks.length + ' مرات') + ': ' : '') + e.checks.map(c => c.time).join('، ') + (e.inT ? '' : ' — ما بصم حضور'), e => chkPts(e).pop(), 'chkMap') +
+      (chkL.some(e => chkPts(e).length) ? '<button type="button" class="btn pri nm-map" onclick="chkMap()">🗺️ أماكن التواجد على الخريطة</button>' : ''),
     nout: grp('🚪 ما سجلوا انصراف وما سلّموا التقرير', noOutL.filter(e => noRepL.includes(e)), wasIn) +
       grp('🚪 ما سجلوا انصراف', noOutL.filter(e => !noRepL.includes(e)), e => wasIn(e) + (e.report ? ' — سلّم التقرير' : ' — معفي من التقرير')),
     nrep: grp('📝 انصرفوا وما سلّموا التقرير', noRepL.filter(e => e.outT), e => 'انصرف ' + e.outT.time) +
@@ -2607,7 +2616,7 @@ function renderReport(j) {
     kpi('g', 'in', s.present + '<small style="font-size:13px">/' + s.expected + '</small>', 'حضروا') +
     kpi('o', 'late', s.late, 'متأخرين') + kpi('r', 'abs', nAbs, 'غايبين') +
     '<div class="kpi b"><b>' + s.hours + '</b><span>ساعات العمل</span></div></div>' +
-    '<div class="kpis k4">' + kpi('g', 'fin', inL.length, 'بصموا حضور') + kpi('g', 'fout', outL.length, 'سجلوا انصراف') + kpi('r', 'nout', noOutL.length, 'ما سجلوا انصراف') + kpi('o', 'nrep', noRepL.length, 'ما سلّموا التقرير') + '</div>' +
+    '<div class="kpis k5">' + kpi('g', 'fin', inL.length, 'بصموا حضور') + kpi('g', 'chk', chkL.length, 'أثبتوا تواجدهم') + kpi('g', 'fout', outL.length, 'سجلوا انصراف') + kpi('r', 'nout', noOutL.length, 'ما سجلوا انصراف') + kpi('o', 'nrep', noRepL.length, 'ما سلّموا التقرير') + '</div>' +
     '<div class="sub" style="margin:-8px 0 12px">اضغط على الرقم تشوف الأسماء</div>' +
     Object.keys(kLists).map(k => '<div class="nm-box' + (k == openNames ? '' : ' hide') + '" data-n="' + k + '"><button type="button" class="nm-x" onclick="showNames(\'' + k + '\')" aria-label="إغلاق">✕</button>' + (kLists[k] || '<div class="empty">ما فيه أحد</div>') + '</div>').join('') + permBox(j.perms) + folBox(j.list);
   h += '<div class="sub" style="text-align:right;margin:-6px 0 10px">' + esc(j.dayName) + ' ' + j.date + ' — سلّموا تقرير: ' + s.reports + (nChk ? ' — موجودين وما بصموا حضور:' + nChk : '') + (s.noPunch ? ' — نشطين بدون بصمة:' + s.noPunch : '') + (s.notReg ? ' — ما تفعّلوا على التطبيق للحين:' + s.notReg : '') + '</div>';
